@@ -440,7 +440,7 @@
       /* ---------- Ultimate: botão circular compacto na arena, com
          anel de progresso (--ult, 0 a 100) e a porcentagem. Não
          ocupa o cabeçalho. ---------- */
-      #ultBtn{--ult:0; position:absolute; right:14px; bottom:14px; z-index:13;
+      #ultHud{--ult:0; position:absolute; right:14px; bottom:14px; z-index:13;
         width:clamp(70px,18vmin,90px); height:clamp(70px,18vmin,90px);
         border-radius:50%; border:3px solid rgba(255,210,63,.55); color:#ffe98a;
         background:
@@ -448,13 +448,13 @@
           conic-gradient(from -90deg, rgba(255,210,63,.9) calc(var(--ult) * 1%), rgba(255,255,255,.10) 0);
         font-family:"Press Start 2P",monospace; font-size:8.5px; line-height:1.5; display:none;
         box-shadow:0 4px 0 rgba(0,0,0,.65), inset 0 0 18px rgba(255,138,30,.28)}
-      #ultBtn.show{display:block}
-      #ultBtn b{display:block; font-size:15px; color:#fff}
-      #ultBtn.ready{border-color:#fff; color:#2a1500; background:radial-gradient(circle at 50% 38%,#fff3b0,#d9a441 55%,#ff8a1e);
-        animation:ultBtnPulse .5s ease-in-out infinite alternate}
-      #ultBtn.ready b{color:#2a1500}
-      @keyframes ultBtnPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
-      body.in-menu #ultBtn{display:none!important}
+      #ultHud.show{display:block}
+      #ultHud b{display:block; font-size:15px; color:#fff}
+      #ultHud.ready{border-color:#fff; color:#2a1500; background:radial-gradient(circle at 50% 38%,#fff3b0,#d9a441 55%,#ff8a1e);
+        animation:ultHudPulse .5s ease-in-out infinite alternate}
+      #ultHud.ready b{color:#2a1500}
+      @keyframes ultHudPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+      body.in-menu #ultHud{display:none!important}
       /* ---------- Seleção de personagem ---------- */
       #charOverlay{z-index:55; background:radial-gradient(ellipse 95% 70% at 50% 28%, rgba(80,24,130,.62), transparent 72%), rgba(3,0,14,.94)}
       .char-card{width:min(1060px,100%); max-height:100%; overflow:hidden; margin:auto; touch-action:none;
@@ -505,7 +505,7 @@
         .fig-chip{width:38px; height:38px}
         .fig-chip svg{width:31px; height:31px}
         .fig-text b{font-size:11.5px}
-        #ultBtn{right:12px; bottom:14px}
+        #ultHud{right:12px; bottom:14px}
         .choice .glyph{width:54px; height:54px}
         .choice .glyph svg{width:44px; height:44px}
       }
@@ -517,7 +517,7 @@
         .char-name{font-size:12px}
         .char-weapon{font-size:12.5px}
         .char-ult{font-size:11px}
-        #ultBtn{bottom:12px; right:12px}
+        #ultHud{bottom:12px; right:12px}
         .choice .glyph{width:48px; height:48px}
         .choice .glyph svg{width:40px; height:40px}
       }
@@ -830,7 +830,7 @@
       .trans-bar i{background:repeating-linear-gradient(90deg,var(--gold) 0 14px,#7e1d30 14px 28px)}
 
       /* Ultimate: medalhão rúnico */
-      #ultBtn{
+      #ultHud{
         border:3px solid rgba(201,163,92,.8); color:#e8d9ae;
         background:
           radial-gradient(circle at 50% 46%, rgba(142,36,52,.42), rgba(13,20,38,.96) 62%, rgba(13,20,38,.96) 70%, transparent 71%),
@@ -838,9 +838,9 @@
         font-family:"Cinzel",serif; font-weight:700; font-size:7.5px; letter-spacing:.4px;
         box-shadow:0 4px 0 rgba(0,0,0,.7), inset 0 0 18px rgba(142,36,52,.4),
           0 0 18px rgba(0,0,0,.45)}
-      #ultBtn.ready{border-color:#f4e5ba; color:#2a1500;
+      #ultHud.ready{border-color:#f4e5ba; color:#2a1500;
         background:radial-gradient(circle at 50% 38%,#fdf0c2,#d9a441 55%,#9a6a1e)}
-      #ultBtn.ready b{color:#2a1500}
+      #ultHud.ready b{color:#2a1500}
 
       /* Seleção de herói: ficha de personagem com placa de nome */
       #charOverlay{
@@ -1508,6 +1508,47 @@
         #overOverlay .final-stats .fs-ico{display:none}
         .rank-share-preview{height:72px}
       }
+      /* ---------- Barra de EXP + indicador de ultimate automática ---------- */
+      #expbar{flex:none; display:flex; align-items:center; gap:8px;
+        padding:4px 10px; z-index:30;
+        background:linear-gradient(180deg,#141f38,#0d1528);
+        border-bottom:2px solid var(--gold2);
+        box-shadow:0 3px 0 rgba(0,0,0,.45)}
+      body.in-menu #expbar{display:none}
+      #expLevel{flex:none; min-width:48px; text-align:center; white-space:nowrap;
+        font-family:"Cinzel",serif; font-weight:800; font-size:13px; color:var(--gold);
+        background:rgba(8,12,24,.78); border:2px solid #3c4f74; border-radius:6px;
+        padding:2px 7px; text-shadow:0 2px 0 #000}
+      .exp-track{position:relative; flex:1 1 auto; min-width:0; height:19px;
+        background:#080d1a; border:2px solid #46587a; border-radius:10px; overflow:hidden;
+        box-shadow:inset 0 2px 5px rgba(0,0,0,.75)}
+      #expFill{position:absolute; inset:0; transform-origin:left center; transform:scaleX(0);
+        background:
+          repeating-linear-gradient(90deg, rgba(255,255,255,.20) 0 7px, transparent 7px 14px),
+          linear-gradient(180deg,#b8f2c2,#57c46a 55%,#2f7a3e);
+        transition:transform .18s ease}
+      #expText{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        font-size:12.5px; font-weight:800; letter-spacing:1.2px; color:#fff; white-space:nowrap;
+        text-shadow:0 1px 2px #000, 0 0 7px rgba(0,0,0,.85)}
+      #invincChip{flex:none; display:none; white-space:nowrap;
+        font-family:"Cinzel",serif; font-weight:800; font-size:12px; color:#2a1c00;
+        background:linear-gradient(180deg,#fff3b0,#d9a441); border:2px solid #fff3b0;
+        border-radius:6px; padding:2px 8px; box-shadow:0 0 14px rgba(255,220,110,.55)}
+      #invincChip.show{display:block}
+      /* Ultimate: só indicador compacto (anel + %), sem botão tocável */
+      #ultHud{pointer-events:none; width:clamp(64px,15vmin,82px); height:clamp(64px,15vmin,82px);
+        flex-direction:column; align-items:center; justify-content:center; gap:0;
+        bottom:max(14px, env(safe-area-inset-bottom, 0px))}
+      #ultHud.show{display:flex}
+      #ultHud .ult-auto{font-size:7px; letter-spacing:2px; color:#cdbb8d}
+      #ultHud.ready .ult-auto{color:#5c3a00}
+      @media (max-width:700px) and (orientation:portrait){
+        #expbar{gap:6px; padding:4px 7px}
+        #expLevel{min-width:42px; font-size:12px; padding:2px 5px}
+        #expText{font-size:11.5px; letter-spacing:.6px}
+        #invincChip{font-size:11px; padding:2px 6px}
+        #ultHud{right:12px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -1532,6 +1573,13 @@
       </div>
     </header>
 
+    <!-- Barra de experiência: nível, progresso e EXP até o próximo nível -->
+    <div id="expbar" aria-label="Barra de experiência">
+      <span id="expLevel">Nv 1</span>
+      <div class="exp-track"><i id="expFill"></i><span id="expText">EXP 0 / 8</span></div>
+      <span id="invincChip" aria-live="polite"></span>
+    </div>
+
     <main id="stage">
       <canvas id="game" aria-label="Área do jogo NEON FIGHTERS"></canvas>
 
@@ -1553,7 +1601,7 @@
         <div class="knob"></div><div class="cap">Mover</div>
       </div>
 
-      <button id="ultBtn" type="button" aria-label="Usar ultimate"><b id="ultBtnPct">0%</b>ULTIMATE</button>
+      <div id="ultHud" aria-hidden="true"><b id="ultHudPct">0%</b>ULTIMATE<span class="ult-auto">AUTO</span></div>
 
       <div id="mpHud" aria-live="polite"><span class="dot"></span><span id="mpHudText">Sala</span><small id="mpHudSub"></small></div>
       <div id="mpToast" aria-live="polite"></div>
@@ -1763,7 +1811,7 @@
 
     <footer id="hintbar">
       <b>Mover:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, setas ou segure e arraste na arena &nbsp;·&nbsp;
-      <b>Ataque e mira automáticos</b> &nbsp;·&nbsp; <b>Ultimate:</b> <kbd>ESPAÇO</kbd> ou <kbd>E</kbd> &nbsp;·&nbsp;
+      <b>Ataque e mira automáticos</b> &nbsp;·&nbsp; <b>Ultimate automática</b> ao chegar a 100% &nbsp;·&nbsp;
       <b>Pausar:</b> <kbd>P</kbd> &nbsp;·&nbsp; <b>Som:</b> <kbd>M</kbd>
     </footer>
     <script>
@@ -2517,7 +2565,6 @@
       connectPhase: '',
       seq: 0, lastSnapSeq: -1, snapT: 0, inputT: 0,
       lastSnapAt: 0, lastInputAt: 0, staleWarned: false,
-      ultQueued: false,
       levelHero: null,      /* herói escolhendo melhoria agora (anfitrião) */
       choiceSeq: 0,         /* identifica cada escolha de melhoria */
       guestChoiceSeq: -1,
@@ -2554,37 +2601,37 @@
     var CHARACTERS = [
       { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos das Muletas', range:'Longo alcance',
         trait:'Cabelo vermelho e muletas firmes: cada avanço vira um arco de energia.',
-        ultName:'MULETAS DE LUZ', ultDesc:'Arcos de luz em espiral por 6 segundos.',
+        ultName:'MULETAS DE LUZ', ultDesc:'Espiral de arcos que cresce com seus poderes.',
         weaponType:'blaster', icon:'crutch', ultIcon:'ultCrutch', hp:110, speed:252, dmgMul:1, crit:0.05, rate:0.32,
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
       { id:'brutus', name:'JOEY', role:'Energia Neon', weapon:'Garra Energética', range:'Curto alcance',
         trait:'Energia verde neon em fragmentos rápidos e brutais de perto.',
-        ultName:'GARRA NEON TOTAL', ultDesc:'Garras verdes em 360° por 6 segundos.',
+        ultName:'GARRA NEON TOTAL', ultDesc:'Garras verdes em 360° que crescem com seus poderes.',
         weaponType:'shotgun', icon:'can', ultIcon:'ultClaw', hp:175, speed:205, dmgMul:1.15, crit:0, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
       { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Chutes Giratórios', range:'Curto alcance',
         trait:'Chutes velozes e precisos de Taekwondo, com muito crítico.',
-        ultName:'CHUTE TORNADO', ultDesc:'Giros marciais gigantes ao redor por 6 segundos.',
+        ultName:'CHUTE TORNADO', ultDesc:'Tornado marcial gigante que empurra e fere toda a horda ao redor.',
         weaponType:'katana', icon:'kick', ultIcon:'ultTornado', hp:95, speed:292, dmgMul:1.05, crit:0.18, rate:0.46,
         color:'#f0ead8', dark:'#23232e', light:'#ffffff', accent:'#d64550', trim:'#23232e',
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
       { id:'vesper', name:'MARJORY', role:'Força da Academia', weapon:'Kettlebell Perfurante', range:'Longo alcance',
         trait:'Arremessos pesados de kettlebell que atravessam a horda.',
-        ultName:'TREINO EXTREMO', ultDesc:'Feixe de força contínua por 6 segundos.',
+        ultName:'TREINO EXTREMO', ultDesc:'Feixes de força que perseguem a horda e crescem com seus poderes.',
         weaponType:'sniper', icon:'kettle', ultIcon:'ultGym', hp:90, speed:238, dmgMul:1.1, crit:0.12, rate:0.95,
         color:'#8e2a63', dark:'#4d1738', light:'#d96aa8', accent:'#39d0d8', trim:'#ffd166',
         banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738', glasses:true },
       { id:'nova9', name:'STELLA', role:'Pequena Estrela', weapon:'Bolhas de Brinquedo', range:'Longo alcance',
         trait:'Bolhas, blocos e ursinho: brinquedos que espalham a horda em área.',
-        ultName:'CHUVA DE BRINQUEDOS', ultDesc:'Ondas de bolhas e blocos por 6 segundos.',
+        ultName:'CHUVA DE BRINQUEDOS', ultDesc:'Ondas de bolhas e blocos que crescem com seus poderes.',
         weaponType:'plasma', icon:'bubble', ultIcon:'ultToys', hp:105, speed:232, dmgMul:1.08, crit:0.03, rate:1.05,
         color:'#f2a7c3', dark:'#b85c84', light:'#ffd6e7', accent:'#7fd8ff', trim:'#ffd166',
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens e peças que vão e voltam cortando a horda.',
-        ultName:'TURBO DA OFICINA', ultDesc:'Pneus orbitando em alta rotação por 6 segundos.',
+        ultName:'TURBO DA OFICINA', ultDesc:'Pneus em alta rotação que cortam tudo ao redor, sem ponto cego.',
         weaponType:'blades', icon:'gear', ultIcon:'ultMoto', hp:125, speed:262, dmgMul:1, crit:0.08, rate:0.85,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
@@ -3564,8 +3611,9 @@
         },
         /* Ultimate: enche DEVAGAR, só com as cristais verdes de energia.
            São necessárias muitas cristais para liberar um ultimate. */
-        ult: 0, ultMax: 100, ultReadyAnnounced: false,
-        ultActive: null,   /* ultimate em andamento: efeito duradouro (6s) */
+        ult: 0, ultMax: 100,
+        ultActive: null,   /* ultimate em andamento: efeito duradouro (6s+) */
+        invincT: 0,        /* invencibilidade do caixote: segundos restantes */
         shieldHp: 0, shieldMaxHp: 0,   /* escudo do baú, com vida própria */
         stats: {
           dmgMul: c.dmgMul, rateMul: 1, extraProj: 0, magnet: 128, armor: 0, regen: 0,
@@ -3586,11 +3634,11 @@
         },
         pendingLevels: 0, orbAngle: 0,
         dead: false, reviveT: 0,
-        input: { x: 0, y: 0 }, ultQueued: false, isLocal: false
+        input: { x: 0, y: 0 }, isLocal: false
       };
     }
-    var CTX_FIELDS = ['charId', 'player', 'ult', 'ultMax', 'ultReadyAnnounced',
-      'ultActive', 'shieldHp', 'shieldMaxHp', 'stats', 'weapons', 'powerLvls',
+    var CTX_FIELDS = ['charId', 'player', 'ult', 'ultMax',
+      'ultActive', 'invincT', 'shieldHp', 'shieldMaxHp', 'stats', 'weapons', 'powerLvls',
       'timers', 'pendingLevels', 'orbAngle'];
     function saveHero(h) {
       if (!h) return;
@@ -3637,8 +3685,8 @@
         time: 0, phase: 1, phaseT: 0, score: 0, kills: 0,
         charId: hero.charId,
         player: hero.player,
-        ult: 0, ultMax: 100, ultReadyAnnounced: false,
-        ultActive: null,
+        ult: 0, ultMax: 100,
+        ultActive: null, invincT: 0,
         shieldHp: 0, shieldMaxHp: 0,
         crates: [], crateT: 8,
         stats: hero.stats,
@@ -3942,13 +3990,42 @@
       if (c.weaponType === 'blades') { fireBlades(lvl); return; }
     }
 
-    /* ----- Ultimate: carrega devagar com as cristais verdes e,
-       ao ativar, o efeito dura 6 segundos inteiros (sempre pelo
-       menos 5), com o dano espalhado ao longo do tempo para
-       manter o equilíbrio: pressão contínua, não um estouro só.
-       Enquanto está ativo, a barra mostra o tempo restante e a
-       recarga fica pausada. ----- */
+    /* ----- Ultimate AUTOMÁTICA: carrega com as cristais verdes e,
+       ao chegar a 100%, ativa sozinha (sem botão). O efeito dura
+       6 segundos ou mais e é a solução no aperto: limpa os tiros
+       vermelhos próximos, empurra a horda e dá um respiro de
+       invulnerabilidade curta ao ativar.
+
+       REEQUILÍBRIO (late game): o dano da ultimate NÃO é mais um
+       número fixo. Ele cresce com tudo o que o jogador evoluiu
+       para atacar — Força Brutal (dmgMul), nível da arma
+       principal, armas secundárias (arsenal), Ritmo de Batalha
+       (pulsos mais rápidos), Olho Mortal (crítico, via
+       damageEnemy), velocidade/tamanho de projétil e área — e
+       ainda acompanha a fase, porque a vida da horda cresce a
+       cada fase. Assim a ultimate continua resolvendo no fim do
+       jogo, em vez de virar enfeite. ----- */
     var ULT_DURATION = 6;
+    function ultPower() {
+      var lvl = G.weapons.blaster;
+      var secondary = 0;
+      Object.keys(WEAPONS).forEach(function (k) { secondary += G.weapons[k] || 0; });
+      var arsenalMul = 1 + Math.min(0.25, secondary * 0.015);
+      var mainMul = 1 + (lvl - 1) * 0.25 + (lvl >= 5 ? 0.2 : 0);
+      var phaseMul = 1 + Math.max(0, G.phase - 1) * 0.10;
+      return {
+        lvl: lvl,
+        dmg: G.stats.dmgMul * mainMul * phaseMul * arsenalMul,
+        rate: 1 + (G.stats.rateMul - 1) * 0.55,
+        area: (G.stats.splashMul || 1) *
+          (0.92 + 0.08 * (G.stats.projSizeMul || 1)) * (1 + (lvl - 1) * 0.05),
+        speed: G.stats.projSpeedMul || 1,
+        size: G.stats.projSizeMul || 1,
+        extra: G.stats.extraProj || 0
+      };
+    }
+    function ultEricRadius(lvl) { return 195 * (1 + ((lvl || 1) - 1) * 0.05); }
+    function ultMarjoryBeams(lvl) { return lvl >= 5 ? 3 : (lvl >= 3 ? 2 : 1); }
     function gainUlt(v) {
       if (G.ultActive) return; /* não recarrega durante o efeito */
       if (G.ult >= G.ultMax) return;
@@ -3956,128 +4033,177 @@
          mais de cento e cinquenta cristais para um ultimate.
          Nada de ultimate toda hora. */
       G.ult = Math.min(G.ultMax, G.ult + Math.min(v, 3) * 0.66);
-      if (G.ult >= G.ultMax && !G.ultReadyAnnounced) {
-        G.ultReadyAnnounced = true;
-        floatText(G.player.x, G.player.y - 52, 'ULTIMATE PRONTO!', '#d9a441', true);
-        G.rings.push({ x: G.player.x, y: G.player.y, r: 20, maxR: 110, life: 0.45, color: '#d9a441' });
-        AudioSys.heal();
-      }
+      /* Chegou a 100%: ativa sozinha, na hora. Se a tela de
+         melhoria abrir no mesmo instante, o efeito espera nela
+         (o tempo da ultimate não corre durante a escolha). */
+      if (G.ult >= G.ultMax) activateUltimate();
     }
     function activateUltimate() {
       if (G.mode !== 'playing' || G.ult < G.ultMax || G.ultActive) return false;
       var c = charById(G.charId), p = G.player;
-      G.ult = 0; G.ultReadyAnnounced = false;
-      G.ultActive = { type: c.weaponType, t: ULT_DURATION, tickT: 0,
-        angle: p.aim, spin: 0, pulses: 0 };
-      p.invuln = Math.max(p.invuln, c.weaponType === 'katana' ? 1.2 : 0.9);
+      var pw = ultPower();
+      G.ult = 0;
+      G.ultActive = { type: c.weaponType,
+        t: ULT_DURATION + (pw.lvl - 1) * 0.2,
+        dur: ULT_DURATION + (pw.lvl - 1) * 0.2,
+        tickT: 0, angle: p.aim, spin: 0, pulses: 0 };
+      /* Solução no aperto: respiro, tiros vermelhos próximos
+         apagados e a horda empurrada para longe ao ativar. */
+      p.invuln = Math.max(p.invuln,
+        (c.weaponType === 'katana' || c.weaponType === 'blades') ? 2 : 1.4);
+      for (var bi = G.ebullets.length - 1; bi >= 0; bi--) {
+        if (dist2(p.x, p.y, G.ebullets[bi].x, G.ebullets[bi].y) < 460 * 460) {
+          burst(G.ebullets[bi].x, G.ebullets[bi].y, '#d9a441', 3, 120);
+          G.ebullets.splice(bi, 1);
+        }
+      }
+      for (var ei = 0; ei < G.enemies.length; ei++) {
+        var e = G.enemies[ei];
+        var ed = Math.hypot(e.x - p.x, e.y - p.y);
+        if (ed > 0 && ed < 360 + e.r) {
+          var push = (e.boss ? 90 : 460) * (1 - ed / (430 + e.r));
+          e.kx += ((e.x - p.x) / ed) * push;
+          e.ky += ((e.y - p.y) / ed) * push;
+          if (!e.boss) e.slowT = Math.max(e.slowT, 0.45);
+        }
+      }
       floatText(p.x, p.y - 58, c.ultName + '!', '#d9a441', true);
       G.shake = Math.max(G.shake, 8);
-      G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 230, life: 0.5, color: c.accent });
+      G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 250, life: 0.5, color: c.accent });
       burst(p.x, p.y, c.accent, 30, 320);
       AudioSys.explosion(); AudioSys.phaseUp();
       updateHUD(true);
       return true;
     }
     /* Um pulso do ultimate ativo; chamado em intervalos curtos
-       durante os 6 segundos, conforme a arma do personagem. */
+       durante o efeito, conforme a arma do personagem. Todo o
+       dano passa por ultPower(): poderes de ataque contam. */
     function ultTick(u) {
       var c = charById(G.charId), p = G.player, i, a;
-      var dmgMul = G.stats.dmgMul;
+      var pw = ultPower();
       u.pulses++;
       if (u.type === 'blaster') {
-        /* PÂMELLA — Tempestade Arcana: espirais de tiros sem parar */
+        /* PÂMELLA — MULETAS DE LUZ: espiral de arcos perfurantes */
         u.angle += 0.31;
-        for (i = 0; i < 10; i++) {
-          a = u.angle + (i / 10) * Math.PI * 2;
-          G.bullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * 700, vy: Math.sin(a) * 700,
-            r: 8, dmg: 18 * dmgMul, pierce: 1, life: 0.95, kind: 'crutch',
+        var arcCount = 10 + (pw.lvl - 1) * 2 + pw.extra;
+        for (i = 0; i < arcCount; i++) {
+          a = u.angle + (i / arcCount) * Math.PI * 2;
+          G.bullets.push({ x: p.x, y: p.y,
+            vx: Math.cos(a) * 720 * pw.speed, vy: Math.sin(a) * 720 * pw.speed,
+            r: 8 * pw.size, dmg: 20 * pw.dmg, pierce: 2 + Math.ceil(pw.lvl / 2),
+            life: 1.0, kind: 'crutch',
             color: i % 2 ? '#ffd166' : '#4fb3ad', hitSet: [] });
         }
         AudioSys.shoot('bolt');
       } else if (u.type === 'shotgun') {
-        /* JOEY — Explosão Total: escopeta 360° onda após onda */
+        /* JOEY — GARRA NEON TOTAL: garras em 360°, onda após onda */
         u.angle += 0.17;
-        for (i = 0; i < 20; i++) {
-          a = u.angle + (i / 20) * Math.PI * 2 + rand(-0.03, 0.03);
-          var spd = rand(540, 700);
+        var clawCount = 22 + (pw.lvl - 1) * 3 + pw.extra;
+        for (i = 0; i < clawCount; i++) {
+          a = u.angle + (i / clawCount) * Math.PI * 2 + rand(-0.03, 0.03);
+          var spd = rand(600, 760) * pw.speed;
           G.bullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-            r: 6.5, dmg: 16 * dmgMul, pierce: 1, life: 0.55, kind: 'energy',
+            r: 6.5 * pw.size, dmg: 17 * pw.dmg, pierce: 2, life: 0.68, kind: 'energy',
             color: i % 3 ? '#57ff6a' : '#d7ffd7', hitSet: [] });
         }
-        G.rings.push({ x: p.x, y: p.y, r: 16, maxR: 190, life: 0.34, color: '#57ff6a' });
+        G.rings.push({ x: p.x, y: p.y, r: 16, maxR: 210, life: 0.34, color: '#57ff6a' });
         G.shake = Math.max(G.shake, 3.5);
         AudioSys.noise(0.15, 0.18, 0, 1500);
       } else if (u.type === 'katana') {
-        /* MABELLY — Corte Fantasma: cortes gigantes repetidos ao redor */
-        var radius = 285 + (u.pulses % 2) * 45;
+        /* MABELLY — CHUTE TORNADO (reforçado): giro gigante que
+           fere, empurra e desacelera toda a horda ao redor; quem
+           está colado nela leva dano extra. */
+        var radius = (330 + (u.pulses % 2) * 50) * pw.area;
         G.slashes.push({ x: p.x, y: p.y, a: u.spin * 2.2, r: radius,
           life: 0.52, color: c.accent, full: true });
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var e = G.enemies[i];
-          if (dist2(p.x, p.y, e.x, e.y) < (radius + e.r) * (radius + e.r)) {
-            damageEnemy(e, 46 * dmgMul, (e.x - p.x) * 2.6, (e.y - p.y) * 2.6, c.accent);
+          var ed2 = Math.hypot(e.x - p.x, e.y - p.y) || 1;
+          if (ed2 < radius + e.r) {
+            var innerMul = ed2 < 170 ? 1.5 : 1;
+            if (!e.boss) e.slowT = Math.max(e.slowT, 0.7);
+            damageEnemy(e, 78 * pw.dmg * innerMul,
+              ((e.x - p.x) / ed2) * 560, ((e.y - p.y) / ed2) * 560, c.accent);
           }
         }
         for (i = G.crates.length - 1; i >= 0; i--) {
           var cr = G.crates[i];
           if (dist2(p.x, p.y, cr.x, cr.y) < (radius + cr.r) * (radius + cr.r)) {
-            damageCrate(cr, 46 * dmgMul);
+            damageCrate(cr, 78 * pw.dmg);
           }
         }
         AudioSys.noise(0.12, 0.15, 0, 6500);
       } else if (u.type === 'sniper') {
-        /* MARJORY — Tiro do Juízo: feixe contínuo que persegue o alvo */
-        var cosA = Math.cos(u.angle), sinA = Math.sin(u.angle);
-        for (i = G.enemies.length - 1; i >= 0; i--) {
-          var se = G.enemies[i];
-          var t = clamp((se.x - p.x) * cosA + (se.y - p.y) * sinA, 0, 1250);
-          var px = p.x + cosA * t, py = p.y + sinA * t;
-          if (dist2(px, py, se.x, se.y) < (72 + se.r) * (72 + se.r)) {
-            damageEnemy(se, 30 * dmgMul, cosA * 190, sinA * 190, '#ffffff');
+        /* MARJORY — TREINO EXTREMO (reforçado para o late game):
+           feixe largo que persegue a horda; com a arma principal
+           no nível 3 abre o 2º feixe e no nível 5, o 3º. */
+        var beams = ultMarjoryBeams(pw.lvl);
+        var offsets = beams === 3 ? [0, -0.26, 0.26]
+          : (beams === 2 ? [-0.14, 0.14] : [0]);
+        var beamDmg = 52 * pw.dmg * (beams === 1 ? 1 : (beams === 2 ? 0.8 : 0.68));
+        var beamHalf = 54 * pw.area;
+        for (var bj = 0; bj < offsets.length; bj++) {
+          var ba = u.angle + offsets[bj];
+          var cosA = Math.cos(ba), sinA = Math.sin(ba);
+          for (i = G.enemies.length - 1; i >= 0; i--) {
+            var se = G.enemies[i];
+            var t = clamp((se.x - p.x) * cosA + (se.y - p.y) * sinA, 0, 1250);
+            var px = p.x + cosA * t, py = p.y + sinA * t;
+            if (dist2(px, py, se.x, se.y) < (beamHalf + se.r) * (beamHalf + se.r)) {
+              damageEnemy(se, beamDmg, cosA * 260, sinA * 260, '#ffffff');
+            }
+          }
+          for (i = G.crates.length - 1; i >= 0; i--) {
+            var scr = G.crates[i];
+            var st = clamp((scr.x - p.x) * cosA + (scr.y - p.y) * sinA, 0, 1250);
+            var spx = p.x + cosA * st, spy = p.y + sinA * st;
+            if (dist2(spx, spy, scr.x, scr.y) < (beamHalf + scr.r) * (beamHalf + scr.r)) {
+              damageCrate(scr, beamDmg);
+            }
           }
         }
-        for (i = G.crates.length - 1; i >= 0; i--) {
-          var scr = G.crates[i];
-          var st = clamp((scr.x - p.x) * cosA + (scr.y - p.y) * sinA, 0, 1250);
-          var spx = p.x + cosA * st, spy = p.y + sinA * st;
-          if (dist2(spx, spy, scr.x, scr.y) < (72 + scr.r) * (72 + scr.r)) {
-            damageCrate(scr, 30 * dmgMul);
-          }
-        }
-        burst(p.x + cosA * 46, p.y + sinA * 46, '#8fc3d8', 3, 160);
+        burst(p.x + Math.cos(u.angle) * 46, p.y + Math.sin(u.angle) * 46, '#8fc3d8', 3, 160);
       } else if (u.type === 'plasma') {
-        /* STELLA — Chuva de Brinquedos: ondas de bolhas e blocos */
-        explodeAt(p.x, p.y, u.pulses === 1 ? 390 : 325,
-          (u.pulses === 1 ? 85 : 50) * dmgMul, false,
+        /* STELLA — CHUVA DE BRINQUEDOS: ondas e blocos em área */
+        explodeAt(p.x, p.y, (u.pulses === 1 ? 420 : 370) * pw.area,
+          (u.pulses === 1 ? 105 : 68) * pw.dmg, false,
           u.pulses % 2 ? '#ff8fb8' : '#7fd8ff');
         if (u.pulses % 2 === 0) {
-          for (i = 0; i < 4; i++) {
-            a = u.spin + (i / 4) * Math.PI * 2;
+          var toyCount = 4 + Math.ceil(pw.lvl / 2);
+          for (i = 0; i < toyCount; i++) {
+            a = u.spin + (i / toyCount) * Math.PI * 2;
             G.meteors.push({ x: clamp(p.x + Math.cos(a) * 300, 50, ARENA - 50),
               y: clamp(p.y + Math.sin(a) * 300, 50, ARENA - 50),
-              t: 0.6, maxT: 0.6, dmg: 70 * dmgMul, r: 125, toy: true });
+              t: 0.6, maxT: 0.6, dmg: 88 * pw.dmg, r: 140 * pw.area, toy: true });
           }
         }
       } else if (u.type === 'blades') {
-        /* ERIC — Tempestade de Lâminas: anel de lâminas orbitando */
-        var bladeR = 185;
+        /* ERIC — TURBO DA OFICINA (reforçado): os pneus cortam a
+           faixa do anel com dano cheio e também quem está dentro
+           do anel (sem ponto cego colado nele), empurrando a
+           horda para fora. */
+        var bladeR = ultEricRadius(pw.lvl);
+        var band = 100 * pw.area;
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var be = G.enemies[i];
-          var bd = Math.hypot(be.x - p.x, be.y - p.y);
-          if (Math.abs(bd - bladeR) < 58 + be.r) {
-            damageEnemy(be, 42 * dmgMul, (be.x - p.x) * 2.4, (be.y - p.y) * 2.4, '#c8e8c8');
+          var bd = Math.hypot(be.x - p.x, be.y - p.y) || 1;
+          if (bd < bladeR + band + be.r) {
+            var ringMul = Math.abs(bd - bladeR) < band + be.r ? 1 : 0.65;
+            if (!be.boss) be.slowT = Math.max(be.slowT, 0.5);
+            damageEnemy(be, 70 * pw.dmg * ringMul,
+              ((be.x - p.x) / bd) * 580, ((be.y - p.y) / bd) * 580, '#ffb03d');
           }
         }
         for (i = G.crates.length - 1; i >= 0; i--) {
           var bcr = G.crates[i];
           var bcd = Math.hypot(bcr.x - p.x, bcr.y - p.y);
-          if (Math.abs(bcd - bladeR) < 58 + bcr.r) damageCrate(bcr, 42 * dmgMul);
+          if (bcd < bladeR + band + bcr.r) damageCrate(bcr, 70 * pw.dmg);
         }
         AudioSys.shoot('nova');
       }
     }
-    var ULT_TICK = { blaster: 0.4, shotgun: 0.65, katana: 0.55,
-      sniper: 0.3, plasma: 0.8, blades: 0.45 };
+    var ULT_TICK = { blaster: 0.4, shotgun: 0.6, katana: 0.5,
+      sniper: 0.28, plasma: 0.75, blades: 0.42 };
     function updateUltimate(dt) {
       var u = G.ultActive;
       if (!u) return;
@@ -4085,19 +4211,20 @@
       u.t -= dt;
       u.spin += dt;
       if (u.type === 'sniper') {
-        /* O feixe gira devagar atrás do alvo mais próximo
-           (inimigo ou baú), sem virar de uma vez. */
+        /* Os feixes giram atrás do alvo mais próximo (inimigo ou
+           baú), rápido o bastante para não perder a horda. */
         var target = nearestAutoTarget(p.x, p.y, 1100);
         var want = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.aim;
         var diff = want - u.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        u.angle += clamp(diff, -2.1 * dt, 2.1 * dt);
+        u.angle += clamp(diff, -3.4 * dt, 3.4 * dt);
       }
       u.tickT -= dt;
       if (u.tickT <= 0 && u.t > 0) {
         ultTick(u);
-        u.tickT = ULT_TICK[u.type] || 0.5;
+        /* Ritmo de Batalha também acelera os pulsos da ultimate. */
+        u.tickT = (ULT_TICK[u.type] || 0.5) / ultPower().rate;
       }
       if (u.t <= 0) {
         G.ultActive = null;
@@ -4133,19 +4260,26 @@
       burst(cr.x, cr.y, '#c98a4b', 26, 280);
       burst(cr.x, cr.y, '#d9a441', 12, 200);
       AudioSys.noise(0.25, 0.24, 0, 1100); AudioSys.tone(180, 0.2, 'square', 0.12, 0, 60);
-      /* Recompensa aleatória: coração é RARO (12%); o resto é
-         escudo ou ímã. E nunca acumula coração no chão: com 2
-         corações esperando, o baú entrega escudo ou ímã. */
+      /* Recompensa aleatória: coração é RARO (12%); invencibilidade
+         de 10 segundos (18%); o resto é escudo ou ímã. E nunca
+         acumula coração no chão: com 2 corações esperando, o
+         baú entrega escudo ou ímã. */
       var roll = Math.random();
-      var kind = roll < 0.12 ? 'heart' : (roll < 0.56 ? 'shield' : 'magnet');
+      var kind = roll < 0.12 ? 'heart'
+        : (roll < 0.30 ? 'invinc' : (roll < 0.65 ? 'shield' : 'magnet'));
       if (kind === 'heart' && heartsOnGround() >= 2) {
         kind = Math.random() < 0.5 ? 'shield' : 'magnet';
       }
       G.gems.push({ x: cr.x, y: cr.y, vx: 0, vy: 0, t: 0, age: 0, kind: kind,
-        value: kind === 'heart' ? 35 : (kind === 'shield' ? 50 : 0) });
+        value: kind === 'heart' ? 35
+          : (kind === 'shield' ? 50 : (kind === 'invinc' ? 10 : 0)) });
       floatText(cr.x, cr.y - 36,
-        kind === 'heart' ? 'CORAÇÃO!' : (kind === 'shield' ? 'ESCUDO!' : 'RUNA!'),
-        kind === 'heart' ? '#ff8fa0' : (kind === 'shield' ? '#8fc3d8' : '#d9a441'), true);
+        kind === 'heart' ? 'CORAÇÃO!'
+          : (kind === 'invinc' ? 'INVENCIBILIDADE!'
+            : (kind === 'shield' ? 'ESCUDO!' : 'RUNA!')),
+        kind === 'heart' ? '#ff8fa0'
+          : (kind === 'invinc' ? '#fff3b0'
+            : (kind === 'shield' ? '#8fc3d8' : '#d9a441')), true);
     }
     function updateCrates(dt) {
       G.crateT -= dt;
@@ -4499,6 +4633,7 @@
 
     function hurtPlayer(dmg) {
       var p = G.player;
+      if (G.invincT > 0) return; /* invencível: nenhum dano passa */
       if (p.invuln > 0 || G.mode !== 'playing') return;
       if (G.stats.dodge > 0 && Math.random() < G.stats.dodge) {
         p.invuln = 0.55;
@@ -4543,6 +4678,7 @@
       }
       if (p.hp <= 0) {
         p.hp = 0;
+        G.invincT = 0;
         var hero = G._ctx;
         if (MP.active && G.heroes.some(function (h) { return h !== hero && !h.dead; })) {
           /* Em dupla, quem cai aguarda renascer ao lado do parceiro;
@@ -4596,25 +4732,25 @@
       plasma:  '★ MÁXIMO: 3 bolhas gigantes de brinquedo de uma vez!',
       blades:  '★ MÁXIMO: 7 engrenagens gigantes que voltam voando!'
     };
-    var MAIN_UP_TEXT = ['Arma principal mais forte.', 'Mais dano e ritmo.',
-      'Arma principal poderosa.', 'Quase no limite!', 'EVOLUÇÃO MÁXIMA!'];
+    var MAIN_UP_TEXT = ['Arma principal e ultimate mais fortes.', 'Mais dano, ritmo e ultimate.',
+      'Arma principal e ultimate poderosas.', 'Quase no limite!', 'EVOLUÇÃO MÁXIMA!'];
 
     /* Todos os poderes têm nível máximo 5. Ao atingir o 5, cada um
        ganha a EVOLUÇÃO MÁXIMA: um bônus especial e diferente
        (maxApply), além do aumento normal daquele nível. */
     var ATTRIBUTE_POWERS = [
       { id: 'dmg', max: 5, weight: 2.2, glyph: '✚', color: '#ff4757', kind: 'Atributo',
-        name: 'Força Brutal', desc: '+25% de dano.',
+        name: 'Força Brutal', desc: '+25% de dano, também na ultimate.',
         maxDesc: '★ MÁXIMO: +35% de dano extra e crítico mais forte!',
         apply: function () { G.stats.dmgMul *= 1.25; },
         maxApply: function () { G.stats.dmgMul *= 1.35; G.stats.critMul += 0.4; } },
       { id: 'rate', max: 5, weight: 2.2, glyph: '≫', color: '#63c7d6', kind: 'Atributo',
-        name: 'Ritmo de Batalha', desc: 'Ataca 18% mais rápido.',
+        name: 'Ritmo de Batalha', desc: 'Ataca 18% mais rápido; ultimate também acelera.',
         maxDesc: '★ MÁXIMO: ritmo frenético e projéteis mais velozes!',
         apply: function () { G.stats.rateMul *= 1.18; },
         maxApply: function () { G.stats.rateMul *= 1.22; G.stats.projSpeedMul *= 1.25; } },
       { id: 'crit', max: 5, weight: 1.9, glyph: '✧', color: '#ffffff', kind: 'Atributo',
-        name: 'Olho Mortal', desc: '+8% de crítico.',
+        name: 'Olho Mortal', desc: '+8% de crítico, também na ultimate.',
         maxDesc: '★ MÁXIMO: críticos devastadores!',
         apply: function () { G.stats.critChance += 0.08; G.stats.critMul += 0.15; },
         maxApply: function () { G.stats.critChance += 0.12; G.stats.critMul += 0.8; } },
@@ -5034,14 +5170,16 @@
         p.x = clamp(p.x, 34, ARENA - 34);
         p.y = clamp(p.y, 34, ARENA - 34);
         if (p.invuln > 0) p.invuln -= dt;
+        if (G.invincT > 0) G.invincT = Math.max(0, G.invincT - dt);
         if (p.hurtFlash > 0) p.hurtFlash -= dt;
         if (G.stats.regen > 0) p.hp = Math.min(p.maxHp, p.hp + G.stats.regen * dt);
 
-        /* Ultimate pedido pelo convidado (botão/tecla no aparelho dele) */
-        if (h.ultQueued) {
-          h.ultQueued = false;
-          activateUltimate();
-        }
+        /* Ultimate automática: 100% ativa sozinha (a ativação
+           principal acontece ao coletar o cristal que completa a
+           barra; esta é a rede de segurança, ex.: barra completou
+           com a tela de melhoria aberta). Vale para o herói local
+           e para o parceiro, pois o anfitrião simula os dois. */
+        if (G.ult >= G.ultMax && !G.ultActive) activateUltimate();
 
         /* --- Mira e tiro AUTOMÁTICOS: sempre no alvo mais próximo,
                seja inimigo ou baú, sem precisar clicar no mouse
@@ -5672,6 +5810,14 @@
               floatText(p.x, p.y - 34, 'ESCUDO +' + Math.ceil(G.shieldHp), '#8fc3d8', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 84, life: 0.4, color: '#8fc3d8' });
               AudioSys.heal();
+            } else if (g.kind === 'invinc') {
+              /* Invencibilidade do caixote: 10 segundos sem sofrer
+                 dano nenhum (o escudo fica guardado para depois). */
+              G.invincT = Math.max(G.invincT, g.value || 10);
+              floatText(p.x, p.y - 38, '★ INVENCÍVEL 10s!', '#fff3b0', true);
+              G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 120, life: 0.55, color: '#fff3b0' });
+              burst(p.x, p.y, '#fff3b0', 26, 280);
+              AudioSys.phaseUp();
             } else if (g.kind === 'magnet') {
               var pulled = 0;
               G.gems.forEach(function (og) {
@@ -5990,6 +6136,38 @@
       ctx.arc(p.x, p.y - 4, 58, -Math.PI / 2, -Math.PI / 2 + shFrac * Math.PI * 2);
       ctx.stroke();
     }
+    /* Invencibilidade do caixote: anel dourado ao redor do herói,
+       arco com a fração dos 10 segundos que ainda falta e os
+       segundos restantes embaixo do personagem. */
+    function drawInvincAura(h, now) {
+      if (!(h.invincT > 0) || h.dead || G.mode === 'over') return;
+      var p = h.player;
+      var frac = clamp(h.invincT / 10, 0, 1);
+      var pulse = 62 + Math.sin(now * 0.012) * 4;
+      ctx.save();
+      ctx.globalAlpha = 0.13;
+      ctx.fillStyle = '#ffe98a';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 4, pulse + 12, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = 'rgba(255,243,176,.85)'; ctx.lineWidth = 3;
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = -now * 0.03;
+      ctx.beginPath(); ctx.arc(p.x, p.y - 4, pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 4, pulse + 9, -Math.PI / 2,
+        -Math.PI / 2 + frac * Math.PI * 2);
+      ctx.stroke();
+      ctx.font = '800 17px "Cinzel", serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(5,8,15,.92)';
+      var invTxt = '★ ' + Math.ceil(h.invincT) + 's';
+      ctx.strokeText(invTxt, p.x, p.y + 66);
+      ctx.fillStyle = '#fff3b0';
+      ctx.fillText(invTxt, p.x, p.y + 66);
+      ctx.restore();
+    }
     /* Ultimate ativo (6 segundos) de um herói: aura, tempo
        restante, feixe da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
@@ -6015,33 +6193,43 @@
       ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(p.x, p.y - 4, uPulse + 11, -Math.PI / 2,
-        -Math.PI / 2 + clamp(ua.t / ULT_DURATION, 0, 1) * Math.PI * 2);
+        -Math.PI / 2 + clamp(ua.t / (ua.dur || ULT_DURATION), 0, 1) * Math.PI * 2);
       ctx.stroke();
       ctx.restore();
       if (ua.type === 'sniper') {
-        var bx2 = p.x + Math.cos(ua.angle) * 1250;
-        var by2 = p.y + Math.sin(ua.angle) * 1250;
+        /* MARJORY: 1 a 3 feixes conforme o nível da arma principal */
+        var beamN = ultMarjoryBeams(h.weapons.blaster);
+        var beamOff = beamN === 3 ? [0, -0.26, 0.26]
+          : (beamN === 2 ? [-0.14, 0.14] : [0]);
         ctx.save();
         ctx.lineCap = 'round';
-        ctx.globalAlpha = 0.30 + Math.sin(now * 0.03) * 0.08;
-        ctx.strokeStyle = '#39d0d8'; ctx.lineWidth = 66;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
-        ctx.globalAlpha = 0.9;
-        ctx.lineWidth = 27;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
+        for (var bdi = 0; bdi < beamOff.length; bdi++) {
+          var bda = ua.angle + beamOff[bdi];
+          var bx2 = p.x + Math.cos(bda) * 1250;
+          var by2 = p.y + Math.sin(bda) * 1250;
+          ctx.globalAlpha = 0.30 + Math.sin(now * 0.03) * 0.08;
+          ctx.strokeStyle = '#39d0d8'; ctx.lineWidth = 78;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
+          ctx.globalAlpha = 0.9;
+          ctx.lineWidth = 32;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(p.x, p.y, 15 + Math.sin(now * 0.04) * 3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (ua.type === 'blades') {
         /* ERIC — Turbo da Oficina: pneus em alta rotação */
+        var ericR = ultEricRadius(h.weapons.blaster);
+        var tireN = 10 + h.weapons.blaster;
         ctx.save();
         ctx.strokeStyle = 'rgba(255,138,61,.35)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 185, 0, Math.PI * 2); ctx.stroke();
-        for (var ubi = 0; ubi < 10; ubi++) {
-          var uba = ua.spin * 3.4 + (ubi / 10) * Math.PI * 2;
-          var ubx = p.x + Math.cos(uba) * 185, uby = p.y + Math.sin(uba) * 185;
+        ctx.beginPath(); ctx.arc(p.x, p.y, ericR, 0, Math.PI * 2); ctx.stroke();
+        for (var ubi = 0; ubi < tireN; ubi++) {
+          var uba = ua.spin * 3.4 + (ubi / tireN) * Math.PI * 2;
+          var ubx = p.x + Math.cos(uba) * ericR, uby = p.y + Math.sin(uba) * ericR;
           ctx.save();
           ctx.translate(ubx, uby); ctx.rotate(ua.spin * 11 + ubi);
           ctx.fillStyle = 'rgba(255,176,61,.25)';
@@ -6087,7 +6275,7 @@
         ctx.fillStyle = 'rgba(255,210,63,.10)';
         ctx.beginPath(); ctx.arc(p.x, p.y - 4, 56, 0, Math.PI * 2); ctx.fill();
       }
-      var blink = p.invuln > 0 && Math.floor(now / 70) % 2 === 0 && G.mode === 'playing' && !h.dead;
+      var blink = p.invuln > 0 && !(h.invincT > 0) && Math.floor(now / 70) % 2 === 0 && G.mode === 'playing' && !h.dead;
       if (!blink) {
         if (h.dead) ctx.globalAlpha = 0.45;
         drawPlayerSmooth(now, h);
@@ -6098,6 +6286,7 @@
         ctx.beginPath(); ctx.arc(p.x, p.y - 6, 44, 0, Math.PI * 2); ctx.fill();
       }
       drawShieldBubble(h);
+      drawInvincAura(h, now);
       drawHeroBars(h, true);
       drawUltAura(h, now);
     }
@@ -6268,6 +6457,28 @@
           ctx.closePath();
           ctx.fillStyle = '#63c7d6'; ctx.fill();
           ctx.strokeStyle = '#0c101d'; ctx.lineWidth = 2; ctx.stroke();
+        } else if (g.kind === 'invinc') {
+          /* Medalha dourada da invencibilidade: estrela radiante */
+          var ipulse = 1 + Math.sin(g.t * 1.9) * 0.12;
+          ctx.fillStyle = 'rgba(255,227,140,.30)';
+          ctx.beginPath(); ctx.arc(g.x, gy, 31 * ipulse, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.translate(g.x, gy); ctx.rotate(Math.sin(g.t * 0.8) * 0.22);
+          ctx.scale(ipulse, ipulse);
+          ctx.fillStyle = orbGrad(0, 0, 24, '#fff8d6', '#d9a441');
+          ctx.beginPath();
+          for (var isi = 0; isi < 10; isi++) {
+            var isa = -Math.PI / 2 + isi * Math.PI / 5;
+            var isr = isi % 2 ? 11 : 23;
+            if (isi === 0) ctx.moveTo(Math.cos(isa) * isr, Math.sin(isa) * isr);
+            else ctx.lineTo(Math.cos(isa) * isr, Math.sin(isa) * isr);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = '#fffdf2';
+          ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
         } else if (g.kind === 'magnet') {
           /* Pedra rúnica de atração */
           ctx.fillStyle = 'rgba(217,164,65,.24)';
@@ -6558,7 +6769,7 @@
           ctx.fillStyle = 'rgba(255,210,63,.10)';
           ctx.beginPath(); ctx.arc(p.x, p.y - 4, 56, 0, Math.PI * 2); ctx.fill();
         }
-        var blink = p.invuln > 0 && Math.floor(now / 70) % 2 === 0 && G.mode === 'playing' && !G.localHero.dead;
+        var blink = p.invuln > 0 && !(G.localHero.invincT > 0) && Math.floor(now / 70) % 2 === 0 && G.mode === 'playing' && !G.localHero.dead;
         if (!blink) {
           if (G.localHero.dead) ctx.globalAlpha = 0.45;
           drawPlayerSmooth(now, G.localHero);
@@ -6569,6 +6780,7 @@
           ctx.beginPath(); ctx.arc(p.x, p.y - 6, 44, 0, Math.PI * 2); ctx.fill();
         }
         drawShieldBubble(G.localHero);
+        drawInvincAura(G.localHero, now);
         drawHeroBars(G.localHero, MP.active);
       }
 
@@ -6920,7 +7132,9 @@
       phaseNum: $('phaseNum'),
       scoreNum: $('scoreNum'), killNum: $('killNum'), timeNum: $('timeNum'),
       bossFill: $('bossFill'), banner: $('banner'),
-      ultBtn: $('ultBtn'), ultBtnPct: $('ultBtnPct')
+      ultHud: $('ultHud'), ultHudPct: $('ultHudPct'),
+      expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText'),
+      invincChip: $('invincChip')
     };
     function setText(el, txt) {
       if (el._lastTxt !== txt) { el._lastTxt = txt; el.textContent = txt; }
@@ -6935,30 +7149,49 @@
       setText(hudEls.killNum, fmtNum(G.kills));
       setText(hudEls.timeNum, fmtTime(G.time));
       var lh = G.localHero;
+      /* Barra de EXP do herói local: nível + progresso até o próximo */
+      var lp = lh.player;
+      setText(hudEls.expLevel, 'Nv ' + lp.level);
+      setText(hudEls.expText,
+        'EXP ' + Math.floor(lp.xp) + ' / ' + lp.xpNext);
+      var expFrac = Math.round(clamp(lp.xp / lp.xpNext, 0, 1) * 1000) / 1000;
+      if (hudEls.expFill._lastFrac !== expFrac) {
+        hudEls.expFill._lastFrac = expFrac;
+        hudEls.expFill.style.transform = 'scaleX(' + expFrac + ')';
+      }
+      /* Chip da invencibilidade: só aparece enquanto ela dura */
+      var invLeft = (G._ctx === lh) ? G.invincT : lh.invincT;
+      if (invLeft > 0) {
+        setText(hudEls.invincChip, '★ INVENCÍVEL ' + Math.ceil(invLeft) + 's');
+        hudEls.invincChip.classList.add('show');
+      } else {
+        hudEls.invincChip.classList.remove('show');
+      }
+      /* Indicador compacto da ultimate automática (sem botão):
+         anel de carga e, durante o efeito, os segundos restantes. */
       var ultActiveLocal = (G._ctx === lh) ? G.ultActive : lh.ultActive;
       var ultLocal = (G._ctx === lh) ? G.ult : lh.ult;
       var ultMaxLocal = (G._ctx === lh) ? G.ultMax : lh.ultMax;
       if (ultActiveLocal) {
-        /* Durante o efeito, o anel do botão esvazia mostrando os
-           segundos que faltam dos 6 segundos de ultimate. */
         var ultLeft = Math.max(0, ultActiveLocal.t);
-        var ultRing = Math.round(clamp(ultLeft / ULT_DURATION, 0, 1) * 100);
-        if (hudEls.ultBtn._lastUlt !== ultRing) {
-          hudEls.ultBtn._lastUlt = ultRing;
-          hudEls.ultBtn.style.setProperty('--ult', ultRing);
+        var ultRing = Math.round(
+          clamp(ultLeft / (ultActiveLocal.dur || ULT_DURATION), 0, 1) * 100);
+        if (hudEls.ultHud._lastUlt !== ultRing) {
+          hudEls.ultHud._lastUlt = ultRing;
+          hudEls.ultHud.style.setProperty('--ult', ultRing);
         }
-        setText(hudEls.ultBtnPct, Math.ceil(ultLeft) + 's');
-        hudEls.ultBtn.classList.add('ready');
+        setText(hudEls.ultHudPct, Math.ceil(ultLeft) + 's');
+        hudEls.ultHud.classList.add('ready');
       } else {
         var ultPct = Math.floor(clamp(ultLocal / ultMaxLocal, 0, 1) * 100);
-        if (hudEls.ultBtn._lastUlt !== ultPct) {
-          hudEls.ultBtn._lastUlt = ultPct;
-          hudEls.ultBtn.style.setProperty('--ult', ultPct);
+        if (hudEls.ultHud._lastUlt !== ultPct) {
+          hudEls.ultHud._lastUlt = ultPct;
+          hudEls.ultHud.style.setProperty('--ult', ultPct);
         }
-        setText(hudEls.ultBtnPct, ultPct >= 100 ? '★' : ultPct + '%');
-        hudEls.ultBtn.classList.toggle('ready', ultPct >= 100);
+        setText(hudEls.ultHudPct, ultPct + '%');
+        hudEls.ultHud.classList.toggle('ready', ultPct >= 100);
       }
-      hudEls.ultBtn.classList.toggle('show', G.mode === 'playing' || G.mode === 'levelup' || G.mode === 'paused');
+      hudEls.ultHud.classList.toggle('show', G.mode === 'playing' || G.mode === 'levelup' || G.mode === 'paused');
     }
 
     /* ---------------- Fluxo do jogo ---------------- */
@@ -7278,10 +7511,6 @@
       }
       if (G.mode === 'select' && k >= '1' && k <= '6') {
         chooseCharacter(CHARACTERS[parseInt(k, 10) - 1]);
-      }
-      if (G.mode === 'playing' && (k === ' ' || k === 'e' || k === 'q')) {
-        ev.preventDefault();
-        mpRequestUltimate();
       }
       if (G.mode === 'menu' && (k === 'arrowdown' || k === 's')) {
         ev.preventDefault(); selectMenu(menuIndex + 1);
@@ -7673,10 +7902,6 @@
     bindTap($('menuBtnPause'), function () { mpLeaveToMenu(); });
     bindTap($('menuBtnOver'), function () { mpLeaveToMenu(); });
     bindTap($('resumeBtn'), resumeGame);
-    bindTap($('ultBtn'), function () {
-      try { AudioSys.ensureMusic(); } catch (err) { /* ignora */ }
-      mpRequestUltimate();
-    });
 
     /* ============================================================
        MULTIPLAYER ONLINE — conexão, sala, sincronização
@@ -8422,7 +8647,6 @@
             if (il > 1) { ix /= il; iy /= il; }
             G.remoteHero._inputTx = ix;
             G.remoteHero._inputTy = iy;
-            if (d.ult) G.remoteHero.ultQueued = true;
             MP.lastInputAt = Date.now();
           }
           break;
@@ -8660,7 +8884,7 @@
     var MP_ENEMY_ORDER = ['slime', 'bat', 'spitter', 'bomber', 'brute', 'boss'];
     var MP_BULLET_ORDER = ['bolt', 'pellet', 'rail', 'plasma', 'missile', 'nova', 'blade', 'shuriken',
       'crutch', 'energy', 'kettle', 'bubble', 'gear'];
-    var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet'];
+    var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet', 'invinc'];
     function mpRound(v, dec) {
       var f = Math.pow(10, dec || 0);
       return Math.round(v * f) / f;
@@ -8676,8 +8900,10 @@
         ult: mpRound(h.ult, 1),
         ua: h.ultActive
           ? [h.ultActive.type, mpRound(h.ultActive.t, 2),
-             mpRound(h.ultActive.angle, 3), mpRound(h.ultActive.spin, 2)]
+             mpRound(h.ultActive.angle, 3), mpRound(h.ultActive.spin, 2),
+             mpRound(h.ultActive.dur || ULT_DURATION, 2)]
           : null,
+        iv: mpRound(h.invincT || 0, 2),
         dead: h.dead ? 1 : 0, rv: mpRound(h.reviveT, 1),
         inv: mpRound(p.invuln, 2), hf: mpRound(p.hurtFlash, 2),
         spd: Math.round(p.speed), oa: mpRound(h.orbAngle, 3),
@@ -8831,8 +9057,10 @@
       h.shieldHp = d.sh; h.shieldMaxHp = d.shm;
       h.ult = d.ult;
       h.ultActive = d.ua
-        ? { type: d.ua[0], t: d.ua[1], angle: d.ua[2], spin: d.ua[3], tickT: 0, pulses: 0 }
+        ? { type: d.ua[0], t: d.ua[1], angle: d.ua[2], spin: d.ua[3],
+            dur: d.ua[4] || ULT_DURATION, tickT: 0, pulses: 0 }
         : null;
+      h.invincT = d.iv || 0;
       h.dead = !!d.dead;
       h.reviveT = d.rv;
       h.orbAngle = d.oa;
@@ -9033,24 +9261,13 @@
     function mpSendInput() {
       if (!MP.active || MP.isHost || !MP.started) return;
       var vec = localInputVector();
-      var ult = !!MP.ultQueued;
-      MP.ultQueued = false;
+      /* Sem campo de ultimate: ela ativa sozinha no anfitrião
+         quando a barra de qualquer herói chega a 100%. */
       mpSendRaw({ type: 'state', data: {
         k: 'input',
         x: mpRound(clamp(vec.x, -1, 1), 3),
-        y: mpRound(clamp(vec.y, -1, 1), 3),
-        ult: ult
+        y: mpRound(clamp(vec.y, -1, 1), 3)
       } });
-    }
-    function mpRequestUltimate() {
-      if (MP.active && !MP.isHost) {
-        if (G.localHero.dead || G.mode !== 'playing') return;
-        MP.ultQueued = true;
-        mpSendInput();
-        return;
-      }
-      if (G.localHero && G.localHero.dead) return;
-      withHero(G.localHero, function () { activateUltimate(); });
     }
     function mpGuestTick(dt) {
       if (G.mode === 'playing') {
@@ -9115,6 +9332,7 @@
         }
         G.heroes.forEach(function (h) {
           if (h.player.invuln > 0) h.player.invuln -= dt;
+          if (h.invincT > 0) h.invincT = Math.max(0, h.invincT - dt);
           if (h.player.hurtFlash > 0) h.player.hurtFlash -= dt;
           if (h.dead && h.reviveT > 0) h.reviveT -= dt;
           if (h.ultActive) {
