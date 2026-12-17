@@ -15,6 +15,12 @@ const ROOM_CODE_LENGTH = 5;
 const GAME_HTML_PATH = path.join(__dirname, 'public-index.html');
 const RANKING_PATH = path.join(__dirname, 'ranking.json');
 const MAX_RANKING_ENTRIES = 100;
+// Ranking permanente (opcional): banco Redis gratuito do Upstash via REST.
+// Sem estas variáveis, o ranking fica só no arquivo local, que no plano
+// gratuito do Render é apagado a cada reinício, nova publicação ou pausa.
+const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const RANKING_KEY = 'neon-fighters:ranking';
 
 /** @type {Map<string, Set<import('ws').WebSocket>>} */
 const rooms = new Map();
@@ -27,8 +33,41 @@ try {
   rankingEntries = [];
 }
 
+async function redisCommand(command) {
+  const response = await fetch(UPSTASH_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${UPSTASH_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(command),
+  });
+  if (!response.ok) throw new Error(`upstash_${response.status}`);
+  const data = await response.json();
+  return data.result;
+}
+
+async function loadRanking() {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return;
+  try {
+    const stored = await redisCommand(['GET', RANKING_KEY]);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) rankingEntries = parsed;
+    }
+  } catch (error) {
+    console.error('ranking_load_failed', error.message);
+  }
+}
+loadRanking();
+
 function saveRanking() {
   fs.writeFile(RANKING_PATH, JSON.stringify(rankingEntries, null, 2), () => {});
+  if (UPSTASH_URL && UPSTASH_TOKEN) {
+    redisCommand(['SET', RANKING_KEY, JSON.stringify(rankingEntries)]).catch((error) => {
+      console.error('ranking_save_failed', error.message);
+    });
+  }
 }
 
 function cleanText(value, maxLength) {
@@ -216,7 +255,7 @@ const server = http.createServer((req, res) => {
         sendJson(res, 400, { ok: false, error: 'invalid_json' });
         return;
       }
-      const name = cleanText(data.name, 24) || 'Jogador';
+      const name = (cleanText(data.name, 24) || 'Jogador').toUpperCase();
       const entry = {
         id: crypto.randomUUID(),
         name,

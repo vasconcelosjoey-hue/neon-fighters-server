@@ -1190,7 +1190,8 @@
       .rank-status.ok{color:#9fe8b0}
       .rank-status.wait{color:#e8d9ae}
       /* A lista rola por dentro do cartão (a página nunca rola):
-         dá para ver até 50 colocações no celular e no notebook. */
+         dá para ver até 100 colocações, da maior pontuação
+         para a menor, no celular e no notebook. */
       .rank-list{
         flex:1 1 auto; min-height:110px; overflow-y:auto; overflow-x:hidden;
         -webkit-overflow-scrolling:touch; touch-action:pan-y;
@@ -1230,6 +1231,7 @@
       .rank-name{
         display:block; font-size:clamp(14.5px,3.8vw,17px); font-weight:800;
         color:#f7ead2; line-height:1.25; overflow-wrap:anywhere;
+        text-transform:uppercase;
       }
       .rank-name .rank-you{
         display:inline-block; margin-left:7px; padding:1px 7px; border-radius:999px;
@@ -1281,7 +1283,7 @@
         padding:9px 12px; outline:none;
         box-shadow:inset 0 0 0 2px rgba(201,163,92,.22), 0 4px 0 rgba(0,0,0,.55);
         -webkit-user-select:text; user-select:text; touch-action:manipulation;
-        caret-color:var(--gold);
+        caret-color:var(--gold); text-transform:uppercase;
       }
       .rank-input:focus{border-color:var(--gold)}
       .rank-input::placeholder{color:#71809c; font-weight:600}
@@ -1749,8 +1751,8 @@
             <label class="rank-save-label" for="rankNameInput">✎&nbsp; SEU NOME</label>
             <div class="rank-save-row">
               <input class="rank-input" id="rankNameInput" type="text" maxlength="24"
-                autocomplete="nickname" autocorrect="off" autocapitalize="words" spellcheck="false"
-                enterkeyhint="done" placeholder="Digite aqui"
+                autocomplete="nickname" autocorrect="off" autocapitalize="characters" spellcheck="false"
+                enterkeyhint="done" placeholder="DIGITE AQUI"
                 aria-label="Seu nome para o ranking, até 24 letras" />
               <button class="big-btn rank-save-btn" id="rankSaveBtn" type="button">SALVAR NO RANKING</button>
             </div>
@@ -1836,9 +1838,9 @@
       <section class="overlay" id="rankOverlay" aria-label="Ranking online do NEON FIGHTERS">
         <div class="card rank-card">
           <h2>RANKING</h2>
-          <p class="lead">As melhores pontuações de todos os jogadores, em qualquer aparelho.</p>
+          <p class="lead">Até 100 nomes, da maior pontuação para a menor, em qualquer aparelho.</p>
           <p class="rank-status" id="rankStatus" aria-live="polite"></p>
-          <div class="rank-list" id="rankList" role="list" aria-label="Melhores pontuações"></div>
+          <div class="rank-list" id="rankList" role="list" aria-label="Ranking com até 100 nomes, da maior pontuação para a menor"></div>
           <div class="btn-row">
             <button class="ghost-btn" id="rankRefreshBtn" type="button">ATUALIZAR</button>
             <button class="big-btn" id="rankBackBtn" type="button">VOLTAR AO MENU PRINCIPAL</button>
@@ -10243,7 +10245,7 @@
        multiplayer — assim o ranking é idêntico em qualquer
        aparelho ou navegador, para quem joga pelo link do jogo:
 
-         GET  /ranking?limit=50
+         GET  /ranking?limit=100
               -> { ok:true, ranking:[ { id, name, score, kills,
                    phase, level, time, character, date } ] }
                    (melhores primeiro)
@@ -10255,12 +10257,17 @@
          Respostas com CORS liberado (Access-Control-Allow-Origin)
          para o jogo aberto em qualquer origem conseguir ler/salvar.
 
+       A lista mostra até 100 nomes e a colocação segue a
+       pontuação: maior pontuação primeiro (a ordenação é
+       refeita aqui, mesmo se o servidor devolver outra ordem).
+       Os nomes ficam sempre em CAPSLOCK: ao digitar, na lista,
+       no resultado salvo e na imagem de compartilhamento.
        Se /ranking responder 404, tenta /api/ranking como reserva.
        Nomes e campos alternativos (nickname, pontos, abates,
        fase, personagem, createdAt) também são aceitos na leitura.
        ============================================================ */
     var RANK_PATHS = ['/ranking', '/api/ranking'];
-    var RANK_LIMIT = 50;
+    var RANK_LIMIT = 100;
     var rankState = {
       returnTo: 'menu', loading: false, loadPromise: null,
       saving: false, pending: null, saved: false, savedKey: '',
@@ -10270,6 +10277,11 @@
       shareGen: 0, sharing: false
     };
     var RANK_GAME_URL = 'https://neon-fighters-server.onrender.com/';
+    /* Nome do ranking sempre em CAPSLOCK, em todo lugar. */
+    function rankUpperName(value) {
+      return String(value || '').replace(/\s+/g, ' ')
+        .trim().toLocaleUpperCase('pt-BR').slice(0, 24).trim();
+    }
 
     function rankSetStatus(id, msg, kind, spin) {
       var el = $(id);
@@ -10304,8 +10316,7 @@
     }
     function rankRequest(method, payload) {
       var attempt = function (i) {
-        var url = MP_HTTP + RANK_PATHS[i] +
-          (method === 'GET' ? '?limit=' + RANK_LIMIT : '');
+        var url = MP_HTTP + RANK_PATHS[i] + '?limit=' + RANK_LIMIT;
         var options = {
           method: method, mode: 'cors', cache: 'no-store',
           headers: { 'Accept': 'application/json' }
@@ -10339,8 +10350,8 @@
     }
     function rankNormalizeEntry(raw) {
       if (!raw || typeof raw !== 'object') return null;
-      var name = String(raw.name || raw.nickname || raw.player || raw.nome || '')
-        .replace(/\s+/g, ' ').trim().slice(0, 24);
+      var name = rankUpperName(
+        raw.name || raw.nickname || raw.player || raw.nome || '');
       if (!name) return null;
       var character = String(raw.character || raw.personagem || raw.hero ||
         raw.characterName || '').trim();
@@ -10358,6 +10369,8 @@
       };
     }
     function rankSort(entries) {
+      /* Prioridade da colocação: a pontuação, maior primeiro.
+         Abates e fase só desempatam pontuações iguais. */
       return entries.slice().sort(function (a, b) {
         if (b.score !== a.score) return b.score - a.score;
         if (b.kills !== a.kills) return b.kills - a.kills;
@@ -10379,7 +10392,7 @@
     }
     function rankKeyOf(entry) {
       return entry.id ? 'id:' + entry.id
-        : entry.name + '|' + entry.score + '|' + entry.character;
+        : rankUpperName(entry.name) + '|' + entry.score + '|' + entry.character;
     }
     function rankRenderState(msg, kind, spin) {
       var list = $('rankList');
@@ -10412,7 +10425,7 @@
         main.className = 'rank-main';
         var name = document.createElement('span');
         name.className = 'rank-name';
-        name.textContent = entry.name;
+        name.textContent = rankUpperName(entry.name);
         if (mine) {
           var you = document.createElement('span');
           you.className = 'rank-you';
@@ -10534,7 +10547,7 @@
     }
     function rankShareCaption(name, position) {
       var p = rankState.pending;
-      return 'NEON FIGHTERS — ' + name +
+      return 'NEON FIGHTERS — ' + rankUpperName(name) +
         ' caiu na fase ' + p.phase +
         (position ? ' em ' + position + 'º lugar' : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
@@ -10615,6 +10628,7 @@
       g.restore();
     }
     function rankDrawShareImage(name, position) {
+      name = rankUpperName(name);
       var p = rankState.pending;
       var hero = charById(p.characterId);
       var W = 1080, H = 1350;
@@ -10800,6 +10814,7 @@
       return draw();
     }
     function rankShowShare(name, position) {
+      name = rankUpperName(name);
       var p = rankState.pending;
       if (!p || rankState.shareUsed) return;
       rankState.shareName = name;
@@ -10884,6 +10899,7 @@
       }
       $('overHeroName').textContent = selectedChar.name;
       var input = $('rankNameInput'), btn = $('rankSaveBtn');
+      if (input.value) input.value = rankUpperName(input.value);
       input.disabled = false;
       btn.disabled = false;
       btn.textContent = 'SALVAR NO RANKING';
@@ -10899,7 +10915,7 @@
     function saveRankingResult() {
       if (rankState.saving || rankState.saved) return;
       var input = $('rankNameInput'), btn = $('rankSaveBtn');
-      var name = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      var name = rankUpperName(input.value);
       if (!rankState.pending) {
         rankSetStatus('rankSaveStatus',
           'Termine uma partida primeiro.', 'err', false);
@@ -10949,7 +10965,10 @@
         if (entries) {
           entries = rankSort(entries);
           rankState.entries = entries;
-          if (!position) position = rankPositionIn(entries);
+          /* A colocação exibida segue a pontuação: se o resultado
+             está na lista ordenada, a posição dela prevalece. */
+          var sortedPosition = rankPositionIn(entries);
+          if (sortedPosition) position = sortedPosition;
           if ($('rankOverlay').classList.contains('show')) rankRender(entries);
         }
         rankSetStatus('rankSaveStatus',
@@ -11040,6 +11059,13 @@
       }, 350);
     });
     $('rankNameInput').addEventListener('input', function () {
+      /* CAPSLOCK automático ao digitar ou colar, sem perder o cursor. */
+      var upper = this.value.toLocaleUpperCase('pt-BR');
+      if (upper !== this.value) {
+        var start = this.selectionStart, end = this.selectionEnd;
+        this.value = upper;
+        try { this.setSelectionRange(start, end); } catch (err) { /* ignora */ }
+      }
       if (!rankState.saved && !rankState.saving) {
         rankSetStatus('rankSaveStatus', '', '', false);
       }
