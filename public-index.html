@@ -1542,7 +1542,7 @@
       #ultHud.show{display:flex}
       #ultHud .ult-auto{font-size:7px; letter-spacing:2px; color:#cdbb8d}
       #ultHud.ready .ult-auto{color:#5c3a00}
-      /* ---------- Cards contidos + saída para o menu + vitória ---------- */
+      /* ---------- Cards contidos + saída para o menu ---------- */
       .char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .char-btn{min-width:0; max-width:100%}
       .char-name,.char-role{max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:center}
@@ -1558,7 +1558,6 @@
       #quitOverlay .lead{max-width:42ch}
       #overLead{display:none; margin:0 auto 8px; max-width:48ch; color:#f4e5ba; font-weight:700; line-height:1.4}
       #overLead.show{display:block}
-      #overTitle.victory{color:#f4e5ba!important; text-shadow:0 3px 0 #6d5226,0 5px 0 rgba(0,0,0,.6),0 0 30px rgba(217,164,65,.55)}
       @media (max-width:700px) and (orientation:portrait){
         .char-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
         .fig-kind{font-size:7.5px; letter-spacing:.4px}
@@ -1654,7 +1653,7 @@
               <img class="cursor" data-hero-sprite alt="" aria-hidden="true" /><span id="soundMenuLabel">SOM: LIGADO</span>
             </button>
           </nav>
-          <p class="arcade-credit">12 FASES · DERROTE O CHEFE FINAL</p>
+          <p class="arcade-credit">FASES SEM FIM · SOBREVIVA PELO RANKING</p>
         </div>
       </section>
 
@@ -2607,10 +2606,32 @@
     var ARENA_MP = 5200;
     var ARENA = ARENA_SOLO;
     var PHASE_SECONDS = 40;
-    /* Campanha FINITA: 12 fases, chefes nas fases 3, 6 e 9 e o
-       CHEFE FINAL na fase 12. Nada de endless: venceu o chefe
-       final, a partida termina em vitória. */
-    var FINAL_PHASE = 12;
+    /* ENDLESS DE VERDADE: não há limite de fases nem tela de
+       vitória. A cada 40 segundos a fase sobe e a horda fica mais
+       forte, para sempre — a graça é o ranking entre amigos.
+       O equilíbrio é o contrário de overpower: o poder do jogador
+       tem teto (15 poderes, nível 5 no máximo, com crescimento que
+       desacelera a cada nível), enquanto vida, dano e velocidade
+       dos inimigos escalam sem teto e mais rápido que esse poder.
+       Resultado: sempre chega a fase em que o herói cai e o
+       resultado vai para o ranking. Chefes surgem a cada 3 fases,
+       revezando as quatro identidades, cada retorno mais forte. */
+    var BOSS_EVERY = 3;
+    function endlessHpMul(phase) {
+      var ph = Math.max(0, phase - 1);
+      return (1 + ph * 0.55 + ph * ph * 0.05) *
+        Math.pow(1.09, Math.max(0, ph - 11));
+    }
+    function endlessDmgMul(phase) {
+      var ph = Math.max(0, phase - 1);
+      return (1 + ph * 0.14 + ph * ph * 0.008) *
+        Math.pow(1.035, Math.max(0, ph - 11));
+    }
+    function endlessSpeedMul(phase) {
+      var ph = Math.max(0, phase - 1);
+      return 1 + Math.min(0.55, ph * 0.045) +
+        Math.min(0.45, Math.max(0, ph - 13) * 0.008);
+    }
     var G = null;
 
     /* ============================================================
@@ -3778,7 +3799,7 @@
         heroes: [hero], localHero: hero, remoteHero: null, _ctx: hero,
         enemies: [], bullets: [], ebullets: [], gems: [], particles: [],
         texts: [], bolts: [], rings: [], meteors: [], slashes: [], beams: [],
-        spawnT: 0.4, boss: null, shake: 0, hazards: [], victory: false,
+        spawnT: 0.4, boss: null, shake: 0, hazards: [],
         sanitizeT: 0,
         bannerT: 0, hudT: 0, autoTarget: null
       };
@@ -3854,10 +3875,10 @@
     function spawnEnemy(type, atX, atY) {
       var base = ENEMY_TYPES[type];
       var pos = (atX !== undefined) ? { x: atX, y: atY } : spawnPos();
-      /* Dificuldade sobe forte a cada fase: vida com termo
-         quadrático, mais dano e mais velocidade. */
-      var ph = G.phase - 1;
-      var hpMul = 1 + ph * 0.55 + ph * ph * 0.05 +
+      /* Dificuldade endless: vida e dano com termo quadrático e,
+         depois da fase 12, um fator exponencial por fase — sem
+         teto, sempre à frente do poder máximo do jogador. */
+      var hpMul = endlessHpMul(G.phase) +
         Math.max(0, G.time - 240) * 0.0015;
       /* Em dupla a horda aguenta mais: dois heróis batendo juntos. */
       if (MP.active) hpMul *= 1.55;
@@ -3866,21 +3887,22 @@
         type: type, spr: base.spr, scale: base.scale, r: base.r,
         x: pos.x, y: pos.y,
         hp: base.hp * hpMul, maxHp: base.hp * hpMul,
-        speed: base.speed * rand(0.88, 1.12) * (1 + Math.min(0.55, ph * 0.045)),
-        dmg: base.dmg * (1 + ph * 0.14 + ph * ph * 0.008) * (MP.active ? 1.08 : 1),
+        speed: base.speed * rand(0.88, 1.12) * endlessSpeedMul(G.phase),
+        dmg: base.dmg * endlessDmgMul(G.phase) * (MP.active ? 1.08 : 1),
         xp: base.xp, score: base.score,
         flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6), orbCd: 0,
         slowT: 0, frostCd: 0,
         wob: Math.random() * Math.PI * 2, kx: 0, ky: 0,
         boss: type === 'boss', abilityCd: 3.2, chargeT: 0, chargeDx: 0, chargeDy: 0,
-        bossKind: '', bossName: '', abilityIdx: 0, windupT: 0,
+        bossKind: '', bossName: '', abilityIdx: 0, abilityMul: 1, windupT: 0,
         spiralT: 0, spiralA: 0, spiralTick: 0, enraged: false,
         elite: false
       };
       /* Elite dourado: surge da fase 2 em diante e fica cada vez
-         mais comum — bem maior, muito mais vida e dano. */
+         mais comum (até 45% da horda nas fases altas) — bem
+         maior, muito mais vida e dano. */
       if (type !== 'boss' && G.phase >= 2 &&
-          Math.random() < Math.min(0.30, 0.04 + (G.phase - 2) * 0.035)) {
+          Math.random() < Math.min(0.45, 0.04 + (G.phase - 2) * 0.035)) {
         e.elite = true;
         e.hp = e.maxHp = e.hp * 2.7;
         e.dmg *= 1.55;
@@ -3894,42 +3916,69 @@
       return e;
     }
 
-    /* Chefes com identidade própria por fase — nada de só o
-       disparo vermelho grande:
+    /* Chefes com identidade própria, revezando a cada 3 fases,
+       sem fim — nada de só o disparo vermelho grande:
        fase 3  CAPITÃO DA HORDA: leque com brechas + avanço avisado
        fase 6  ARAUTO DAS SOMBRAS: espiral + teleporte avisado
        fase 9  DEVORADOR DA LAGOA: zonas de impacto + anel de choque
-       fase 12 SENHOR SUPREMO: combina tudo e enfurece no fim */
-    var BOSS_KINDS = {
-      3:  { kind: 'captain', name: 'CAPITÃO DA HORDA',
-            line: 'Ele dispara em leque e avança em linha reta: saia da linha vermelha!',
-            hp: 1500, dmg: 30 },
-      6:  { kind: 'herald', name: 'ARAUTO DAS SOMBRAS',
-            line: 'Espiral de tiros e teleporte: fuja do círculo roxo!',
-            hp: 3400, dmg: 38 },
-      9:  { kind: 'devourer', name: 'DEVORADOR DA LAGOA',
-            line: 'Zonas de impacto e anel de choque: não fique no círculo!',
-            hp: 5600, dmg: 46 },
-      12: { kind: 'supreme', name: 'SENHOR SUPREMO DA HORDA',
-            line: 'O CHEFE FINAL! Vença e a Lagoa Azul é sua.',
-            hp: 9200, dmg: 54 }
-    };
+       fase 12 SENHOR SUPREMO: combina tudo e enfurece no fim
+       fase 15 o Capitão volta (II), 18 o Arauto (II), e assim por
+       diante: cada retorno escala com a fase, sem teto. */
+    var BOSS_KINDS = [
+      { kind: 'captain', debut: 3, name: 'CAPITÃO DA HORDA',
+        line: 'Ele dispara em leque e avança em linha reta: saia da linha vermelha!',
+        hp: 1500, dmg: 30 },
+      { kind: 'herald', debut: 6, name: 'ARAUTO DAS SOMBRAS',
+        line: 'Espiral de tiros e teleporte: fuja do círculo roxo!',
+        hp: 3400, dmg: 38 },
+      { kind: 'devourer', debut: 9, name: 'DEVORADOR DA LAGOA',
+        line: 'Zonas de impacto e anel de choque: não fique no círculo!',
+        hp: 5600, dmg: 46 },
+      { kind: 'supreme', debut: 12, name: 'SENHOR SUPREMO DA HORDA',
+        line: 'Ele combina todas as habilidades e enfurece no fim!',
+        hp: 9200, dmg: 54 }
+    ];
+    function bossDefForPhase(phase) {
+      if (phase < BOSS_EVERY || phase % BOSS_EVERY !== 0) return null;
+      return BOSS_KINDS[(phase / BOSS_EVERY - 1) % BOSS_KINDS.length];
+    }
+    function romanNum(n) {
+      var table = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+      var out = '';
+      for (var i = 0; i < table.length; i++) {
+        while (n >= table[i][0]) { out += table[i][1]; n -= table[i][0]; }
+      }
+      return out;
+    }
     function spawnBoss() {
-      var def = BOSS_KINDS[G.phase] || BOSS_KINDS[12];
+      var def = bossDefForPhase(G.phase) || BOSS_KINDS[0];
+      /* Quantas vezes este chefe já voltou (0 na estreia). */
+      var cycle = Math.floor((G.phase / BOSS_EVERY - 1) / BOSS_KINDS.length);
+      var displayName = def.name + (cycle > 0 ? ' ' + romanNum(cycle + 1) : '');
       var pos = spawnPos(560);
       var boss = spawnEnemy('boss', pos.x, pos.y);
       boss.bossKind = def.kind;
-      boss.bossName = def.name;
-      boss.hp = boss.maxHp = def.hp * (MP.active ? 1.85 : 1);
-      boss.dmg = def.dmg * (MP.active ? 1.1 : 1);
-      boss.speed = def.kind === 'supreme' ? 62 : 56;
-      if (def.kind === 'supreme') boss.r = 62;
+      boss.bossName = displayName;
+      /* Vida e dano do chefe acompanham a escala endless da fase
+         em relação à fase de estreia dele: o retorno é sempre
+         mais forte que o poder acumulado do jogador. */
+      var hpRatio = endlessHpMul(G.phase) / endlessHpMul(def.debut);
+      var dmgRatio = endlessDmgMul(G.phase) / endlessDmgMul(def.debut);
+      boss.hp = boss.maxHp = def.hp * Math.pow(hpRatio, 0.92) *
+        (MP.active ? 1.85 : 1);
+      boss.abilityMul = Math.pow(dmgRatio, 0.55) * (MP.active ? 1.1 : 1);
+      boss.dmg = def.dmg * boss.abilityMul;
+      boss.speed = (def.kind === 'supreme' ? 62 : 56) +
+        Math.min(30, cycle * 6 + Math.max(0, G.phase - 12) * 0.35);
+      boss.r = (def.kind === 'supreme' ? 62 : 54) + Math.min(10, cycle * 2);
+      boss.xp = 60 + cycle * 15;
       boss.abilityCd = 2.6;
       G.boss = boss;
-      $('bossName').textContent = def.name + ' — FASE ' + G.phase + '/' + FINAL_PHASE;
+      $('bossName').textContent = displayName + ' — FASE ' + G.phase;
       $('bossbar').classList.add('show');
-      showBanner(G.phase >= FINAL_PHASE ? '⚠ CHEFE FINAL ⚠' : '⚠ CHEFE ⚠',
-        def.name + ' surgiu! ' + def.line, true);
+      showBanner('⚠ CHEFE ⚠',
+        displayName + ' surgiu! ' +
+        (cycle > 0 ? 'Ele voltou mais forte. ' : '') + def.line, true);
       AudioSys.bossAlarm();
       G.shake = Math.max(G.shake, 7);
     }
@@ -3953,14 +4002,14 @@
       var cycle = cycles[e.bossKind] || cycles.captain;
       var ab = cycle[e.abilityIdx % cycle.length];
       e.abilityIdx++;
-      var dmgMul = MP.active ? 1.1 : 1;
+      var dmgMul = e.abilityMul || 1;
       if (ab === 'fan') {
         var n = e.bossKind === 'supreme' ? 22 : 16;
         var base = Math.atan2(dy, dx);
         for (var bi = 0; bi < n; bi++) {
           if (bi % 5 === 4) continue; /* brecha para atravessar */
           bossBullet(e, base + (bi / n) * Math.PI * 2, 245,
-            16 * dmgMul * (1 + G.phase * 0.04));
+            19 * dmgMul);
         }
         floatText(e.x, e.y - 90, 'LEQUE!', '#f2a7b3', true);
         AudioSys.shoot('nova');
@@ -4013,7 +4062,7 @@
         G.rings.push({ x: e.x, y: e.y, r: 30, maxR: 150, life: 0.4, color: '#8fc3d8' });
         AudioSys.explosion();
       } else {
-        var summonN = Math.min(7, 4 + Math.floor(G.phase / 3));
+        var summonN = Math.min(9, 4 + Math.floor(G.phase / 3));
         var types = G.phase >= 9 ? ['bat', 'bomber', 'spitter']
           : (G.phase >= 6 ? ['bat', 'spitter', 'slime'] : ['slime', 'bat']);
         for (var si = 0; si < summonN; si++) {
@@ -4306,17 +4355,19 @@
        invulnerabilidade curta ao ativar.
 
        EQUILÍBRIO: os poderes (PWR) NÃO incidem nas ultimates.
-       Cada ultimate tem força própria, forte o bastante para
-       limpar bem a área em qualquer fase, sem escalar até o
-       infinito com as evoluções do jogador. ----- */
+       Cada ultimate tem força própria: acompanha a vida da horda
+       de forma sublinear (raiz da escala), então limpa bem a área
+       em qualquer fase, mas os brutos, elites e chefes das fases
+       altas sobrevivem a ela — respiro, não botão de vitória. */
     var ULT_DURATION = 6;
     /* FORÇA PRÓPRIA DA ULTIMATE: nenhum poder (PWR) incide nela —
        nem Força Brutal, nem Ritmo, nem crítico, nem nível da arma
-       principal, nem arsenal. Ela só acompanha a FASE, porque a
-       vida da horda cresce a cada fase; assim limpa bem a área do
-       começo ao chefe final, sem ficar infinita nem fácil demais. */
+       principal, nem arsenal. Ela só acompanha a FASE, e de forma
+       sublinear: cresce com a raiz da vida da horda, mais devagar
+       que os inimigos. Limpa os comuns ao redor em qualquer fase,
+       sem acompanhar o endless a ponto de deixar o jogo fácil. */
     function ultPower() {
-      var phaseMul = 1 + Math.max(0, G.phase - 1) * 0.24;
+      var phaseMul = Math.pow(endlessHpMul(G.phase), 0.58);
       return { lvl: 5, dmg: phaseMul, rate: 1, area: 1,
         speed: 1, size: 1, extra: 0 };
     }
@@ -4552,7 +4603,9 @@
       var a = Math.random() * Math.PI * 2, d = rand(280, 560);
       var x = clamp(p.x + Math.cos(a) * d, 70, ARENA - 70);
       var y = clamp(p.y + Math.sin(a) * d, 70, ARENA - 70);
-      G.crates.push({ id: nextEntId++, x: x, y: y, r: 27, hp: 46 + G.phase * 13, maxHp: 46 + G.phase * 13,
+      var crateHp = 46 + G.phase * 13 +
+        Math.pow(Math.max(0, G.phase - 12), 2) * 6;
+      G.crates.push({ id: nextEntId++, x: x, y: y, r: 27, hp: crateHp, maxHp: crateHp,
         flash: 0, wob: Math.random() * 6, isCrate: true });
       burst(x, y, '#ffb03d', 8, 130);
     }
@@ -4575,7 +4628,8 @@
       burst(cr.x, cr.y, '#d9a441', 12, 200);
       AudioSys.noise(0.25, 0.24, 0, 1100); AudioSys.tone(180, 0.2, 'square', 0.12, 0, 60);
       /* Recompensa aleatória: coração é RARO (12%); invencibilidade
-         de 10 segundos (18%); o resto é escudo ou ímã. E nunca
+         de 10 segundos (10%, sem acumular além de 10s); o resto é
+         escudo (com teto) ou ímã. E nunca
          acumula coração no chão: com 2 corações esperando, o
          baú entrega escudo ou ímã. */
       var roll = Math.random();
@@ -4933,7 +4987,11 @@
     function killEnemy(e) {
       e.dead = true;
       G.kills++;
-      G.score += e.score + (G.phase - 1) * 2;
+      /* Pontos valem mais nas fases altas: sobreviver fundo no
+         endless é o que separa o ranking entre amigos. */
+      var scorePh = Math.max(0, G.phase - 1);
+      G.score += Math.round(e.score *
+        (1 + scorePh * 0.12 + Math.max(0, scorePh - 11) * 0.12));
       var colors = { slime: '#c93a54', bat: '#63c7d6', brute: '#9a7fd4', spitter: '#57c46a', bomber: '#ffb03d', boss: '#d9a441' };
       burst(e.x, e.y, colors[e.type] || '#ffffff', e.boss ? 70 : 16, e.boss ? 380 : 240);
       AudioSys.enemyDie(e.boss);
@@ -4961,33 +5019,38 @@
         G.gems.push({ x: e.x, y: e.y, vx: 0, vy: 0, value: e.boss ? 60 : 25, kind: 'heart', t: 0 });
       }
       if (e.boss) {
-        G.boss = null;
-        $('bossbar').classList.remove('show');
+        /* Se outro chefe ainda estiver vivo (fases altas, chefe
+           anterior não caiu a tempo), a barra passa para ele. */
+        var remainingBoss = null;
+        for (var rbi = 0; rbi < G.enemies.length; rbi++) {
+          var rbe = G.enemies[rbi];
+          if (rbe !== e && rbe.boss && !rbe.dead && rbe.hp > 0) {
+            remainingBoss = rbe;
+          }
+        }
+        G.boss = remainingBoss;
+        if (remainingBoss) {
+          $('bossName').textContent = (remainingBoss.bossName || 'CHEFE') +
+            ' — FASE ' + G.phase;
+          $('bossbar').classList.add('show');
+        } else {
+          $('bossbar').classList.remove('show');
+          G.hazards.length = 0;
+        }
         G.shake = Math.max(G.shake, 12);
-        G.hazards.length = 0;
         /* Matar um chefe dá 10 segundos de invencibilidade a
-           todos os heróis vivos (não acumula além de 10). */
+           todos os heróis vivos (não acumula além de 10): respiro
+           para recolher os cristais, sem virar escudo permanente
+           — o próximo chefe chega em até 3 fases, mais forte. */
         G.heroes.forEach(function (h) {
           if (!h.dead) h.invincT = Math.max(h.invincT, 10);
         });
         if (G._ctx) G.invincT = Math.max(G.invincT, 10);
         AudioSys.phaseUp();
         updateHUD(true);
-        if (G.phase >= FINAL_PHASE) {
-          G.victory = true;
-          G.score += 5000;
-          G.ebullets.length = 0;
-          showBanner('★ VITÓRIA! ★',
-            'O Senhor Supremo caiu. A Lagoa Azul Zona Norte é sua!', false);
-          burst(e.x, e.y, '#ffd166', 90, 460);
-          setTimeout(function () {
-            if (G.mode === 'playing' || G.mode === 'paused' ||
-                G.mode === 'levelup') gameOver(true);
-          }, 1500);
-        } else {
-          showBanner('CHEFE DERROTADO!',
-            '★ Invencível por 10 segundos! Recolha os cristais.', false);
-        }
+        showBanner('CHEFE DERROTADO!',
+          '★ Invencível por 10 segundos! A horda continua vindo…', false);
+        burst(e.x, e.y, '#ffd166', 50, 380);
       }
     }
 
@@ -5064,7 +5127,11 @@
       while (p.xp >= p.xpNext) {
         p.xp -= p.xpNext;
         p.level++;
-        p.xpNext = Math.floor(8 + (p.level - 1) * 6 + Math.pow(p.level - 1, 1.65) * 2.2);
+        /* Subir de nível desacelera: o poder tem teto e cada
+           nível seguinte custa bem mais experiência. */
+        p.xpNext = Math.floor(8 + (p.level - 1) * 6 +
+          Math.pow(p.level - 1, 1.68) * 2.3 +
+          Math.pow(Math.max(0, p.level - 28), 2) * 2);
         G.pendingLevels++;
       }
       if (G.pendingLevels > 0 && G.mode === 'playing') openLevelUp(G._ctx);
@@ -5114,55 +5181,74 @@
     };
     var MAIN_UP_TEXT = MAIN_EVO_TEXT.blaster;
 
-    /* Todos os poderes têm nível máximo 5. Ao atingir o 5, cada um
-       ganha a EVOLUÇÃO MÁXIMA: um bônus especial e diferente
-       (maxApply), além do aumento normal daquele nível. */
+    /* Todos os poderes têm nível máximo 5 — esse é o TETO do
+       jogador no endless. E o crescimento DESACELERA: cada nível
+       de atributo rende menos que o anterior (tabelas abaixo),
+       para o herói nunca ficar overpower a ponto de o jogo ficar
+       fácil. Ao atingir o 5, cada poder ganha a EVOLUÇÃO MÁXIMA:
+       um bônus especial e diferente (maxApply), já contido. */
     var ATTRIBUTE_POWERS = [
       { id: 'dmg', max: 5, weight: 2.2, glyph: '✚', color: '#ff4757', kind: 'Atributo',
-        name: 'Força Brutal', desc: '+25% de dano nos ataques e poderes.',
-        maxDesc: '★ MÁXIMO: +35% de dano extra e crítico mais forte!',
-        apply: function () { G.stats.dmgMul *= 1.25; },
-        maxApply: function () { G.stats.dmgMul *= 1.35; G.stats.critMul += 0.4; } },
-      { id: 'rate', max: 5, weight: 2.2, glyph: '≫', color: '#63c7d6', kind: 'Atributo',
-        name: 'Ritmo de Batalha', desc: 'Ataques e poderes 18% mais rápidos.',
-        maxDesc: '★ MÁXIMO: ritmo frenético e projéteis mais velozes!',
-        apply: function () { G.stats.rateMul *= 1.18; },
-        maxApply: function () { G.stats.rateMul *= 1.22; G.stats.projSpeedMul *= 1.25; } },
-      { id: 'crit', max: 5, weight: 1.9, glyph: '✧', color: '#ffffff', kind: 'Atributo',
-        name: 'Olho Mortal', desc: '+8% de crítico nos ataques e poderes.',
-        maxDesc: '★ MÁXIMO: críticos devastadores!',
-        apply: function () { G.stats.critChance += 0.08; G.stats.critMul += 0.15; },
-        maxApply: function () { G.stats.critChance += 0.12; G.stats.critMul += 0.8; } },
-      { id: 'speed', max: 5, weight: 1.8, glyph: '»', color: '#57c46a', kind: 'Atributo',
-        name: 'Botas do Vento', desc: '+13% de velocidade.',
-        maxDesc: '★ MÁXIMO: passos fantasma — esquiva de golpes!',
-        apply: function () { G.player.speed *= 1.13; },
-        maxApply: function () { G.player.speed *= 1.08; G.stats.dodge += 0.12; } },
-      { id: 'hp', max: 5, weight: 2.0, glyph: '♥', color: '#d98a97', kind: 'Atributo',
-        name: 'Armadura Vital', desc: '+25 de vida. Cura 40.',
-        maxDesc: '★ MÁXIMO: vida cheia + escudo arcano!',
+        name: 'Força Brutal', desc: '+22% de dano. Cada nível rende menos.',
+        maxDesc: '★ MÁXIMO: +12% de dano e crítico mais forte!',
         apply: function () {
-          G.player.maxHp += 25;
-          G.player.hp = Math.min(G.player.maxHp, G.player.hp + 40);
+          G.stats.dmgMul *= 1 + [0.22, 0.19, 0.16, 0.13, 0.10][(G.powerLvls.dmg || 1) - 1];
+        },
+        maxApply: function () { G.stats.dmgMul *= 1.12; G.stats.critMul += 0.25; } },
+      { id: 'rate', max: 5, weight: 2.2, glyph: '≫', color: '#63c7d6', kind: 'Atributo',
+        name: 'Ritmo de Batalha', desc: 'Ataques 16% mais rápidos. Cada nível rende menos.',
+        maxDesc: '★ MÁXIMO: ritmo frenético e projéteis mais velozes!',
+        apply: function () {
+          G.stats.rateMul *= 1 + [0.16, 0.14, 0.12, 0.10, 0.08][(G.powerLvls.rate || 1) - 1];
+        },
+        maxApply: function () { G.stats.rateMul *= 1.10; G.stats.projSpeedMul *= 1.15; } },
+      { id: 'crit', max: 5, weight: 1.9, glyph: '✧', color: '#ffffff', kind: 'Atributo',
+        name: 'Olho Mortal', desc: '+7% de crítico. Cada nível rende menos.',
+        maxDesc: '★ MÁXIMO: críticos devastadores!',
+        apply: function () {
+          var cl = (G.powerLvls.crit || 1) - 1;
+          G.stats.critChance += [0.07, 0.06, 0.05, 0.04, 0.03][cl];
+          G.stats.critMul += [0.12, 0.10, 0.08, 0.06, 0.04][cl];
+        },
+        maxApply: function () { G.stats.critChance += 0.06; G.stats.critMul += 0.45; } },
+      { id: 'speed', max: 5, weight: 1.8, glyph: '»', color: '#57c46a', kind: 'Atributo',
+        name: 'Botas do Vento', desc: '+10% de velocidade. Cada nível rende menos.',
+        maxDesc: '★ MÁXIMO: passos fantasma — esquiva de golpes!',
+        apply: function () {
+          G.player.speed *= 1 + [0.10, 0.08, 0.06, 0.05, 0.04][(G.powerLvls.speed || 1) - 1];
+        },
+        maxApply: function () { G.player.speed *= 1.04; G.stats.dodge += 0.08; } },
+      { id: 'hp', max: 5, weight: 2.0, glyph: '♥', color: '#d98a97', kind: 'Atributo',
+        name: 'Armadura Vital', desc: '+25 de vida. Cura 40. Cada nível rende menos.',
+        maxDesc: '★ MÁXIMO: +20 de vida, cura metade e escudo arcano!',
+        apply: function () {
+          var hl = (G.powerLvls.hp || 1) - 1;
+          G.player.maxHp += [25, 22, 19, 16, 13][hl];
+          G.player.hp = Math.min(G.player.maxHp,
+            G.player.hp + [40, 36, 32, 28, 24][hl]);
         },
         maxApply: function () {
-          G.player.maxHp += 35;
-          G.player.hp = G.player.maxHp;
-          G.shieldMaxHp = Math.max(G.shieldMaxHp, 40);
-          G.shieldHp = Math.min(G.shieldMaxHp, G.shieldHp + 40);
+          G.player.maxHp += 20;
+          G.player.hp += (G.player.maxHp - G.player.hp) * 0.5;
+          G.shieldMaxHp = Math.max(G.shieldMaxHp, 30);
+          G.shieldHp = Math.min(G.shieldMaxHp, G.shieldHp + 30);
         } },
       { id: 'regen', max: 5, weight: 1.6, glyph: '✿', color: '#57c46a', kind: 'Atributo',
-        name: 'Bênção da Vida', desc: 'Cura sem parar.',
+        name: 'Bênção da Vida', desc: 'Cura sem parar. Cada nível rende menos.',
         maxDesc: '★ MÁXIMO: regeneração forte + rouba vida ao abater!',
-        apply: function () { G.stats.regen += 0.9; },
-        maxApply: function () { G.stats.regen += 1.7; G.stats.vamp += 1; } },
+        apply: function () {
+          G.stats.regen += [0.8, 0.7, 0.6, 0.5, 0.4][(G.powerLvls.regen || 1) - 1];
+        },
+        maxApply: function () { G.stats.regen += 1.0; G.stats.vamp += 1; } },
       { id: 'magnet', max: 5, weight: 1.7, glyph: '◎', color: '#d9a441', kind: 'Atributo',
-        name: 'Runa de Atração', desc: 'Puxa cristais de longe.',
+        name: 'Runa de Atração', desc: 'Puxa cristais de longe. Cada nível rende menos.',
         maxDesc: '★ MÁXIMO: atração gigante — puxa de quase toda a tela!',
-        apply: function () { G.stats.magnet *= 1.55; },
+        apply: function () {
+          G.stats.magnet *= [1.45, 1.35, 1.28, 1.20, 1.14][(G.powerLvls.magnet || 1) - 1];
+        },
         maxApply: function () {
-          G.stats.magnet = Math.max(G.stats.magnet * 1.8, 640);
-          G.stats.collectR = 64;
+          G.stats.magnet = Math.max(G.stats.magnet * 1.35, 520);
+          G.stats.collectR = 56;
         } }
     ];
 
@@ -5270,9 +5356,11 @@
           name: 'Poção Maior', desc: 'Cura 60 agora.', lvl: 0, maxLvl: 0,
           apply: function () { G.player.hp = Math.min(G.player.maxHp, G.player.hp + 60); } },
         { id: 'score-fill', icon: 'crit', glyph: '★', color: '#d9a441', kind: 'Recompensa',
-          name: 'Tesouro de Guerra', desc: '+1.000 pontos. Cura 25.', lvl: 0, maxLvl: 0,
+          name: 'Tesouro de Guerra',
+          desc: '+' + fmtNum(1000 + G.phase * 150) + ' pontos. Cura 25.',
+          lvl: 0, maxLvl: 0,
           apply: function () {
-            G.score += 1000;
+            G.score += 1000 + G.phase * 150;
             G.player.hp = Math.min(G.player.maxHp, G.player.hp + 25);
           } },
         { id: 'clear-fill', icon: 'shockwave', glyph: '✦', color: '#8fc3d8', kind: 'Recompensa',
@@ -5487,7 +5575,7 @@
     }
 
     var PHASE_LINES = [
-      'A horda se aproxima. Vença o chefe final na fase 12!',
+      'A horda se aproxima. Sobreviva pelo ranking!',
       'Novos inimigos e elites dourados surgem!',
       'O Capitão da Horda se aproxima.',
       'A horda ficou mais rápida e numerosa.',
@@ -5496,13 +5584,27 @@
       'A noite nunca esteve tão perigosa.',
       'Sobreviva: cada segundo conta.',
       'O Devorador da Lagoa se aproxima.',
-      'Faltam duas fases para o chefe final.',
-      'A horda final se reúne. Prepare-se!',
+      'A horda engrossa. Não fique cercado!',
+      'Eles vêm mais fortes a cada fase. Prepare-se!',
       'O Senhor Supremo da Horda desperta.'
     ];
+    /* Depois da fase 12, as fases continuam sem limite: as
+       frases giram e a horda segue escalando. */
+    var ENDLESS_LINES = [
+      'Sem limite de fases: a horda ficou ainda mais forte!',
+      'Cada fase, inimigos mais duros. Segure a posição!',
+      'O ranking é de quem sobrevive mais fundo!',
+      'Elites por toda parte. Não fique cercado!',
+      'A Lagoa Azul não dá trégua. Continue!',
+      'Mais rápidos, mais duros, mais numerosos!'
+    ];
+    function phaseLine(phase) {
+      if (phase <= PHASE_LINES.length) return PHASE_LINES[phase - 1];
+      return ENDLESS_LINES[(phase - PHASE_LINES.length - 1) % ENDLESS_LINES.length];
+    }
 
     function nextPhase() {
-      if (G.phase >= FINAL_PHASE) return; /* campanha finita */
+      /* Endless: a fase sempre sobe, sem teto. */
       G.phase++;
       G.phaseT = 0;
       G.score += 250 * G.phase;
@@ -5515,14 +5617,13 @@
       });
       G.ebullets.length = 0;
       AudioSys.phaseUp();
-      if (BOSS_KINDS[G.phase]) {
+      if (bossDefForPhase(G.phase)) {
         spawnBoss();
       } else {
-        showBanner('FASE ' + G.phase + '/' + FINAL_PHASE,
-          PHASE_LINES[Math.min(PHASE_LINES.length - 1, G.phase - 1)], false);
+        showBanner('FASE ' + G.phase, phaseLine(G.phase), false);
       }
-      /* Rajada inicial da fase */
-      var burstCount = Math.min(26, Math.floor(6 + G.phase * 2.6));
+      /* Rajada inicial da fase (com teto, para o celular aguentar) */
+      var burstCount = Math.min(30, Math.floor(6 + G.phase * 2.6));
       for (var i = 0; i < burstCount; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -5719,12 +5820,10 @@
 
     function update(dt) {
       G.time += dt;
-      if (G.phase < FINAL_PHASE) {
-        G.phaseT += dt;
-        if (G.phaseT >= PHASE_SECONDS) nextPhase();
-      } else if (!G.boss && !G.victory && G.mode === 'playing') {
-        spawnBoss(); /* fase final nunca fica sem o chefe final */
-      }
+      /* Endless: o relógio da fase nunca para — a cada 40
+         segundos uma fase mais difícil, chefes a cada 3 fases. */
+      G.phaseT += dt;
+      if (G.phaseT >= PHASE_SECONDS) nextPhase();
       G.sanitizeT = (G.sanitizeT || 0) - dt;
       if (G.sanitizeT <= 0) { G.sanitizeT = 2; sanitizeState(); }
 
@@ -5788,12 +5887,11 @@
       G.spawnT -= dt;
       var cap = Math.min(IS_COARSE ? 72 : 118, 30 + G.phase * 11);
       if (MP.active) cap = Math.min(IS_COARSE ? 96 : 150, Math.round(cap * 1.45));
-      if (G.victory) cap = 0;
       if (G.spawnT <= 0 && G.enemies.length < cap) {
-        var batch = 1 + Math.floor(G.phase / 2) +
+        var batch = Math.min(16, 1 + Math.floor(G.phase / 2) +
           (Math.random() < Math.min(0.85, 0.3 + G.phase * 0.07) ? 1 : 0) +
           (G.phase >= 6 && Math.random() < 0.5 ? 1 : 0) +
-          (MP.active ? 1 : 0);
+          (MP.active ? 1 : 0));
         for (var bi = 0; bi < batch; bi++) spawnEnemy(pickEnemyType());
         G.spawnT = Math.max(0.30, 1.18 - G.phase * 0.085) * (MP.active ? 0.85 : 1);
       }
@@ -5870,13 +5968,18 @@
           else if (d < 380) { vx *= 0.15; vy *= 0.15; }
           e.shootCd -= dt;
           if (e.shootCd <= 0 && d < 560) {
-            e.shootCd = rand(1.9, 2.7) - Math.min(0.9, G.phase * 0.075);
-            /* Tiro inimigo: SEMPRE VERMELHO, redondo, com contorno escuro */
+            e.shootCd = Math.max(0.85,
+              rand(1.9, 2.7) - Math.min(1.05, G.phase * 0.07));
+            /* Tiro inimigo: SEMPRE VERMELHO, redondo, com contorno
+               escuro. Velocidade e dano escalam com a fase, sem
+               teto no dano — desviar continua sendo a defesa. */
+            var ebSpd = 265 + Math.min(150, (G.phase - 1) * 11);
             G.ebullets.push({
               x: e.x, y: e.y - 6,
-              vx: (dx / d) * (265 + Math.min(95, (G.phase - 1) * 13)),
-              vy: (dy / d) * (265 + Math.min(95, (G.phase - 1) * 13)),
-              r: 8, dmg: 12 * (1 + (G.phase - 1) * 0.14), life: 3.4, color: '#ff2233'
+              vx: (dx / d) * ebSpd,
+              vy: (dy / d) * ebSpd,
+              r: 8, dmg: 12 * Math.pow(endlessDmgMul(G.phase), 0.8),
+              life: 3.4, color: '#ff2233'
             });
             AudioSys.tone(340, 0.14, 'square', 0.05, 0, 140);
           }
@@ -5889,10 +5992,11 @@
           }
           if (d < 190) { vx *= 1.45; vy *= 1.45; }
         } else if (e.boss) {
-          if (e.bossKind === 'supreme' && !e.enraged && e.hp < e.maxHp * 0.35) {
+          if (!e.enraged && e.hp < e.maxHp * 0.35 &&
+              (e.bossKind === 'supreme' || G.phase >= 15)) {
             e.enraged = true;
             e.speed *= 1.35;
-            showBanner('O SENHOR SUPREMO ENFURECEU!',
+            showBanner((e.bossName || 'O CHEFE') + ' ENFURECEU!',
               'Ele está mais rápido. Aguente firme!', true);
             AudioSys.bossAlarm();
             G.shake = Math.max(G.shake, 10);
@@ -5904,11 +6008,11 @@
             if (e.spiralTick <= 0) {
               e.spiralTick = 0.14;
               e.spiralA += 0.42;
-              bossBullet(e, e.spiralA, 255, 15 * (MP.active ? 1.1 : 1));
-              bossBullet(e, e.spiralA + Math.PI, 255, 15 * (MP.active ? 1.1 : 1));
+              bossBullet(e, e.spiralA, 255, 15 * (e.abilityMul || 1));
+              bossBullet(e, e.spiralA + Math.PI, 255, 15 * (e.abilityMul || 1));
               if (e.bossKind === 'supreme') {
-                bossBullet(e, e.spiralA + Math.PI / 2, 255, 15 * (MP.active ? 1.1 : 1));
-                bossBullet(e, e.spiralA - Math.PI / 2, 255, 15 * (MP.active ? 1.1 : 1));
+                bossBullet(e, e.spiralA + Math.PI / 2, 255, 15 * (e.abilityMul || 1));
+                bossBullet(e, e.spiralA - Math.PI / 2, 255, 15 * (e.abilityMul || 1));
               }
             }
           } else if (e.windupT > 0) {
@@ -7681,7 +7785,7 @@
          personagem e o ultimate, no botão circular da arena.
          Texto só é escrito quando muda: nada de forçar layout
          do navegador a cada atualização. */
-      setText(hudEls.phaseNum, G.phase + '/' + FINAL_PHASE);
+      setText(hudEls.phaseNum, String(G.phase));
       setText(hudEls.scoreNum, fmtNum(G.score));
       setText(hudEls.killNum, fmtNum(G.kills));
       setText(hudEls.timeNum, fmtTime(G.time));
@@ -7777,7 +7881,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1/' + FINAL_PHASE, selectedChar.name + ' · vença o chefe final na fase 12!', false);
+      showBanner('FASE 1', selectedChar.name + ' · fases sem fim: sobreviva pelo ranking!', false);
       for (var i = 0; i < 7; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -8001,49 +8105,41 @@
       else if (G.mode === 'paused') resumeGame();
     }
 
-    function setOverTitle(victory) {
+    /* Endless: o fim é sempre a queda do herói — e é aí que o
+       resultado entra no ranking entre amigos. */
+    function setOverTitle() {
       var title = $('overTitle'), lead = $('overLead');
-      if (victory) {
-        title.textContent = '★ VITÓRIA! ★';
-        title.classList.add('victory');
-        lead.textContent = 'O Senhor Supremo da Horda caiu na fase ' +
-          FINAL_PHASE + '. A REVANCHE DA LAGOA AZUL ZONA NORTE é sua!';
-        lead.classList.add('show');
-      } else {
-        title.textContent = 'FIM DE JOGO';
-        title.classList.remove('victory');
-        lead.textContent = '';
-        lead.classList.remove('show');
-      }
+      title.textContent = 'FIM DE JOGO';
+      lead.textContent = 'O senhor caiu na fase ' + G.phase +
+        '. Salve o seu nome no ranking!';
+      lead.classList.add('show');
     }
-    function gameOver(victory) {
+    function gameOver() {
       if (G.mode === 'over') return;
       G.mode = 'over';
-      G.victory = !!victory;
       releaseFloatingStick();
       $('quitOverlay').classList.remove('show');
       $('pauseOverlay').classList.remove('show');
-      burst(G.localHero.player.x, G.localHero.player.y,
-        victory ? '#ffd166' : '#63c7d6', 60, 360);
+      burst(G.localHero.player.x, G.localHero.player.y, '#63c7d6', 60, 360);
       burst(G.localHero.player.x, G.localHero.player.y, '#c93a54', 40, 280);
-      G.shake = victory ? 8 : 14;
+      G.shake = 14;
       AudioSys.explosion();
-      if (victory) AudioSys.phaseUp(); else AudioSys.gameOver();
-      setOverTitle(victory);
+      AudioSys.gameOver();
+      setOverTitle();
       $('finalScore').textContent = fmtNum(G.score);
-      $('finalPhase').textContent = G.phase + '/' + FINAL_PHASE;
+      $('finalPhase').textContent = G.phase;
       $('finalLevel').textContent = G.localHero.player.level;
       $('finalKills').textContent = fmtNum(G.kills);
       $('finalTime').textContent = fmtTime(G.time);
       prepareRankingSave();
       if (MP.active && MP.isHost) {
         mpSend({ k: 'gameover', score: G.score, phase: G.phase,
-          kills: G.kills, time: G.time, victory: victory ? 1 : 0 });
+          kills: G.kills, time: G.time });
         mpSendSnapshot(true);
       }
       setTimeout(function () {
         if (G.mode === 'over') $('overOverlay').classList.add('show');
-      }, victory ? 500 : 900);
+      }, 900);
       updateHUD(true);
     }
 
@@ -9339,10 +9435,9 @@
             G.mode = 'over';
             G.score = d.score; G.phase = d.phase;
             G.kills = d.kills; G.time = d.time;
-            G.victory = !!d.victory;
-            setOverTitle(G.victory);
+            setOverTitle();
             $('finalScore').textContent = fmtNum(G.score);
-            $('finalPhase').textContent = G.phase + '/' + FINAL_PHASE;
+            $('finalPhase').textContent = G.phase;
             $('finalLevel').textContent = G.localHero.player.level;
             $('finalKills').textContent = fmtNum(G.kills);
             $('finalTime').textContent = fmtTime(G.time);
@@ -9481,9 +9576,9 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1/' + FINAL_PHASE,
+      showBanner('FASE 1',
         hostChar.name + ' + ' + guestChar.name +
-        ' · mapa dobrado · chefe final na fase 12!', false);
+        ' · mapa dobrado · fases sem fim!', false);
       if (isHost) {
         for (var i = 0; i < 12; i++) spawnEnemy(pickEnemyType());
         mpSendSnapshot(true);
@@ -9618,7 +9713,7 @@
           }),
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
-               (G.boss.bossName || 'CHEFE') + ' — FASE ' + G.phase + '/' + FINAL_PHASE]
+               (G.boss.bossName || 'CHEFE') + ' — FASE ' + G.phase]
             : null,
           banner: MP.banner,
           texts: MP.textQueue, bursts: MP.burstQueue, sfx: MP.sfxQueue
@@ -10440,7 +10535,7 @@
     function rankShareCaption(name, position) {
       var p = rankState.pending;
       return 'NEON FIGHTERS — ' + name +
-        (p.victory ? ' venceu o chefe final!' : '') +
+        ' caiu na fase ' + p.phase +
         (position ? ' em ' + position + 'º lugar' : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
     }
@@ -10600,8 +10695,8 @@
       rankImgIcon(g, 'star', W / 2, 218, 13, GOLD);
 
       /* posição */
-      var pillText = p.victory ? '★ VITÓRIA — CHEFE FINAL DERROTADO ★'
-        : (position ? position + 'º LUGAR NO RANKING' : 'RANKING ONLINE');
+      var pillText = position ? position + 'º LUGAR NO RANKING'
+        : 'RANKING ONLINE';
       g.font = '800 ' + (pillText.length > 26 ? 36 : 46) + 'px ' + CINZEL;
       var pillW = Math.min(860, g.measureText(pillText).width + 150);
       var pillGrad = g.createLinearGradient(0, 244, 0, 320);
@@ -10767,8 +10862,7 @@
         characterId: selectedChar.id,
         mode: MP.active ? 'multiplayer' : 'solo',
         time: Math.max(0, Math.floor(G.time) || 0),
-        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1,
-        victory: !!G.victory
+        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1
       };
       rankState.saved = false;
       rankState.saving = false;
@@ -10980,7 +11074,9 @@
           G[k].splice(0, G[k].length - caps2[k]);
         }
       });
-      if (G.phase > FINAL_PHASE) G.phase = FINAL_PHASE;
+      /* Endless: a fase não tem teto — só precisa ser válida. */
+      if (!isFinite(G.phase) || G.phase < 1) G.phase = 1;
+      G.phase = Math.floor(G.phase);
       if (G.bolts && G.bolts.length > 30) G.bolts.splice(0, G.bolts.length - 30);
       if (G.beams && G.beams.length > 16) G.beams.splice(0, G.beams.length - 16);
     }
