@@ -13,9 +13,55 @@ const MAX_MESSAGE_BYTES = 64 * 1024;
 const ROOM_CODE_ALPHABET = '0123456789';
 const ROOM_CODE_LENGTH = 5;
 const GAME_HTML_PATH = path.join(__dirname, 'public-index.html');
+const RANKING_PATH = path.join(__dirname, 'ranking.json');
+const MAX_RANKING_ENTRIES = 100;
 
 /** @type {Map<string, Set<import('ws').WebSocket>>} */
 const rooms = new Map();
+
+let rankingEntries = [];
+try {
+  const parsed = JSON.parse(fs.readFileSync(RANKING_PATH, 'utf8'));
+  if (Array.isArray(parsed)) rankingEntries = parsed;
+} catch {
+  rankingEntries = [];
+}
+
+function saveRanking() {
+  fs.writeFile(RANKING_PATH, JSON.stringify(rankingEntries, null, 2), () => {});
+}
+
+function cleanText(value, maxLength) {
+  return String(value || '')
+    .replace(/[<>]/g, '')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function cleanNumber(value, max) {
+  const number = Math.floor(Number(value));
+  if (!Number.isFinite(number) || number < 0) return 0;
+  return Math.min(number, max);
+}
+
+function rankingPayload() {
+  return rankingEntries
+    .slice()
+    .sort((a, b) => b.score - a.score || b.kills - a.kills || b.phase - a.phase)
+    .slice(0, MAX_RANKING_ENTRIES)
+    .map((entry, index) => ({ position: index + 1, ...entry }));
+}
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  });
+  res.end(JSON.stringify(payload));
+}
 
 function send(socket, payload) {
   if (socket.readyState !== WebSocket.OPEN) return;
@@ -145,6 +191,52 @@ function relayMessage(socket, message) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+
+  if (req.method === 'OPTIONS' && url.pathname === '/ranking') {
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/ranking') {
+    sendJson(res, 200, { ok: true, ranking: rankingPayload() });
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/ranking') {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+      if (body.length > 16 * 1024) req.destroy();
+    });
+    req.on('end', () => {
+      let data;
+      try {
+        data = JSON.parse(body || '{}');
+      } catch {
+        sendJson(res, 400, { ok: false, error: 'invalid_json' });
+        return;
+      }
+      const name = cleanText(data.name, 24) || 'Jogador';
+      const entry = {
+        id: crypto.randomUUID(),
+        name,
+        score: cleanNumber(data.score, 100000000),
+        kills: cleanNumber(data.kills, 1000000),
+        phase: cleanNumber(data.phase, 10000),
+        timeSeconds: cleanNumber(data.timeSeconds, 1000000),
+        character: cleanText(data.character, 24),
+        mode: cleanText(data.mode, 16),
+        createdAt: new Date().toISOString(),
+      };
+      rankingEntries.push(entry);
+      rankingEntries = rankingPayload()
+        .slice(0, MAX_RANKING_ENTRIES)
+        .map(({ position, ...rest }) => rest);
+      saveRanking();
+      sendJson(res, 201, { ok: true, entry, ranking: rankingPayload() });
+    });
+    return;
+  }
 
   if (req.method === 'GET' && url.pathname === '/health') {
     res.writeHead(200, {

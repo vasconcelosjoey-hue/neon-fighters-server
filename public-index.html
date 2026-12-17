@@ -1153,6 +1153,210 @@
         box-shadow:0 2px 0 rgba(0,0,0,.55), inset 0 2px 0 rgba(236,228,210,.22);
       }
       .stick .cap{display:none}
+
+      /* ============================================================
+         RANKING ONLINE COMPARTILHADO
+         Menu RANKING na tela inicial (consultar sem jogar) e
+         salvar o resultado ao fim da partida, solo ou multiplayer.
+         Os dados vivem no servidor publicado
+         (https://neon-fighters-server.onrender.com), então o
+         ranking é o mesmo em qualquer aparelho ou navegador.
+         ============================================================ */
+      /* Quatro itens no menu: título e itens um pouco menores
+         para tudo continuar cabendo numa tela só, sem rolagem. */
+      .arcade{gap:clamp(4px,1.3vh,14px)}
+      .arcade-title .line1{font-size:clamp(30px,min(13vw,11.5vh),88px)}
+      .arcade-title .line2{font-size:clamp(24px,min(10.4vw,9.8vh),80px)}
+      .arcade-item{
+        font-size:clamp(12px,min(3.6vw,3vh),19px);
+        min-height:clamp(38px,6.6vh,50px);
+        padding:clamp(5px,1.2vh,9px) 14px clamp(5px,1.2vh,9px) 54px;
+      }
+      .arcade-item:nth-child(4){animation-delay:.72s}
+
+      #rankOverlay{z-index:57; background:rgba(4,7,15,.88)}
+      .rank-card{
+        width:min(680px,100%); height:100%; max-height:100%;
+        display:flex; flex-direction:column; justify-content:flex-start;
+        text-align:center;
+      }
+      .rank-card .lead{margin-bottom:clamp(6px,1.4vh,10px)}
+      .rank-status{
+        margin:0 0 clamp(6px,1.4vh,10px); min-height:1.45em;
+        font-size:clamp(13px,min(3.6vw,2.6vh),16px); line-height:1.45;
+        font-weight:700; color:var(--bone);
+      }
+      .rank-status.err{color:#f2a7b3}
+      .rank-status.ok{color:#9fe8b0}
+      .rank-status.wait{color:#e8d9ae}
+      /* A lista rola por dentro do cartão (a página nunca rola):
+         dá para ver até 50 colocações no celular e no notebook. */
+      .rank-list{
+        flex:1 1 auto; min-height:110px; overflow-y:auto; overflow-x:hidden;
+        -webkit-overflow-scrolling:touch; touch-action:pan-y;
+        overscroll-behavior:contain; scrollbar-width:thin;
+        scrollbar-color:#8a6a34 rgba(8,12,24,.6);
+        background:rgba(8,12,24,.66); border:2px solid #3c4f74; border-radius:10px;
+        box-shadow:inset 0 0 0 2px rgba(201,163,92,.18);
+        padding:6px; text-align:left;
+      }
+      .rank-list::-webkit-scrollbar{display:block!important; width:8px!important; height:8px!important}
+      .rank-list::-webkit-scrollbar-thumb{background:#8a6a34; border-radius:4px}
+      .rank-list::-webkit-scrollbar-track{background:rgba(8,12,24,.6)}
+      .rank-row{
+        display:grid; grid-template-columns:46px minmax(0,1fr) auto;
+        align-items:center; gap:10px;
+        padding:8px 10px; border-radius:8px;
+        border-bottom:1px solid rgba(84,104,143,.35);
+      }
+      .rank-row:last-child{border-bottom:0}
+      .rank-row.mine{
+        background:linear-gradient(180deg,rgba(138,106,52,.34),rgba(87,18,34,.30));
+        box-shadow:inset 0 0 0 2px var(--gold);
+      }
+      .rank-pos{
+        width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+        font-family:"Cinzel",serif; font-weight:800; font-size:16px; color:var(--bone);
+        background:radial-gradient(circle at 35% 28%, #3c4f74, #141f38 72%);
+        border:2px solid #54688f;
+      }
+      .rank-row.top1 .rank-pos{color:#2a1500; border-color:#f4e5ba;
+        background:radial-gradient(circle at 35% 28%, #fdf0c2, #d9a441 62%, #9a6a1e)}
+      .rank-row.top2 .rank-pos{color:#141a26; border-color:#e8edf4;
+        background:radial-gradient(circle at 35% 28%, #ffffff, #b9c4d4 62%, #7d8ca3)}
+      .rank-row.top3 .rank-pos{color:#2a1408; border-color:#e8b98a;
+        background:radial-gradient(circle at 35% 28%, #f2c9a0, #b87333 62%, #7a4a1e)}
+      .rank-main{min-width:0}
+      .rank-name{
+        display:block; font-size:clamp(14.5px,3.8vw,17px); font-weight:800;
+        color:#f7ead2; line-height:1.25; overflow-wrap:anywhere;
+      }
+      .rank-name .rank-you{
+        display:inline-block; margin-left:7px; padding:1px 7px; border-radius:999px;
+        font-size:10px; font-weight:800; letter-spacing:1px; vertical-align:2px;
+        color:#2a1500; background:var(--gold);
+      }
+      .rank-meta{
+        display:block; font-size:clamp(11.5px,3.1vw,13px); line-height:1.4;
+        font-weight:600; color:var(--muted); overflow-wrap:anywhere;
+      }
+      .rank-meta b{color:#cdbb8d}
+      .rank-score{text-align:right; min-width:64px}
+      .rank-score b{
+        display:block; font-family:"Cinzel",serif; font-weight:800;
+        font-size:clamp(16px,4.4vw,21px); color:var(--gold); line-height:1.15;
+      }
+      .rank-score span{
+        display:block; font-size:9.5px; font-weight:700; letter-spacing:1.4px;
+        text-transform:uppercase; color:var(--muted);
+      }
+      .rank-state{
+        display:grid; place-items:center; min-height:150px; padding:22px 16px;
+        text-align:center; font-size:clamp(13.5px,3.6vw,16px); line-height:1.55;
+        font-weight:700; color:#cdd6e8;
+      }
+      .rank-state.err{color:#f2a7b3}
+      .rank-card .btn-row{flex:none}
+
+      /* Salvar o resultado na tela de fim de jogo */
+      .rank-save{
+        margin:0 0 clamp(4px,1vh,8px); padding:clamp(9px,1.8vh,14px);
+        background:rgba(8,12,24,.66); border:2px solid rgba(201,163,92,.55);
+        border-radius:10px; box-shadow:inset 0 0 0 2px rgba(201,163,92,.16);
+      }
+      .rank-save label{
+        display:block; margin:0 0 8px; font-family:"Cinzel",serif; font-weight:800;
+        letter-spacing:1.6px; font-size:clamp(11px,min(3.2vw,2.3vh),13.5px);
+        color:#f4e5ba; text-transform:uppercase;
+      }
+      .rank-save-row{
+        display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px;
+        align-items:stretch; max-width:520px; margin:0 auto;
+      }
+      .rank-input{
+        width:100%; min-height:50px; text-align:center;
+        font-family:"Alegreya Sans",system-ui,sans-serif; font-weight:800;
+        font-size:17px; letter-spacing:.4px; color:#f7ead2;
+        background:rgba(8,12,24,.88); border:3px solid #54688f; border-radius:10px;
+        padding:9px 12px; outline:none;
+        box-shadow:inset 0 0 0 2px rgba(201,163,92,.22), 0 4px 0 rgba(0,0,0,.55);
+        -webkit-user-select:text; user-select:text; touch-action:manipulation;
+        caret-color:var(--gold);
+      }
+      .rank-input:focus{border-color:var(--gold)}
+      .rank-input::placeholder{color:#71809c; font-weight:600}
+      .rank-input:disabled{opacity:.65}
+      .rank-save-btn{white-space:normal; line-height:1.25; max-width:210px}
+      .rank-save-btn:disabled{opacity:.6; filter:saturate(.55); pointer-events:none}
+      .rank-save-status{
+        margin:8px auto 0; min-height:1.4em; max-width:52ch;
+        font-size:clamp(12.5px,min(3.4vw,2.4vh),15px); line-height:1.4;
+        font-weight:700; color:#cdd6e8;
+      }
+      .rank-save-status.err{color:#f2a7b3}
+      .rank-save-status.ok{color:#9fe8b0}
+      .rank-save-status.wait{color:#e8d9ae}
+      /* Compartilhar no WhatsApp: aparece uma única vez, só depois
+         de salvar o ranking ao fim da partida. Nunca aparece ao
+         abrir o ranking pelo botão da tela inicial. */
+      .rank-share-btn{
+        display:none; align-items:center; justify-content:center; gap:9px;
+        margin:10px auto 0; width:min(360px,100%); min-height:52px;
+        padding:12px 20px; border-radius:7px; text-decoration:none;
+        background:linear-gradient(180deg,#2fbf71,#1da851 58%,#128c46);
+        color:#ffffff; border:3px solid #b8f0cf;
+        font-family:"Cinzel",serif; font-weight:800; letter-spacing:1.2px;
+        font-size:clamp(11px,min(3.4vw,2.5vh),13.5px); line-height:1.3;
+        box-shadow:0 5px 0 rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.35);
+        text-shadow:0 2px 0 rgba(6,60,32,.8); touch-action:manipulation;
+      }
+      .rank-share-btn.show{display:inline-flex}
+      .rank-share-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.7)}
+      .rank-share-btn svg{flex:none; width:22px; height:22px; fill:#ffffff}
+
+      @media (max-width:700px) and (orientation:portrait){
+        .rank-row{grid-template-columns:40px minmax(0,1fr) auto; gap:8px; padding:7px 8px}
+        .rank-pos{width:34px; height:34px; font-size:14.5px}
+        .rank-score{min-width:56px}
+        .rank-save-row{grid-template-columns:minmax(0,1fr); }
+        .rank-save-btn{max-width:none; width:100%}
+      }
+      @media (max-height:560px){
+        .rank-save{padding:8px 10px}
+        .rank-save label{margin-bottom:5px}
+        .rank-input{min-height:42px; font-size:16px; padding:6px 10px}
+        .rank-save-status{margin-top:5px}
+        .rank-row{padding:6px 9px}
+        .rank-pos{width:32px; height:32px; font-size:14px}
+        /* Fim de jogo em tela baixa: tudo cabe, nada cortado */
+        #overOverlay .card{padding:8px 14px}
+        #overOverlay h2{font-size:19px; margin-bottom:2px}
+        #overOverlay .lead{font-size:13px; margin-bottom:6px}
+        #overOverlay .final-stats{margin:6px 0}
+        #overOverlay .final-stats div{padding:5px 4px}
+        #overOverlay .rank-save-btn{min-height:42px}
+        #overOverlay .rank-share-btn{min-height:42px; margin-top:7px; padding:8px 16px}
+        #overOverlay .btn-row{margin-top:6px}
+        #overOverlay .big-btn,#overOverlay .ghost-btn{min-height:42px}
+      }
+      @media (max-height:460px){
+        #overOverlay .card{justify-content:flex-start; padding:7px 12px}
+        #overOverlay h2{font-size:17px}
+        #overOverlay .lead{display:none}
+        #overOverlay .final-stats{margin:5px 0}
+        #overOverlay .final-stats div{padding:4px 3px}
+        #overOverlay .final-stats b{font-size:12px; margin-bottom:2px}
+        #overOverlay .rank-save{padding:7px 9px}
+        #overOverlay .rank-save label{margin-bottom:4px; font-size:10.5px}
+        #overOverlay .rank-input{min-height:38px; padding:5px 10px}
+        #overOverlay .rank-save-btn{min-height:38px; padding:7px 14px}
+        #overOverlay .rank-save-status{font-size:12px; margin-top:4px}
+        #overOverlay .rank-share-btn{min-height:38px; margin-top:6px; padding:7px 14px}
+        #overOverlay .big-btn,#overOverlay .ghost-btn{min-height:38px; padding:7px 14px}
+      }
+      @media (prefers-reduced-motion:reduce){
+        .arcade-item:nth-child(4){animation:none}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -1217,6 +1421,9 @@
             </button>
             <button class="arcade-item" id="mpBtn" type="button">
               <img class="cursor" data-hero-sprite alt="" aria-hidden="true" />MULTIPLAYER
+            </button>
+            <button class="arcade-item" id="rankingBtn" type="button">
+              <img class="cursor" data-hero-sprite alt="" aria-hidden="true" />RANKING
             </button>
             <button class="arcade-item" id="soundBtnMenu" type="button">
               <img class="cursor" data-hero-sprite alt="" aria-hidden="true" /><span id="soundMenuLabel">SOM: LIGADO</span>
@@ -1285,8 +1492,24 @@
             <div><b id="finalKills">0</b><span>Abates</span></div>
             <div><b id="finalTime">0:00</b><span>Tempo</span></div>
           </div>
+          <div class="rank-save" id="rankSaveBox">
+            <label for="rankNameInput">Salvar no ranking online</label>
+            <div class="rank-save-row">
+              <input class="rank-input" id="rankNameInput" type="text" maxlength="24"
+                autocomplete="nickname" autocorrect="off" autocapitalize="words" spellcheck="false"
+                placeholder="Seu nome ou apelido (até 24 letras)" aria-label="Seu nome ou apelido para o ranking, até 24 letras" />
+              <button class="big-btn rank-save-btn" id="rankSaveBtn" type="button">SALVAR NO RANKING</button>
+            </div>
+            <p class="rank-save-status" id="rankSaveStatus" aria-live="polite"></p>
+            <a class="rank-share-btn" id="rankShareBtn" href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Compartilhar meu resultado no WhatsApp">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+              COMPARTILHAR NO WHATSAPP
+            </a>
+          </div>
           <div class="btn-row">
             <button class="big-btn" id="againBtn" type="button">JOGAR NOVAMENTE</button>
+            <button class="ghost-btn" id="rankingBtnOver" type="button">VER RANKING</button>
             <button class="ghost-btn" id="menuBtnOver" type="button">MENU</button>
           </div>
         </div>
@@ -1337,6 +1560,20 @@
             <button class="big-btn" id="mpWaitPrimaryBtn" type="button" hidden>CONTINUAR</button>
             <button class="ghost-btn" id="mpWaitSecondaryBtn" type="button" hidden>VOLTAR</button>
             <button class="ghost-btn" id="mpWaitMenuBtn" type="button">SAIR PARA O MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ranking online compartilhado: mesmos dados para todos -->
+      <section class="overlay" id="rankOverlay" aria-label="Ranking online do NEON FIGHTERS">
+        <div class="card rank-card">
+          <h2>RANKING</h2>
+          <p class="lead">As melhores pontuações de todos os jogadores, em qualquer aparelho.</p>
+          <p class="rank-status" id="rankStatus" aria-live="polite"></p>
+          <div class="rank-list" id="rankList" role="list" aria-label="Melhores pontuações"></div>
+          <div class="btn-row">
+            <button class="ghost-btn" id="rankRefreshBtn" type="button">ATUALIZAR</button>
+            <button class="big-btn" id="rankBackBtn" type="button">VOLTAR AO MENU PRINCIPAL</button>
           </div>
         </div>
       </section>
@@ -6562,6 +6799,8 @@
       $('charOverlay').style.display = '';
       $('mpOverlay').classList.remove('show');
       $('mpWaitOverlay').classList.remove('show');
+      $('rankOverlay').classList.remove('show');
+      rankHideShare();
     }
     function startGame() {
       /* Solo: mapa de 2600, um herói, sem rede. */
@@ -6817,6 +7056,7 @@
       $('finalLevel').textContent = G.localHero.player.level;
       $('finalKills').textContent = fmtNum(G.kills);
       $('finalTime').textContent = fmtTime(G.time);
+      prepareRankingSave();
       $('overLead').textContent = MP.active
         ? 'Os dois heróis caíram na fase ' + G.phase + '. A horda venceu desta vez, mas a dupla lutou com bravura.'
         : (G.phase >= 6
@@ -6837,9 +7077,18 @@
     window.addEventListener('keydown', function (ev) {
       /* Digitando o código da sala: o teclado é do campo, não do jogo. */
       if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) {
-        if (ev.key === 'Enter') { ev.preventDefault(); mpJoinFromInput(); }
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (ev.target.id === 'rankNameInput') saveRankingResult();
+          else mpJoinFromInput();
+        }
         return;
       }
+      if (ev.key === 'Escape' && $('rankOverlay').classList.contains('show')) {
+        ev.preventDefault(); closeRanking(); return;
+      }
+      /* Com o ranking aberto, o teclado não mexe no menu atrás dele. */
+      if ($('rankOverlay').classList.contains('show')) return;
       var k = ev.key.toLowerCase();
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) ev.preventDefault();
       keys[k] = true;
@@ -6862,7 +7111,8 @@
       } else if (G.mode === 'menu' && (k === 'arrowup' || k === 'w')) {
         ev.preventDefault(); selectMenu(menuIndex - 1);
       } else if (k === 'enter' || (k === ' ' && G.mode === 'menu')) {
-        if (G.mode === 'menu' && !$('mpOverlay').classList.contains('show')) menuItems[menuIndex].click();
+        if (G.mode === 'menu' && !$('mpOverlay').classList.contains('show') &&
+            !$('rankOverlay').classList.contains('show')) menuItems[menuIndex].click();
         else if (G.mode === 'over') { if (MP.active) restartNow(); else openCharSelect(); }
         else if (G.mode === 'paused') resumeGame();
       }
@@ -7175,7 +7425,7 @@
     }
 
     /* ---------------- Menu inicial navegável ---------------- */
-    var menuItems = [$('startBtn'), $('mpBtn'), $('soundBtnMenu')];
+    var menuItems = [$('startBtn'), $('mpBtn'), $('rankingBtn'), $('soundBtnMenu')];
     var menuIndex = 0;
     function selectMenu(i) {
       menuIndex = (i + menuItems.length) % menuItems.length;
@@ -7736,7 +7986,7 @@
       G.mode = 'menu';
       document.body.classList.add('in-menu');
       ['overOverlay', 'pauseOverlay', 'levelOverlay', 'charOverlay',
-       'mpOverlay', 'mpWaitOverlay'].forEach(function (id) {
+       'mpOverlay', 'mpWaitOverlay', 'rankOverlay'].forEach(function (id) {
         $(id).classList.remove('show');
       });
       $('charOverlay').style.display = '';
@@ -8081,6 +8331,7 @@
             $('finalLevel').textContent = G.localHero.player.level;
             $('finalKills').textContent = fmtNum(G.kills);
             $('finalTime').textContent = fmtTime(G.time);
+            prepareRankingSave();
             $('overLead').textContent =
               'Os dois heróis caíram na fase ' + G.phase +
               '. A horda venceu desta vez, mas a dupla lutou com bravura.';
@@ -8867,6 +9118,443 @@
     $('mpCodeInput').addEventListener('input', function () {
       var v = this.value.replace(/\D/g, '').slice(0, 5);
       if (this.value !== v) this.value = v;
+    });
+
+    /* ============================================================
+       RANKING ONLINE COMPARTILHADO
+       Contrato com o servidor já publicado
+       (https://neon-fighters-server.onrender.com), o mesmo do
+       multiplayer — assim o ranking é idêntico em qualquer
+       aparelho ou navegador, para quem joga pelo link do jogo:
+
+         GET  /ranking?limit=50
+              -> { ok:true, ranking:[ { id, name, score, kills,
+                   phase, level, time, character, date } ] }
+                   (melhores primeiro)
+         POST /ranking
+              corpo JSON { name, score, kills, phase, level, time,
+                   character, characterId, mode }
+              -> { ok:true, entry:{...}, rank: <posição>,
+                   ranking:[ ... ] }
+         Respostas com CORS liberado (Access-Control-Allow-Origin)
+         para o jogo aberto em qualquer origem conseguir ler/salvar.
+
+       Se /ranking responder 404, tenta /api/ranking como reserva.
+       Nomes e campos alternativos (nickname, pontos, abates,
+       fase, personagem, createdAt) também são aceitos na leitura.
+       ============================================================ */
+    var RANK_PATHS = ['/ranking', '/api/ranking'];
+    var RANK_LIMIT = 50;
+    var rankState = {
+      returnTo: 'menu', loading: false, loadPromise: null,
+      saving: false, pending: null, saved: false, savedKey: '',
+      entries: null
+    };
+
+    function rankSetStatus(id, msg, kind, spin) {
+      var el = $(id);
+      if (!el) return;
+      el.className = (id === 'rankStatus' ? 'rank-status' : 'rank-save-status') +
+        (kind ? ' ' + kind : '');
+      el.innerHTML = (spin ? '<span class="mp-spin" aria-hidden="true"></span>' : '') +
+        String(msg || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    }
+    function rankFetch(url, options) {
+      /* O servidor gratuito pode demorar para acordar: espera
+         generosa, com o estado "carregando" visível na tela. */
+      var controller = null, timer = null;
+      if (window.AbortController) {
+        controller = new AbortController();
+        options.signal = controller.signal;
+        timer = setTimeout(function () {
+          try { controller.abort(); } catch (err) { /* ignora */ }
+        }, 65000);
+      }
+      return fetch(url, options).then(function (res) {
+        if (timer) clearTimeout(timer);
+        return res.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+          return { res: res, data: data };
+        });
+      }, function (err) {
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+    }
+    function rankRequest(method, payload) {
+      var attempt = function (i) {
+        var url = MP_HTTP + RANK_PATHS[i] +
+          (method === 'GET' ? '?limit=' + RANK_LIMIT : '');
+        var options = {
+          method: method, mode: 'cors', cache: 'no-store',
+          headers: { 'Accept': 'application/json' }
+        };
+        if (method === 'POST') {
+          options.headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify(payload);
+        }
+        return rankFetch(url, options).then(function (out) {
+          if (out.res.ok) return out.data || {};
+          if (out.res.status === 404 && i + 1 < RANK_PATHS.length) {
+            return attempt(i + 1);
+          }
+          var msg = (out.data && (out.data.error || out.data.message)) || '';
+          throw new Error('HTTP ' + out.res.status + (msg ? ': ' + msg : ''));
+        });
+      };
+      return attempt(0);
+    }
+    function rankEntriesFrom(data) {
+      if (!data) return null;
+      var list = null;
+      if (Object.prototype.toString.call(data) === '[object Array]') list = data;
+      else list = data.ranking || data.entries || data.scores || data.data || null;
+      if (!list || Object.prototype.toString.call(list) !== '[object Array]') return null;
+      return list.map(rankNormalizeEntry).filter(function (e) { return !!e; });
+    }
+    function rankNum(v) {
+      var n = Number(v);
+      return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    }
+    function rankNormalizeEntry(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      var name = String(raw.name || raw.nickname || raw.player || raw.nome || '')
+        .replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!name) return null;
+      var character = String(raw.character || raw.personagem || raw.hero ||
+        raw.characterName || '').trim();
+      if (!character && raw.characterId) character = charById(raw.characterId).name;
+      return {
+        id: raw.id != null ? String(raw.id) : '',
+        name: name,
+        score: rankNum(raw.score != null ? raw.score : (raw.points != null ? raw.points : raw.pontos)),
+        kills: rankNum(raw.kills != null ? raw.kills : raw.abates),
+        phase: Math.max(1, rankNum(raw.phase != null ? raw.phase : raw.fase) || 1),
+        level: rankNum(raw.level != null ? raw.level : raw.nivel),
+        time: rankNum(raw.time != null ? raw.time : (raw.tempo != null ? raw.tempo : raw.duration)),
+        character: character || '—',
+        date: raw.date || raw.createdAt || raw.created_at || raw.data || ''
+      };
+    }
+    function rankSort(entries) {
+      return entries.slice().sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.kills !== a.kills) return b.kills - a.kills;
+        if (b.phase !== a.phase) return b.phase - a.phase;
+        return String(a.date).localeCompare(String(b.date));
+      }).slice(0, RANK_LIMIT);
+    }
+    function rankFormatDate(value) {
+      if (!value) return 'sem data';
+      var d = new Date(value);
+      if (isNaN(d.getTime())) return String(value).slice(0, 10);
+      try {
+        return d.toLocaleDateString('pt-BR', {
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+      } catch (err) {
+        return d.toLocaleDateString('pt-BR');
+      }
+    }
+    function rankKeyOf(entry) {
+      return entry.id ? 'id:' + entry.id
+        : entry.name + '|' + entry.score + '|' + entry.character;
+    }
+    function rankRenderState(msg, kind, spin) {
+      var list = $('rankList');
+      list.innerHTML = '';
+      var box = document.createElement('div');
+      box.className = 'rank-state' + (kind ? ' ' + kind : '');
+      box.innerHTML = (spin ? '<span><span class="mp-spin" aria-hidden="true"></span>' : '<span>') +
+        String(msg).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+      list.appendChild(box);
+    }
+    function rankRender(entries) {
+      var list = $('rankList');
+      list.innerHTML = '';
+      var highlighted = false;
+      entries.forEach(function (entry, i) {
+        var row = document.createElement('div');
+        row.className = 'rank-row' + (i < 3 ? ' top' + (i + 1) : '');
+        row.setAttribute('role', 'listitem');
+        var mine = false;
+        if (!highlighted && rankState.savedKey &&
+            rankKeyOf(entry) === rankState.savedKey) {
+          mine = true; highlighted = true;
+          row.className += ' mine';
+        }
+        var pos = document.createElement('div');
+        pos.className = 'rank-pos';
+        pos.textContent = String(i + 1);
+        pos.setAttribute('aria-label', (i + 1) + 'º lugar');
+        var main = document.createElement('div');
+        main.className = 'rank-main';
+        var name = document.createElement('span');
+        name.className = 'rank-name';
+        name.textContent = entry.name;
+        if (mine) {
+          var you = document.createElement('span');
+          you.className = 'rank-you';
+          you.textContent = 'VOCÊ';
+          name.appendChild(you);
+        }
+        var meta = document.createElement('span');
+        meta.className = 'rank-meta';
+        meta.textContent = entry.character + ' · ' + fmtNum(entry.kills) +
+          ' abates · fase ' + entry.phase +
+          (entry.level ? ' · nível ' + entry.level : '') +
+          (entry.time ? ' · tempo ' + fmtTime(entry.time) : '') +
+          ' · ' + rankFormatDate(entry.date);
+        main.appendChild(name);
+        main.appendChild(meta);
+        var score = document.createElement('div');
+        score.className = 'rank-score';
+        var scoreNum = document.createElement('b');
+        scoreNum.textContent = fmtNum(entry.score);
+        var scoreLbl = document.createElement('span');
+        scoreLbl.textContent = 'pontos';
+        score.appendChild(scoreNum);
+        score.appendChild(scoreLbl);
+        row.appendChild(pos);
+        row.appendChild(main);
+        row.appendChild(score);
+        list.appendChild(row);
+      });
+    }
+    function loadRanking(silent) {
+      if (rankState.loading && rankState.loadPromise) return rankState.loadPromise;
+      rankState.loading = true;
+      var slowTimer = null;
+      if (!silent) {
+        rankSetStatus('rankStatus', 'Carregando o ranking online…', 'wait', true);
+        rankRenderState('Carregando as melhores pontuações…', '', true);
+        slowTimer = setTimeout(function () {
+          if (rankState.loading) {
+            rankSetStatus('rankStatus',
+              'Ainda conectando… o servidor gratuito está acordando e pode levar alguns segundos.',
+              'wait', true);
+          }
+        }, 6000);
+      }
+      rankState.loadPromise = rankRequest('GET').then(function (data) {
+        var entries = rankEntriesFrom(data);
+        if (!entries) throw new Error('resposta inesperada do servidor');
+        entries = rankSort(entries);
+        rankState.entries = entries;
+        if (!silent || $('rankOverlay').classList.contains('show')) {
+          if (!entries.length) {
+            rankSetStatus('rankStatus', '', '');
+            rankRenderState(
+              'O ranking ainda está vazio. Jogue uma partida e seja a primeira pessoa a salvar um resultado!',
+              '', false);
+          } else {
+            rankSetStatus('rankStatus',
+              entries.length === 1
+                ? '1 resultado salvo no ranking online.'
+                : entries.length + ' melhores resultados do ranking online.',
+              'ok', false);
+            rankRender(entries);
+          }
+        }
+        return entries;
+      }).catch(function () {
+        if (!silent || $('rankOverlay').classList.contains('show')) {
+          rankSetStatus('rankStatus',
+            'Não foi possível carregar o ranking agora. Verifique a conexão e toque em ATUALIZAR.',
+            'err', false);
+          rankRenderState(
+            'Erro de conexão com o servidor do ranking. Toque em ATUALIZAR para tentar novamente.',
+            'err', false);
+        }
+        return null;
+      }).then(function (entries) {
+        if (slowTimer) clearTimeout(slowTimer);
+        rankState.loading = false;
+        rankState.loadPromise = null;
+        return entries;
+      });
+      return rankState.loadPromise;
+    }
+    function openRanking(from) {
+      rankState.returnTo = from === 'over' ? 'over' : 'menu';
+      /* Da tela inicial, o retorno é o menu principal; do fim de
+         jogo, volta para a tela de resultado (salvar continua lá). */
+      $('rankBackBtn').textContent = rankState.returnTo === 'over'
+        ? 'VOLTAR' : 'VOLTAR AO MENU PRINCIPAL';
+      try { AudioSys.init(); AudioSys.resume(); AudioSys.click(); } catch (err) { /* ignora */ }
+      $('rankOverlay').classList.add('show');
+      needsRender = true;
+      loadRanking(false);
+    }
+    function closeRanking() {
+      $('rankOverlay').classList.remove('show');
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+      needsRender = true;
+    }
+    /* Fotografa o resultado no fim da partida (solo ou multiplayer):
+       pontos e abates da partida, fase alcançada e o personagem
+       deste jogador. No multiplayer, cada jogador salva o seu. */
+    /* Compartilhar no WhatsApp: monta a mensagem pronta com o
+       resultado salvo e o link do jogo. O botão só é mostrado
+       aqui, uma vez, logo após salvar ao fim da partida — nunca
+       ao consultar o ranking pela tela inicial. */
+    function rankHideShare() {
+      var btn = $('rankShareBtn');
+      if (btn) btn.classList.remove('show');
+    }
+    function rankShowShare(name, position) {
+      var p = rankState.pending;
+      if (!p) return;
+      var lines = [
+        'NEON FIGHTERS — REVANCHE DA LAGOA AZUL ZONA NORTE',
+        '',
+        name + ' entrou para o ranking online' +
+          (position ? ' em ' + position + 'º lugar' : '') + '!',
+        'Pontuação: ' + fmtNum(p.score) + ' pontos',
+        'Tempo de partida: ' + fmtTime(p.time),
+        'Fase alcançada: ' + p.phase + ' · Nível: ' + p.level,
+        'Abates: ' + fmtNum(p.kills),
+        'Personagem: ' + p.character,
+        '',
+        'Jogue também e tente superar: https://neon-fighters-server.onrender.com/'
+      ];
+      var btn = $('rankShareBtn');
+      btn.href = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+      btn.classList.add('show');
+    }
+    function prepareRankingSave() {
+      rankHideShare();
+      rankState.pending = {
+        score: Math.max(0, Math.floor(G.score) || 0),
+        kills: Math.max(0, Math.floor(G.kills) || 0),
+        phase: Math.max(1, Math.floor(G.phase) || 1),
+        character: selectedChar.name,
+        characterId: selectedChar.id,
+        mode: MP.active ? 'multiplayer' : 'solo',
+        time: Math.max(0, Math.floor(G.time) || 0),
+        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1
+      };
+      rankState.saved = false;
+      rankState.saving = false;
+      rankState.savedKey = '';
+      var input = $('rankNameInput'), btn = $('rankSaveBtn');
+      input.disabled = false;
+      btn.disabled = false;
+      btn.textContent = 'SALVAR NO RANKING';
+      rankSetStatus('rankSaveStatus',
+        'Informe seu nome ou apelido para entrar no ranking de todos os jogadores.',
+        '', false);
+    }
+    function rankPositionIn(entries) {
+      if (!entries || !rankState.savedKey) return 0;
+      for (var i = 0; i < entries.length; i++) {
+        if (rankKeyOf(entries[i]) === rankState.savedKey) return i + 1;
+      }
+      return 0;
+    }
+    function saveRankingResult() {
+      if (rankState.saving || rankState.saved) return;
+      var input = $('rankNameInput'), btn = $('rankSaveBtn');
+      var name = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (!rankState.pending) {
+        rankSetStatus('rankSaveStatus',
+          'Termine uma partida para salvar o resultado no ranking.', 'err', false);
+        return;
+      }
+      if (!name) {
+        rankSetStatus('rankSaveStatus',
+          'Digite seu nome ou apelido para salvar no ranking.', 'err', false);
+        try { input.focus({ preventScroll: true }); } catch (err) { /* ignora */ }
+        return;
+      }
+      input.value = name;
+      rankState.saving = true;
+      input.disabled = true;
+      btn.disabled = true;
+      btn.textContent = 'SALVANDO…';
+      rankSetStatus('rankSaveStatus',
+        'Salvando seu resultado no ranking online… o servidor gratuito pode demorar alguns segundos para acordar.',
+        'wait', true);
+      var payload = {
+        name: name, nickname: name,
+        score: rankState.pending.score, points: rankState.pending.score,
+        kills: rankState.pending.kills,
+        phase: rankState.pending.phase,
+        character: rankState.pending.character,
+        characterId: rankState.pending.characterId,
+        mode: rankState.pending.mode,
+        time: rankState.pending.time, tempo: rankState.pending.time,
+        level: rankState.pending.level, nivel: rankState.pending.level
+      };
+      rankRequest('POST', payload).then(function (data) {
+        rankState.saving = false;
+        rankState.saved = true;
+        var entry = data && data.entry ? rankNormalizeEntry(data.entry) : null;
+        rankState.savedKey = entry ? rankKeyOf(entry)
+          : name + '|' + payload.score + '|' + payload.character;
+        btn.textContent = 'SALVO ✓';
+        btn.disabled = true;
+        input.disabled = true;
+        var entries = rankEntriesFrom(data);
+        var position = rankNum(data && (data.rank != null ? data.rank : data.position));
+        if (entries) {
+          entries = rankSort(entries);
+          rankState.entries = entries;
+          if (!position) position = rankPositionIn(entries);
+          if ($('rankOverlay').classList.contains('show')) rankRender(entries);
+        }
+        rankSetStatus('rankSaveStatus',
+          'Resultado salvo no ranking!' +
+            (position ? ' Você ficou em ' + position + 'º lugar.' : '') +
+            ' Toque em VER RANKING para conferir.',
+          'ok', false);
+        rankShowShare(name, position);
+        try { AudioSys.click(); } catch (err) { /* ignora */ }
+        if (!entries) {
+          /* Confere a posição na lista atualizada, sem travar a tela. */
+          loadRanking(true).then(function (fresh) {
+            if (!fresh || !rankState.saved) return;
+            var pos = rankPositionIn(fresh);
+            if (pos) {
+              rankSetStatus('rankSaveStatus',
+                'Resultado salvo no ranking! Você ficou em ' + pos +
+                  'º lugar. Toque em VER RANKING para conferir.',
+                'ok', false);
+              if ($('rankShareBtn').classList.contains('show')) {
+                rankShowShare(name, pos);
+              }
+            }
+          });
+        }
+      }).catch(function () {
+        rankState.saving = false;
+        input.disabled = false;
+        btn.disabled = false;
+        btn.textContent = 'TENTAR SALVAR NOVAMENTE';
+        rankSetStatus('rankSaveStatus',
+          'Não foi possível salvar agora. Verifique a conexão e toque em TENTAR SALVAR NOVAMENTE — seu resultado continua aqui.',
+          'err', false);
+      });
+    }
+    bindTap($('rankingBtn'), function () { openRanking('menu'); });
+    bindTap($('rankingBtnOver'), function () { openRanking('over'); });
+    bindTap($('rankBackBtn'), closeRanking);
+    bindTap($('rankRefreshBtn'), function () {
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+      loadRanking(false);
+    });
+    bindTap($('rankSaveBtn'), saveRankingResult);
+    /* Uma vez só: ao tocar para compartilhar, a opção some. */
+    $('rankShareBtn').addEventListener('click', function () {
+      setTimeout(rankHideShare, 350);
+    });
+    $('rankNameInput').addEventListener('input', function () {
+      if (!rankState.saved && !rankState.saving) {
+        rankSetStatus('rankSaveStatus',
+          'Informe seu nome ou apelido para entrar no ranking de todos os jogadores.',
+          '', false);
+      }
     });
 
     /* ---------------- Laço principal ---------------- */
