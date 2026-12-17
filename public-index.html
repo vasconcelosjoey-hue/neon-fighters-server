@@ -1542,6 +1542,29 @@
       #ultHud.show{display:flex}
       #ultHud .ult-auto{font-size:7px; letter-spacing:2px; color:#cdbb8d}
       #ultHud.ready .ult-auto{color:#5c3a00}
+      /* ---------- Cards contidos + saída para o menu + vitória ---------- */
+      .char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .char-btn{min-width:0; max-width:100%}
+      .char-name,.char-role{max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:center}
+      .char-figs{width:100%; min-width:0}
+      .char-fig{min-width:0; max-width:100%; overflow:hidden}
+      .fig-text{flex:1 1 auto; min-width:0; max-width:100%}
+      .fig-kind{white-space:normal; overflow-wrap:anywhere; letter-spacing:.7px; line-height:1.2}
+      .fig-text b{max-width:100%; white-space:normal; overflow-wrap:anywhere; hyphens:auto}
+      .choice{min-width:0; max-width:100%}
+      .choice > span:last-child{min-width:0; max-width:100%}
+      .choice .kind,.choice .name,.choice .desc{max-width:100%; white-space:normal; overflow-wrap:anywhere}
+      #quitOverlay{z-index:58; background:rgba(4,7,15,.86)}
+      #quitOverlay .lead{max-width:42ch}
+      #overLead{display:none; margin:0 auto 8px; max-width:48ch; color:#f4e5ba; font-weight:700; line-height:1.4}
+      #overLead.show{display:block}
+      #overTitle.victory{color:#f4e5ba!important; text-shadow:0 3px 0 #6d5226,0 5px 0 rgba(0,0,0,.6),0 0 30px rgba(217,164,65,.55)}
+      @media (max-width:700px) and (orientation:portrait){
+        .char-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .fig-kind{font-size:7.5px; letter-spacing:.4px}
+        .fig-text b{font-size:9.5px; letter-spacing:0}
+        .char-role{font-size:9px; letter-spacing:.5px}
+      }
       @media (max-width:700px) and (orientation:portrait){
         #expbar{gap:6px; padding:4px 7px}
         #expLevel{min-width:42px; font-size:12px; padding:2px 5px}
@@ -1561,6 +1584,9 @@
         <div class="stat"><b id="timeNum">0:00</b><span>Tempo</span></div>
       </div>
       <div class="hud-btns">
+        <button class="px-btn" id="menuBtnHud" type="button" aria-label="Voltar ao menu principal (perde o progresso atual)" title="Menu principal — perde o progresso atual">
+          <span class="ico" aria-hidden="true">⌂</span><span class="lbl">Menu</span>
+        </button>
         <button class="px-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Ligar ou desligar o som" title="Ligar ou desligar o som">
           <span class="ico" aria-hidden="true" id="soundIco">♪</span><span class="lbl" id="soundLabel">Som ligado</span>
         </button>
@@ -1628,7 +1654,7 @@
               <img class="cursor" data-hero-sprite alt="" aria-hidden="true" /><span id="soundMenuLabel">SOM: LIGADO</span>
             </button>
           </nav>
-          <p class="arcade-credit">© 2026 NEON FIGHTERS</p>
+          <p class="arcade-credit">12 FASES · DERROTE O CHEFE FINAL</p>
         </div>
       </section>
 
@@ -1674,7 +1700,19 @@
           <div class="btn-row">
             <button class="big-btn" id="resumeBtn" type="button">CONTINUAR</button>
             <button class="ghost-btn" id="restartBtn2" type="button">REINICIAR</button>
-            <button class="ghost-btn" id="menuBtnPause" type="button">MENU</button>
+            <button class="ghost-btn" id="menuBtnPause" type="button">MENU PRINCIPAL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Confirmação de saída: voltar ao menu perde o progresso -->
+      <section class="overlay" id="quitOverlay" aria-label="Confirmar volta ao menu principal">
+        <div class="card" style="width:min(480px,100%)">
+          <h2>MENU PRINCIPAL?</h2>
+          <p class="lead">Ao voltar, o senhor <b>perde todo o progresso desta partida</b> e ela não entra no ranking.</p>
+          <div class="btn-row">
+            <button class="big-btn" id="quitConfirmBtn" type="button">SIM, SAIR</button>
+            <button class="ghost-btn" id="quitCancelBtn" type="button">VOLTAR AO JOGO</button>
           </div>
         </div>
       </section>
@@ -1684,7 +1722,8 @@
            imagem aparecem aqui, uma única vez. -->
       <section class="overlay" id="overOverlay" aria-label="Fim de jogo">
         <div class="card">
-          <h2 style="color:#d96a7c">FIM DE JOGO</h2>
+          <h2 id="overTitle" style="color:#d96a7c">FIM DE JOGO</h2>
+          <p id="overLead"></p>
           <div class="over-hero">
             <img id="overHeroImg" alt="" aria-hidden="true" />
             <b id="overHeroName"></b>
@@ -1830,7 +1869,8 @@
     /* view.w/h = tamanho da tela (px CSS); view.vw/vh = área do mundo visível.
        O zoom é sempre menor que 1: a câmera fica afastada e mostra uma área
        maior da arena, em qualquer tamanho de tela (notebook ou celular). */
-    var view = { w: 960, h: 540, dpr: 1, zoom: 0.75, vw: 1280, vh: 720, camX: 1300, camY: 1300 };
+    var view = { w: 960, h: 540, dpr: 1, zoom: 0.75, vw: 1280, vh: 720, camX: 1300, camY: 1300, quality: 1 };
+    var canvasLost = false, canvasRecoverT = 0, renderErrStreak = 0;
 
     function computeZoom(w, h) {
       /* Zoom OUT: a camera fica afastada e mostra uma area grande da
@@ -1873,8 +1913,11 @@
          desenho nítido sem estourar a memória de vídeo. */
       var rawDpr = window.devicePixelRatio || 1;
       if (!isFinite(rawDpr) || rawDpr <= 0) rawDpr = 1;
-      var dpr = Math.min(rawDpr, IS_COARSE ? 1.5 : 1.25);
-      var maxPx = IS_COARSE ? 2200000 : 2600000;
+      /* Teto mais conservador no celular: canvas grande demais em
+         partida longa era uma via de perda de contexto da GPU —
+         a arena ficava só com o fundo azul e o HUD por cima. */
+      var dpr = Math.min(rawDpr, IS_COARSE ? 1.3 : 1.25) * (view.quality || 1);
+      var maxPx = IS_COARSE ? 1700000 : 2600000;
       if (w * h * dpr * dpr > maxPx) {
         dpr = Math.max(0.6, Math.sqrt(maxPx / (w * h)));
       }
@@ -1943,12 +1986,43 @@
     }
     /* Se o navegador perder o contexto do canvas (GPU/tela cheia),
        pede a restauração e redesenha tudo do zero ao voltar. */
+    /* Recuperação da arena: se o contexto do canvas se perder
+       (GPU do celular em partida longa), reacquire o contexto,
+       força a realocação do bitmap e redesenha SEM tocar no
+       progresso — pontos, fase, nível e heróis ficam intactos. */
+    function recoverCanvas(reason) {
+      canvasLost = false;
+      try {
+        var fresh = canvas.getContext('2d', { alpha: false }) ||
+          canvas.getContext('2d');
+        if (fresh) ctx = fresh;
+      } catch (err) { /* mantém o contexto atual */ }
+      try {
+        /* Mudar o bitmap por 1px e voltar força o navegador a
+           recriar a superfície de desenho. */
+        canvas.width = Math.max(2, canvas.width + 1);
+      } catch (err) { /* ignora */ }
+      resize(true);
+      if (typeof G !== 'undefined' && G && G.localHero && typeof cam !== 'undefined') {
+        cam.x = G.localHero.player.x;
+        cam.y = G.localHero.player.y;
+      }
+      needsRender = true;
+      if (window.console && console.warn) {
+        console.warn('NEON FIGHTERS: arena recuperada', reason || '');
+      }
+    }
     canvas.addEventListener('contextlost', function (ev) {
       ev.preventDefault();
+      canvasLost = true;
+      /* Tenta recuperar já e de novo nos instantes seguintes:
+         alguns navegadores só restauram após o evento. */
+      setTimeout(function () { recoverCanvas('contextlost'); }, 60);
+      setTimeout(function () { if (canvasLost) recoverCanvas('contextlost-2'); }, 450);
+      setTimeout(function () { recoverCanvas('contextlost-3'); }, 1200);
     });
     canvas.addEventListener('contextrestored', function () {
-      resize(true);
-      needsRender = true;
+      recoverCanvas('contextrestored');
     });
 
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -2433,6 +2507,9 @@
       enemyDie: function (big) {
         mpQueueSfx('enemyDie', big);
         if (!this.ctx) return;
+        var nowD = performance.now();
+        if (!big && nowD - (this.lastDie || 0) < 90) return;
+        this.lastDie = nowD;
         this.tone(big ? 320 : rand(420, 560), big ? 0.4 : 0.18, 'square', big ? 0.22 : 0.11, 0, 60);
         this.noise(big ? 0.4 : 0.16, big ? 0.3 : 0.13, 0, big ? 900 : 2200);
       },
@@ -2530,6 +2607,10 @@
     var ARENA_MP = 5200;
     var ARENA = ARENA_SOLO;
     var PHASE_SECONDS = 40;
+    /* Campanha FINITA: 12 fases, chefes nas fases 3, 6 e 9 e o
+       CHEFE FINAL na fase 12. Nada de endless: venceu o chefe
+       final, a partida termina em vitória. */
+    var FINAL_PHASE = 12;
     var G = null;
 
     /* ============================================================
@@ -2601,37 +2682,37 @@
     var CHARACTERS = [
       { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos das Muletas', range:'Longo alcance',
         trait:'Cabelo vermelho e muletas firmes: cada avanço vira um arco de energia.',
-        ultName:'MULETAS DE LUZ', ultDesc:'Espiral de arcos que cresce com seus poderes.',
+        ultName:'MULETAS DE LUZ', ultDesc:'Espiral de arcos que limpa a área ao redor.',
         weaponType:'blaster', icon:'crutch', ultIcon:'ultCrutch', hp:110, speed:252, dmgMul:1, crit:0.05, rate:0.32,
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
       { id:'brutus', name:'JOEY', role:'Energia Neon', weapon:'Garra Energética', range:'Curto alcance',
         trait:'Energia verde neon em fragmentos rápidos e brutais de perto.',
-        ultName:'GARRA NEON TOTAL', ultDesc:'Garras verdes em 360° que crescem com seus poderes.',
+        ultName:'GARRA NEON TOTAL', ultDesc:'Garras verdes em 360° que limpam a área ao redor.',
         weaponType:'shotgun', icon:'can', ultIcon:'ultClaw', hp:175, speed:205, dmgMul:1.15, crit:0, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
       { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Chutes Giratórios', range:'Curto alcance',
         trait:'Chutes velozes e precisos de Taekwondo, com muito crítico.',
-        ultName:'CHUTE TORNADO', ultDesc:'Tornado marcial gigante que empurra e fere toda a horda ao redor.',
+        ultName:'CHUTE TORNADO', ultDesc:'Tornado que limpa a área e apaga os projéteis inimigos.',
         weaponType:'katana', icon:'kick', ultIcon:'ultTornado', hp:95, speed:292, dmgMul:1.05, crit:0.18, rate:0.46,
         color:'#f0ead8', dark:'#23232e', light:'#ffffff', accent:'#d64550', trim:'#23232e',
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
       { id:'vesper', name:'MARJORY', role:'Força da Academia', weapon:'Kettlebell Perfurante', range:'Longo alcance',
         trait:'Arremessos pesados de kettlebell que atravessam a horda.',
-        ultName:'TREINO EXTREMO', ultDesc:'Feixes de força que perseguem a horda e crescem com seus poderes.',
+        ultName:'TREINO EXTREMO', ultDesc:'Três feixes de força que varrem a horda.',
         weaponType:'sniper', icon:'kettle', ultIcon:'ultGym', hp:90, speed:238, dmgMul:1.1, crit:0.12, rate:0.95,
         color:'#8e2a63', dark:'#4d1738', light:'#d96aa8', accent:'#39d0d8', trim:'#ffd166',
         banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738', glasses:true },
       { id:'nova9', name:'STELLA', role:'Pequena Estrela', weapon:'Bolhas de Brinquedo', range:'Longo alcance',
         trait:'Bolhas, blocos e ursinho: brinquedos que espalham a horda em área.',
-        ultName:'CHUVA DE BRINQUEDOS', ultDesc:'Ondas de bolhas e blocos que crescem com seus poderes.',
+        ultName:'CHUVA DE BRINQUEDOS', ultDesc:'Ondas de bolhas e blocos que limpam a área.',
         weaponType:'plasma', icon:'bubble', ultIcon:'ultToys', hp:105, speed:232, dmgMul:1.08, crit:0.03, rate:1.05,
         color:'#f2a7c3', dark:'#b85c84', light:'#ffd6e7', accent:'#7fd8ff', trim:'#ffd166',
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens e peças que vão e voltam cortando a horda.',
-        ultName:'TURBO DA OFICINA', ultDesc:'Pneus em alta rotação que cortam tudo ao redor, sem ponto cego.',
+        ultName:'TURBO DA OFICINA', ultDesc:'Pneus em alta rotação que limpam tudo ao redor.',
         weaponType:'blades', icon:'gear', ultIcon:'ultMoto', hp:125, speed:262, dmgMul:1, crit:0.08, rate:0.85,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
@@ -3697,7 +3778,8 @@
         heroes: [hero], localHero: hero, remoteHero: null, _ctx: hero,
         enemies: [], bullets: [], ebullets: [], gems: [], particles: [],
         texts: [], bolts: [], rings: [], meteors: [], slashes: [], beams: [],
-        spawnT: 0.4, boss: null, shake: 0,
+        spawnT: 0.4, boss: null, shake: 0, hazards: [], victory: false,
+        sanitizeT: 0,
         bannerT: 0, hudT: 0, autoTarget: null
       };
     }
@@ -3791,6 +3873,8 @@
         slowT: 0, frostCd: 0,
         wob: Math.random() * Math.PI * 2, kx: 0, ky: 0,
         boss: type === 'boss', abilityCd: 3.2, chargeT: 0, chargeDx: 0, chargeDy: 0,
+        bossKind: '', bossName: '', abilityIdx: 0, windupT: 0,
+        spiralT: 0, spiralA: 0, spiralTick: 0, enraged: false,
         elite: false
       };
       /* Elite dourado: surge da fase 2 em diante e fica cada vez
@@ -3810,17 +3894,174 @@
       return e;
     }
 
+    /* Chefes com identidade própria por fase — nada de só o
+       disparo vermelho grande:
+       fase 3  CAPITÃO DA HORDA: leque com brechas + avanço avisado
+       fase 6  ARAUTO DAS SOMBRAS: espiral + teleporte avisado
+       fase 9  DEVORADOR DA LAGOA: zonas de impacto + anel de choque
+       fase 12 SENHOR SUPREMO: combina tudo e enfurece no fim */
+    var BOSS_KINDS = {
+      3:  { kind: 'captain', name: 'CAPITÃO DA HORDA',
+            line: 'Ele dispara em leque e avança em linha reta: saia da linha vermelha!',
+            hp: 1500, dmg: 30 },
+      6:  { kind: 'herald', name: 'ARAUTO DAS SOMBRAS',
+            line: 'Espiral de tiros e teleporte: fuja do círculo roxo!',
+            hp: 3400, dmg: 38 },
+      9:  { kind: 'devourer', name: 'DEVORADOR DA LAGOA',
+            line: 'Zonas de impacto e anel de choque: não fique no círculo!',
+            hp: 5600, dmg: 46 },
+      12: { kind: 'supreme', name: 'SENHOR SUPREMO DA HORDA',
+            line: 'O CHEFE FINAL! Vença e a Lagoa Azul é sua.',
+            hp: 9200, dmg: 54 }
+    };
     function spawnBoss() {
+      var def = BOSS_KINDS[G.phase] || BOSS_KINDS[12];
       var pos = spawnPos(560);
       var boss = spawnEnemy('boss', pos.x, pos.y);
-      boss.hp = boss.maxHp = 1500 * (1 + (G.phase - 3) * 0.8) * (MP.active ? 1.9 : 1);
-      boss.dmg = 30 * (1 + (G.phase - 3) * 0.2) * (MP.active ? 1.1 : 1);
+      boss.bossKind = def.kind;
+      boss.bossName = def.name;
+      boss.hp = boss.maxHp = def.hp * (MP.active ? 1.85 : 1);
+      boss.dmg = def.dmg * (MP.active ? 1.1 : 1);
+      boss.speed = def.kind === 'supreme' ? 62 : 56;
+      if (def.kind === 'supreme') boss.r = 62;
+      boss.abilityCd = 2.6;
       G.boss = boss;
-      $('bossName').textContent = 'SENHOR DA HORDA — FASE ' + G.phase;
+      $('bossName').textContent = def.name + ' — FASE ' + G.phase + '/' + FINAL_PHASE;
       $('bossbar').classList.add('show');
-      showBanner('⚠ CHEFE ⚠', 'O Senhor da Horda surgiu. Mantenha distância e ataque sem parar!', true);
+      showBanner(G.phase >= FINAL_PHASE ? '⚠ CHEFE FINAL ⚠' : '⚠ CHEFE ⚠',
+        def.name + ' surgiu! ' + def.line, true);
       AudioSys.bossAlarm();
       G.shake = Math.max(G.shake, 7);
+    }
+    function bossBullet(e, a, speed, dmg, r) {
+      G.ebullets.push({ x: e.x, y: e.y - 6,
+        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        r: r || 9, dmg: dmg, life: 4.2, color: '#ff2233' });
+    }
+    /* Habilidade do chefe da vez, sempre com aviso visual justo:
+       linha/círculo no chão antes do golpe pesado. */
+    function bossAbility(e, targetHero) {
+      var p = targetHero.player;
+      var dx = p.x - e.x, dy = p.y - e.y;
+      var d = Math.hypot(dx, dy) || 1;
+      var cycles = {
+        captain: ['fan', 'charge', 'summon', 'fan', 'charge'],
+        herald: ['spiral', 'teleport', 'summon', 'spiral', 'fan'],
+        devourer: ['zones', 'ring', 'summon', 'zones', 'charge'],
+        supreme: ['spiral', 'zones', 'charge', 'ring', 'teleport', 'fan', 'summon']
+      };
+      var cycle = cycles[e.bossKind] || cycles.captain;
+      var ab = cycle[e.abilityIdx % cycle.length];
+      e.abilityIdx++;
+      var dmgMul = MP.active ? 1.1 : 1;
+      if (ab === 'fan') {
+        var n = e.bossKind === 'supreme' ? 22 : 16;
+        var base = Math.atan2(dy, dx);
+        for (var bi = 0; bi < n; bi++) {
+          if (bi % 5 === 4) continue; /* brecha para atravessar */
+          bossBullet(e, base + (bi / n) * Math.PI * 2, 245,
+            16 * dmgMul * (1 + G.phase * 0.04));
+        }
+        floatText(e.x, e.y - 90, 'LEQUE!', '#f2a7b3', true);
+        AudioSys.shoot('nova');
+      } else if (ab === 'charge') {
+        if (d < 210) { e.abilityCd = 1.1; return; }
+        e.windupT = 0.7;
+        e.chargeDx = dx / d; e.chargeDy = dy / d;
+        G.hazards.push({ kind: 'line', x: e.x, y: e.y,
+          dx: e.chargeDx, dy: e.chargeDy, len: 760, w: 92,
+          t: 0.7, maxT: 0.7, dmg: 0 });
+        floatText(e.x, e.y - 90, 'VAI AVANÇAR!', '#f2a7b3', true);
+        AudioSys.bossAlarm();
+      } else if (ab === 'spiral') {
+        e.spiralT = e.bossKind === 'supreme' ? 2.6 : 2.2;
+        e.spiralA = Math.random() * Math.PI * 2;
+        e.spiralTick = 0;
+        floatText(e.x, e.y - 90, 'ESPIRAL!', '#c9a7f2', true);
+        AudioSys.shoot('nova');
+      } else if (ab === 'teleport') {
+        var ta = Math.random() * Math.PI * 2;
+        var tx = clamp(p.x + Math.cos(ta) * 300, 70, ARENA - 70);
+        var ty = clamp(p.y + Math.sin(ta) * 300, 70, ARENA - 70);
+        G.hazards.push({ kind: 'teleport', x: tx, y: ty, r: 120,
+          t: 0.85, maxT: 0.85, dmg: 22 * dmgMul, bossRef: e });
+        floatText(e.x, e.y - 90, 'TELEPORTE!', '#c9a7f2', true);
+        AudioSys.tone(320, 0.3, 'sawtooth', 0.14, 0, 980);
+      } else if (ab === 'zones') {
+        G.heroes.forEach(function (h) {
+          if (h.dead) return;
+          G.hazards.push({ kind: 'zone',
+            x: clamp(h.player.x + rand(-40, 40), 60, ARENA - 60),
+            y: clamp(h.player.y + rand(-40, 40), 60, ARENA - 60),
+            r: 118, t: 0.95, maxT: 0.95, dmg: 26 * dmgMul });
+        });
+        var extra = e.bossKind === 'supreme' ? 3 : 2;
+        for (var zi = 0; zi < extra; zi++) {
+          var za = Math.random() * Math.PI * 2, zd = rand(180, 420);
+          G.hazards.push({ kind: 'zone',
+            x: clamp(p.x + Math.cos(za) * zd, 60, ARENA - 60),
+            y: clamp(p.y + Math.sin(za) * zd, 60, ARENA - 60),
+            r: 118, t: 1.1, maxT: 1.1, dmg: 26 * dmgMul });
+        }
+        floatText(e.x, e.y - 90, 'IMPACTOS!', '#ffb03d', true);
+        AudioSys.bossAlarm();
+      } else if (ab === 'ring') {
+        G.hazards.push({ kind: 'ring', x: e.x, y: e.y, r: 60,
+          maxR: 560, speed: 270, t: 2.2, maxT: 2.2,
+          dmg: 24 * dmgMul, hitIds: [] });
+        floatText(e.x, e.y - 90, 'ANEL DE CHOQUE!', '#8fc3d8', true);
+        G.rings.push({ x: e.x, y: e.y, r: 30, maxR: 150, life: 0.4, color: '#8fc3d8' });
+        AudioSys.explosion();
+      } else {
+        var summonN = Math.min(7, 4 + Math.floor(G.phase / 3));
+        var types = G.phase >= 9 ? ['bat', 'bomber', 'spitter']
+          : (G.phase >= 6 ? ['bat', 'spitter', 'slime'] : ['slime', 'bat']);
+        for (var si = 0; si < summonN; si++) {
+          var sa = (si / summonN) * Math.PI * 2;
+          spawnEnemy(types[si % types.length],
+            clamp(e.x + Math.cos(sa) * 120, 50, ARENA - 50),
+            clamp(e.y + Math.sin(sa) * 120, 50, ARENA - 50));
+        }
+        floatText(e.x, e.y - 90, 'REFORÇOS!', '#f2a7b3', true);
+        AudioSys.enemyDie(false);
+      }
+    }
+    /* Perigos avisados no chão: contam o tempo, explodem/teleportam
+       e somem. Anel de choque fere uma vez ao passar pelo herói. */
+    function updateHazards(dt) {
+      for (var i = G.hazards.length - 1; i >= 0; i--) {
+        var hz = G.hazards[i];
+        hz.t -= dt;
+        if (hz.kind === 'ring') {
+          hz.r += hz.speed * dt;
+          G.heroes.forEach(function (h, hi) {
+            if (h.dead || hz.hitIds.indexOf(hi) >= 0) return;
+            var hd = Math.hypot(h.player.x - hz.x, h.player.y - hz.y);
+            if (Math.abs(hd - hz.r) < 40) {
+              hz.hitIds.push(hi);
+              withHero(h, function () { hurtPlayer(hz.dmg); });
+            }
+          });
+          if (hz.r >= hz.maxR || hz.t <= 0) G.hazards.splice(i, 1);
+          continue;
+        }
+        if (hz.t > 0) continue;
+        G.hazards.splice(i, 1);
+        if (hz.kind === 'zone') {
+          explodeAt(hz.x, hz.y, hz.r, hz.dmg, true, '#ffb03d');
+        } else if (hz.kind === 'teleport' && hz.bossRef && !hz.bossRef.dead) {
+          burst(hz.bossRef.x, hz.bossRef.y, '#9a7fd4', 26, 280);
+          hz.bossRef.x = hz.x; hz.bossRef.y = hz.y;
+          burst(hz.x, hz.y, '#9a7fd4', 30, 320);
+          G.rings.push({ x: hz.x, y: hz.y, r: 20, maxR: hz.r, life: 0.4, color: '#9a7fd4' });
+          G.heroes.forEach(function (h) {
+            if (!h.dead && dist2(hz.x, hz.y, h.player.x, h.player.y) < hz.r * hz.r) {
+              withHero(h, function () { hurtPlayer(hz.dmg); });
+            }
+          });
+          AudioSys.explosion();
+        }
+      }
     }
 
     /* ---------------- Partículas e textos ---------------- */
@@ -3829,7 +4070,7 @@
         MP.burstQueue.push([Math.round(x), Math.round(y), color, n, Math.round(speed)]);
       }
       for (var i = 0; i < n; i++) {
-        if (G.particles.length > 420) return;
+        if (G.particles.length > (IS_COARSE ? 210 : 340)) return;
         var a = Math.random() * Math.PI * 2, s = rand(speed * 0.3, speed);
         G.particles.push({
           x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
@@ -3841,7 +4082,10 @@
       if (MP.active && MP.isHost && MP.started && MP.textQueue.length < 16) {
         MP.textQueue.push([Math.round(x), Math.round(y), str, color || '#ffffff', big ? 1 : 0]);
       }
-      if (G.texts.length > 40) G.texts.shift();
+      if (G.texts.length > 30) {
+        if (!big) return; /* números pequenos cedem lugar aos avisos */
+        G.texts.shift();
+      }
       G.texts.push({ x: x + rand(-8, 8), y: y - 18, str: str, color: color || '#ffffff', life: 0.85, big: !!big });
     }
 
@@ -3878,26 +4122,37 @@
     }
 
     function fireBlaster(aimAngle) {
+      /* PÂMELLA — evolução do ataque básico, nível a nível:
+         1: um arco · 2: dois arcos paralelos · 3: leque de três
+         perfurante · 4: leque + arcos laterais que guardam os
+         flancos · 5: cinco arcos dourados que perseguem o alvo. */
       var p = G.player, lvl = G.weapons.blaster;
       var maxed = lvl >= 5;
-      var count = (maxed ? 4 : (lvl >= 3 ? 2 : 1)) + G.stats.extraProj;
-      var dmg = (13 + (lvl - 1) * 6) * (maxed ? 1.3 : 1) * G.stats.dmgMul;
-      var pierce = maxed ? 2 : (lvl >= 4 ? 1 : 0);
-      var spread = count > 1 ? 0.13 : 0;
-      for (var i = 0; i < count; i++) {
-        var off = (i - (count - 1) / 2) * spread;
-        var a = aimAngle + off;
-        var spd = 640 * G.stats.projSpeedMul;
+      var angles;
+      if (lvl <= 1) angles = [0];
+      else if (lvl === 2) angles = [-0.07, 0.07];
+      else if (lvl === 3) angles = [-0.16, 0, 0.16];
+      else if (lvl === 4) angles = [-1.15, -0.16, 0, 0.16, 1.15];
+      else angles = [-0.30, -0.15, 0, 0.15, 0.30];
+      var dmgBase = [17, 14, 15, 16, 18][lvl - 1] || 17;
+      var dmg = dmgBase * G.stats.dmgMul;
+      var pierce = maxed ? 3 : (lvl >= 4 ? 2 : (lvl >= 3 ? 1 : 0));
+      for (var i = 0; i < angles.length; i++) {
+        var a = aimAngle + angles[i];
+        var side = Math.abs(angles[i]) > 0.6;
+        var spd = (side ? 560 : 660) * G.stats.projSpeedMul;
         G.bullets.push({
           x: p.x + Math.cos(a) * 24, y: p.y + Math.sin(a) * 24,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: (maxed ? 9 : 6) * G.stats.projSizeMul, dmg: dmg, pierce: pierce,
-          life: maxed ? 1.45 : 1.15, homing: maxed,
-          kind: 'crutch', color: maxed ? '#ffd166' : '#4fb3ad',
-          hitSet: maxed ? [] : null
+          r: (maxed ? 9.5 : (side ? 7 : 6.5)) * G.stats.projSizeMul,
+          dmg: side ? dmg * 0.75 : dmg, pierce: pierce,
+          life: maxed ? 1.5 : 1.15, homing: maxed,
+          kind: 'crutch', color: maxed ? '#ffd166' : (side ? '#8fe3dc' : '#4fb3ad'),
+          hitSet: pierce > 0 ? [] : null
         });
       }
-      burst(p.x + Math.cos(aimAngle) * 28, p.y + Math.sin(aimAngle) * 28, '#ffd166', 2, 70);
+      burst(p.x + Math.cos(aimAngle) * 28, p.y + Math.sin(aimAngle) * 28,
+        maxed ? '#ffd166' : '#4fb3ad', 2, 70);
       AudioSys.shoot('bolt');
     }
 
@@ -3907,19 +4162,48 @@
       var c = charById(G.charId), p = G.player, lvl = G.weapons.blaster, i, a;
       if (c.weaponType === 'blaster') { fireBlaster(aimAngle); return; }
       if (c.weaponType === 'shotgun') {
+        /* JOEY — 1: leque curto · 2: leque largo que empurra ·
+           3: + garra central perfurante · 4: + garras laterais
+           guardando os flancos · 5: tempestade dourada perfurante. */
         var sgMax = lvl >= 5;
-        var pellets = 5 + lvl + (sgMax ? 4 : 0) + G.stats.extraProj;
+        var pellets = [6, 8, 9, 10, 13][lvl - 1] + G.stats.extraProj;
+        var spreadStep = [0.10, 0.13, 0.12, 0.12, 0.115][lvl - 1];
         for (i = 0; i < pellets; i++) {
-          a = aimAngle + (i - (pellets - 1) / 2) * 0.11 + rand(-0.03, 0.03);
-          var spd = rand(560, 680) * G.stats.projSpeedMul;
+          a = aimAngle + (i - (pellets - 1) / 2) * spreadStep + rand(-0.025, 0.025);
+          var spd = rand(560, 690) * G.stats.projSpeedMul;
           G.bullets.push({ x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 26,
             vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
             r: (sgMax ? 6.5 : 5) * G.stats.projSizeMul,
-            dmg: (11 + (lvl - 1) * 6) * (sgMax ? 1.2 : 1) * G.stats.dmgMul,
-            pierce: sgMax ? 2 : 0, life: sgMax ? 0.6 : 0.42,
-            knockMul: sgMax ? 2.4 : 1,
+            dmg: ([13, 12, 13, 14, 15][lvl - 1]) * G.stats.dmgMul,
+            pierce: sgMax ? 2 : 0, life: sgMax ? 0.62 : 0.44,
+            knockMul: lvl >= 2 ? 1.7 : 1,
             kind: 'energy', color: sgMax ? '#d7ffd7' : '#57ff6a',
             hitSet: sgMax ? [] : null });
+        }
+        if (lvl >= 3) {
+          /* Garra central pesada, atravessa a fila da horda */
+          var cspd = 780 * G.stats.projSpeedMul;
+          G.bullets.push({ x: p.x + Math.cos(aimAngle) * 30,
+            y: p.y + Math.sin(aimAngle) * 30,
+            vx: Math.cos(aimAngle) * cspd, vy: Math.sin(aimAngle) * cspd,
+            r: (sgMax ? 11 : 9) * G.stats.projSizeMul,
+            dmg: (sgMax ? 54 : 38) * G.stats.dmgMul,
+            pierce: sgMax ? 6 : 3, life: 0.7, knockMul: 2.6,
+            kind: 'energy', color: sgMax ? '#ffd166' : '#b8ffc2', hitSet: [] });
+        }
+        if (lvl === 4) {
+          [-1.35, 1.35].forEach(function (off) {
+            var sa = aimAngle + off, sspd = 600 * G.stats.projSpeedMul;
+            for (var si2 = 0; si2 < 3; si2++) {
+              var aa = sa + (si2 - 1) * 0.14;
+              G.bullets.push({ x: p.x + Math.cos(aa) * 24,
+                y: p.y + Math.sin(aa) * 24,
+                vx: Math.cos(aa) * sspd, vy: Math.sin(aa) * sspd,
+                r: 5 * G.stats.projSizeMul, dmg: 13 * G.stats.dmgMul,
+                pierce: 0, life: 0.42, knockMul: 1.8,
+                kind: 'energy', color: '#8fe8a0', hitSet: null });
+            }
+          });
         }
         burst(p.x + Math.cos(aimAngle) * 34, p.y + Math.sin(aimAngle) * 34, '#57ff6a', 7, 190);
         G.shake = Math.max(G.shake, 2.2);
@@ -3927,59 +4211,84 @@
         return;
       }
       if (c.weaponType === 'katana') {
-        var range = 138 + lvl * 15 + (lvl >= 5 ? 38 : 0);
-        G.slashes.push({ x: p.x, y: p.y, a: aimAngle, r: range, life: 0.2, color: c.accent });
-        for (i = G.enemies.length - 1; i >= 0; i--) {
-          var e = G.enemies[i];
-          var d = Math.hypot(e.x - p.x, e.y - p.y);
-          if (d > range + e.r) continue;
-          var da = Math.atan2(e.y - p.y, e.x - p.x) - aimAngle;
-          while (da > Math.PI) da -= Math.PI * 2;
-          while (da < -Math.PI) da += Math.PI * 2;
-          if (Math.abs(da) < 1.15 || d < 62) {
-            damageEnemy(e, (34 + (lvl - 1) * 19) * G.stats.dmgMul,
-              (e.x - p.x) * 2.6, (e.y - p.y) * 2.6, c.accent);
-          }
-        }
-        for (i = G.crates.length - 1; i >= 0; i--) {
-          var cr = G.crates[i];
-          if (dist2(p.x, p.y, cr.x, cr.y) < (range + cr.r) * (range + cr.r)) {
-            damageCrate(cr, (34 + (lvl - 1) * 19) * G.stats.dmgMul);
-          }
-        }
-        if (lvl >= 5) {
-          /* Evolução máxima: depois do arco, um giro de 360° dourado */
-          var spinR = range * 0.85;
-          G.slashes.push({ x: p.x, y: p.y, a: aimAngle, r: spinR,
-            life: 0.3, color: '#d9a441', full: true });
-          for (i = G.enemies.length - 1; i >= 0; i--) {
-            var se2 = G.enemies[i];
-            if (dist2(p.x, p.y, se2.x, se2.y) < (spinR + se2.r) * (spinR + se2.r)) {
-              damageEnemy(se2, (34 + (lvl - 1) * 19) * 0.7 * G.stats.dmgMul,
-                (se2.x - p.x) * 3.4, (se2.y - p.y) * 3.4, '#d9a441');
+        /* MABELLY — 1: chute em arco · 2: arco + chute para trás ·
+           3: + onda de chute à frente · 4: giro de 360° que apaga
+           projéteis inimigos perto dela · 5: forma dourada com
+           arco, giro e três ondas de chute. */
+        var range = [150, 165, 180, 195, 225][lvl - 1];
+        var kickDmg = [34, 38, 44, 50, 62][lvl - 1] * G.stats.dmgMul;
+        function kickArc(angle, arcRange, dmg, color, full) {
+          G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
+            life: full ? 0.3 : 0.2, color: color, full: !!full });
+          for (var ei = G.enemies.length - 1; ei >= 0; ei--) {
+            var e = G.enemies[ei];
+            var d = Math.hypot(e.x - p.x, e.y - p.y);
+            if (d > arcRange + e.r) continue;
+            var da = Math.atan2(e.y - p.y, e.x - p.x) - angle;
+            while (da > Math.PI) da -= Math.PI * 2;
+            while (da < -Math.PI) da += Math.PI * 2;
+            if (full || Math.abs(da) < 1.15 || d < 62) {
+              damageEnemy(e, dmg, (e.x - p.x) * 2.8, (e.y - p.y) * 2.8, color);
             }
           }
-          for (i = G.crates.length - 1; i >= 0; i--) {
-            var scr2 = G.crates[i];
-            if (dist2(p.x, p.y, scr2.x, scr2.y) < (spinR + scr2.r) * (spinR + scr2.r)) {
-              damageCrate(scr2, (34 + (lvl - 1) * 19) * 0.7 * G.stats.dmgMul);
+          for (var ci = G.crates.length - 1; ci >= 0; ci--) {
+            var cr = G.crates[ci];
+            if (dist2(p.x, p.y, cr.x, cr.y) < (arcRange + cr.r) * (arcRange + cr.r)) {
+              var cda = Math.atan2(cr.y - p.y, cr.x - p.x) - angle;
+              while (cda > Math.PI) cda -= Math.PI * 2;
+              while (cda < -Math.PI) cda += Math.PI * 2;
+              if (full || Math.abs(cda) < 1.15) damageCrate(cr, dmg);
             }
           }
+        }
+        kickArc(aimAngle, range, kickDmg, lvl >= 5 ? '#ffd166' : c.accent, false);
+        if (lvl === 2 || lvl === 3) {
+          kickArc(aimAngle + Math.PI, range * 0.82, kickDmg * 0.7, '#ff8fa0', false);
+        }
+        if (lvl >= 4) {
+          kickArc(aimAngle, range * 0.88, kickDmg * 0.72,
+            lvl >= 5 ? '#d9a441' : '#ff8fa0', true);
+          /* O giro corta os projéteis inimigos ao redor dela */
+          for (var bi = G.ebullets.length - 1; bi >= 0; bi--) {
+            if (dist2(p.x, p.y, G.ebullets[bi].x, G.ebullets[bi].y) <
+                range * range) {
+              burst(G.ebullets[bi].x, G.ebullets[bi].y, '#ffd166', 3, 120);
+              G.ebullets.splice(bi, 1);
+            }
+          }
+        }
+        if (lvl >= 3) {
+          var waves = lvl >= 5 ? [-0.24, 0, 0.24] : [0];
+          waves.forEach(function (off) {
+            var wa = aimAngle + off, wspd = 720 * G.stats.projSpeedMul;
+            G.bullets.push({ x: p.x + Math.cos(wa) * 34,
+              y: p.y + Math.sin(wa) * 34,
+              vx: Math.cos(wa) * wspd, vy: Math.sin(wa) * wspd,
+              r: (lvl >= 5 ? 13 : 11) * G.stats.projSizeMul,
+              dmg: kickDmg * 0.8, pierce: lvl >= 5 ? 4 : 2, life: 0.62,
+              knockMul: 2.2, kind: 'kickwave',
+              color: lvl >= 5 ? '#ffd166' : '#ff8fa0', hitSet: [] });
+          });
         }
         AudioSys.noise(0.12, 0.16, 0, 6500); AudioSys.tone(1150, 0.11, 'sawtooth', 0.06, 0, 320);
         return;
       }
       if (c.weaponType === 'sniper') {
+        /* MARJORY — 1: um kettlebell perfurante · 2: dois paralelos ·
+           3: dois que explodem ao acertar · 4: três, o do meio
+           gigante · 5: três dourados que atravessam e explodem. */
         var snMax = lvl >= 5;
-        var count = (snMax ? 3 : 1) + G.stats.extraProj;
+        var count = [1, 2, 2, 3, 3][lvl - 1] + G.stats.extraProj;
         for (i = 0; i < count; i++) {
-          a = aimAngle + (i - (count - 1) / 2) * (snMax ? 0.055 : 0.05);
+          a = aimAngle + (i - (count - 1) / 2) * 0.075;
           var rspd = 1120 * G.stats.projSpeedMul;
+          var center = count % 2 === 1 && i === (count - 1) / 2;
           G.bullets.push({ x: p.x + Math.cos(a) * 30, y: p.y + Math.sin(a) * 30,
             vx: Math.cos(a) * rspd, vy: Math.sin(a) * rspd,
-            r: (snMax ? 11 : 9) * G.stats.projSizeMul,
-            dmg: (58 + (lvl - 1) * 34) * (snMax ? 0.95 : 1) * G.stats.dmgMul,
+            r: ((snMax ? 12 : 9) + (center && lvl >= 4 ? 4 : 0)) * G.stats.projSizeMul,
+            dmg: ([60, 48, 54, 52, 64][lvl - 1] + (center && lvl >= 4 ? 24 : 0)) * G.stats.dmgMul,
             pierce: snMax ? 999 : 2 + lvl, life: 1.25, kind: 'kettle',
+            splash: lvl >= 3 ? (lvl >= 5 ? 120 : 86) * G.stats.splashMul : 0,
             color: snMax ? '#ffd166' : '#39d0d8', hitSet: [], spin: Math.random() * 6 });
         }
         burst(p.x + Math.cos(aimAngle) * 38, p.y + Math.sin(aimAngle) * 38, '#39d0d8', 5, 170);
@@ -3996,36 +4305,23 @@
        vermelhos próximos, empurra a horda e dá um respiro de
        invulnerabilidade curta ao ativar.
 
-       REEQUILÍBRIO (late game): o dano da ultimate NÃO é mais um
-       número fixo. Ele cresce com tudo o que o jogador evoluiu
-       para atacar — Força Brutal (dmgMul), nível da arma
-       principal, armas secundárias (arsenal), Ritmo de Batalha
-       (pulsos mais rápidos), Olho Mortal (crítico, via
-       damageEnemy), velocidade/tamanho de projétil e área — e
-       ainda acompanha a fase, porque a vida da horda cresce a
-       cada fase. Assim a ultimate continua resolvendo no fim do
-       jogo, em vez de virar enfeite. ----- */
+       EQUILÍBRIO: os poderes (PWR) NÃO incidem nas ultimates.
+       Cada ultimate tem força própria, forte o bastante para
+       limpar bem a área em qualquer fase, sem escalar até o
+       infinito com as evoluções do jogador. ----- */
     var ULT_DURATION = 6;
+    /* FORÇA PRÓPRIA DA ULTIMATE: nenhum poder (PWR) incide nela —
+       nem Força Brutal, nem Ritmo, nem crítico, nem nível da arma
+       principal, nem arsenal. Ela só acompanha a FASE, porque a
+       vida da horda cresce a cada fase; assim limpa bem a área do
+       começo ao chefe final, sem ficar infinita nem fácil demais. */
     function ultPower() {
-      var lvl = G.weapons.blaster;
-      var secondary = 0;
-      Object.keys(WEAPONS).forEach(function (k) { secondary += G.weapons[k] || 0; });
-      var arsenalMul = 1 + Math.min(0.25, secondary * 0.015);
-      var mainMul = 1 + (lvl - 1) * 0.25 + (lvl >= 5 ? 0.2 : 0);
-      var phaseMul = 1 + Math.max(0, G.phase - 1) * 0.10;
-      return {
-        lvl: lvl,
-        dmg: G.stats.dmgMul * mainMul * phaseMul * arsenalMul,
-        rate: 1 + (G.stats.rateMul - 1) * 0.55,
-        area: (G.stats.splashMul || 1) *
-          (0.92 + 0.08 * (G.stats.projSizeMul || 1)) * (1 + (lvl - 1) * 0.05),
-        speed: G.stats.projSpeedMul || 1,
-        size: G.stats.projSizeMul || 1,
-        extra: G.stats.extraProj || 0
-      };
+      var phaseMul = 1 + Math.max(0, G.phase - 1) * 0.24;
+      return { lvl: 5, dmg: phaseMul, rate: 1, area: 1,
+        speed: 1, size: 1, extra: 0 };
     }
-    function ultEricRadius(lvl) { return 195 * (1 + ((lvl || 1) - 1) * 0.05); }
-    function ultMarjoryBeams(lvl) { return lvl >= 5 ? 3 : (lvl >= 3 ? 2 : 1); }
+    function ultEricRadius() { return 238; }
+    function ultMarjoryBeams() { return 3; }
     function gainUlt(v) {
       if (G.ultActive) return; /* não recarrega durante o efeito */
       if (G.ult >= G.ultMax) return;
@@ -4044,15 +4340,15 @@
       var pw = ultPower();
       G.ult = 0;
       G.ultActive = { type: c.weaponType,
-        t: ULT_DURATION + (pw.lvl - 1) * 0.2,
-        dur: ULT_DURATION + (pw.lvl - 1) * 0.2,
+        t: ULT_DURATION, dur: ULT_DURATION,
         tickT: 0, angle: p.aim, spin: 0, pulses: 0 };
       /* Solução no aperto: respiro, tiros vermelhos próximos
          apagados e a horda empurrada para longe ao ativar. */
       p.invuln = Math.max(p.invuln,
         (c.weaponType === 'katana' || c.weaponType === 'blades') ? 2 : 1.4);
+      var clearR = c.weaponType === 'katana' ? 720 : 460;
       for (var bi = G.ebullets.length - 1; bi >= 0; bi--) {
-        if (dist2(p.x, p.y, G.ebullets[bi].x, G.ebullets[bi].y) < 460 * 460) {
+        if (dist2(p.x, p.y, G.ebullets[bi].x, G.ebullets[bi].y) < clearR * clearR) {
           burst(G.ebullets[bi].x, G.ebullets[bi].y, '#d9a441', 3, 120);
           G.ebullets.splice(bi, 1);
         }
@@ -4077,7 +4373,7 @@
     }
     /* Um pulso do ultimate ativo; chamado em intervalos curtos
        durante o efeito, conforme a arma do personagem. Todo o
-       dano passa por ultPower(): poderes de ataque contam. */
+       dano passa por ultPower(): força própria, sem poderes. */
     function ultTick(u) {
       var c = charById(G.charId), p = G.player, i, a;
       var pw = ultPower();
@@ -4085,12 +4381,12 @@
       if (u.type === 'blaster') {
         /* PÂMELLA — MULETAS DE LUZ: espiral de arcos perfurantes */
         u.angle += 0.31;
-        var arcCount = 10 + (pw.lvl - 1) * 2 + pw.extra;
+        var arcCount = 15;
         for (i = 0; i < arcCount; i++) {
           a = u.angle + (i / arcCount) * Math.PI * 2;
           G.bullets.push({ x: p.x, y: p.y,
             vx: Math.cos(a) * 720 * pw.speed, vy: Math.sin(a) * 720 * pw.speed,
-            r: 8 * pw.size, dmg: 20 * pw.dmg, pierce: 2 + Math.ceil(pw.lvl / 2),
+            r: 8.5, dmg: 24 * pw.dmg, pierce: 4,
             life: 1.0, kind: 'crutch',
             color: i % 2 ? '#ffd166' : '#4fb3ad', hitSet: [] });
         }
@@ -4098,12 +4394,12 @@
       } else if (u.type === 'shotgun') {
         /* JOEY — GARRA NEON TOTAL: garras em 360°, onda após onda */
         u.angle += 0.17;
-        var clawCount = 22 + (pw.lvl - 1) * 3 + pw.extra;
+        var clawCount = 28;
         for (i = 0; i < clawCount; i++) {
           a = u.angle + (i / clawCount) * Math.PI * 2 + rand(-0.03, 0.03);
           var spd = rand(600, 760) * pw.speed;
           G.bullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-            r: 6.5 * pw.size, dmg: 17 * pw.dmg, pierce: 2, life: 0.68, kind: 'energy',
+            r: 6.5, dmg: 20 * pw.dmg, pierce: 3, life: 0.72, kind: 'energy',
             color: i % 3 ? '#57ff6a' : '#d7ffd7', hitSet: [] });
         }
         G.rings.push({ x: p.x, y: p.y, r: 16, maxR: 210, life: 0.34, color: '#57ff6a' });
@@ -4113,7 +4409,16 @@
         /* MABELLY — CHUTE TORNADO (reforçado): giro gigante que
            fere, empurra e desacelera toda a horda ao redor; quem
            está colado nela leva dano extra. */
-        var radius = (330 + (u.pulses % 2) * 50) * pw.area;
+        var radius = 350 + (u.pulses % 2) * 55;
+        /* O tornado apaga os projéteis inimigos durante toda a
+           ultimate, não só ao ativar. */
+        for (var ebi2 = G.ebullets.length - 1; ebi2 >= 0; ebi2--) {
+          if (dist2(p.x, p.y, G.ebullets[ebi2].x, G.ebullets[ebi2].y) <
+              (radius + 130) * (radius + 130)) {
+            burst(G.ebullets[ebi2].x, G.ebullets[ebi2].y, '#ffd166', 3, 130);
+            G.ebullets.splice(ebi2, 1);
+          }
+        }
         G.slashes.push({ x: p.x, y: p.y, a: u.spin * 2.2, r: radius,
           life: 0.52, color: c.accent, full: true });
         for (i = G.enemies.length - 1; i >= 0; i--) {
@@ -4122,14 +4427,14 @@
           if (ed2 < radius + e.r) {
             var innerMul = ed2 < 170 ? 1.5 : 1;
             if (!e.boss) e.slowT = Math.max(e.slowT, 0.7);
-            damageEnemy(e, 78 * pw.dmg * innerMul,
+            damageEnemy(e, 88 * pw.dmg * innerMul,
               ((e.x - p.x) / ed2) * 560, ((e.y - p.y) / ed2) * 560, c.accent);
           }
         }
         for (i = G.crates.length - 1; i >= 0; i--) {
           var cr = G.crates[i];
           if (dist2(p.x, p.y, cr.x, cr.y) < (radius + cr.r) * (radius + cr.r)) {
-            damageCrate(cr, 78 * pw.dmg);
+            damageCrate(cr, 88 * pw.dmg);
           }
         }
         AudioSys.noise(0.12, 0.15, 0, 6500);
@@ -4137,11 +4442,11 @@
         /* MARJORY — TREINO EXTREMO (reforçado para o late game):
            feixe largo que persegue a horda; com a arma principal
            no nível 3 abre o 2º feixe e no nível 5, o 3º. */
-        var beams = ultMarjoryBeams(pw.lvl);
+        var beams = ultMarjoryBeams();
         var offsets = beams === 3 ? [0, -0.26, 0.26]
           : (beams === 2 ? [-0.14, 0.14] : [0]);
-        var beamDmg = 52 * pw.dmg * (beams === 1 ? 1 : (beams === 2 ? 0.8 : 0.68));
-        var beamHalf = 54 * pw.area;
+        var beamDmg = 38 * pw.dmg;
+        var beamHalf = 58;
         for (var bj = 0; bj < offsets.length; bj++) {
           var ba = u.angle + offsets[bj];
           var cosA = Math.cos(ba), sinA = Math.sin(ba);
@@ -4165,16 +4470,16 @@
         burst(p.x + Math.cos(u.angle) * 46, p.y + Math.sin(u.angle) * 46, '#8fc3d8', 3, 160);
       } else if (u.type === 'plasma') {
         /* STELLA — CHUVA DE BRINQUEDOS: ondas e blocos em área */
-        explodeAt(p.x, p.y, (u.pulses === 1 ? 420 : 370) * pw.area,
-          (u.pulses === 1 ? 105 : 68) * pw.dmg, false,
+        explodeAt(p.x, p.y, u.pulses === 1 ? 440 : 390,
+          (u.pulses === 1 ? 120 : 78) * pw.dmg, false,
           u.pulses % 2 ? '#ff8fb8' : '#7fd8ff');
         if (u.pulses % 2 === 0) {
-          var toyCount = 4 + Math.ceil(pw.lvl / 2);
+          var toyCount = 6;
           for (i = 0; i < toyCount; i++) {
             a = u.spin + (i / toyCount) * Math.PI * 2;
             G.meteors.push({ x: clamp(p.x + Math.cos(a) * 300, 50, ARENA - 50),
               y: clamp(p.y + Math.sin(a) * 300, 50, ARENA - 50),
-              t: 0.6, maxT: 0.6, dmg: 88 * pw.dmg, r: 140 * pw.area, toy: true });
+              t: 0.6, maxT: 0.6, dmg: 96 * pw.dmg, r: 150, toy: true });
           }
         }
       } else if (u.type === 'blades') {
@@ -4182,22 +4487,22 @@
            faixa do anel com dano cheio e também quem está dentro
            do anel (sem ponto cego colado nele), empurrando a
            horda para fora. */
-        var bladeR = ultEricRadius(pw.lvl);
-        var band = 100 * pw.area;
+        var bladeR = ultEricRadius();
+        var band = 108;
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var be = G.enemies[i];
           var bd = Math.hypot(be.x - p.x, be.y - p.y) || 1;
           if (bd < bladeR + band + be.r) {
             var ringMul = Math.abs(bd - bladeR) < band + be.r ? 1 : 0.65;
             if (!be.boss) be.slowT = Math.max(be.slowT, 0.5);
-            damageEnemy(be, 70 * pw.dmg * ringMul,
+            damageEnemy(be, 80 * pw.dmg * ringMul,
               ((be.x - p.x) / bd) * 580, ((be.y - p.y) / bd) * 580, '#ffb03d');
           }
         }
         for (i = G.crates.length - 1; i >= 0; i--) {
           var bcr = G.crates[i];
           var bcd = Math.hypot(bcr.x - p.x, bcr.y - p.y);
-          if (bcd < bladeR + band + bcr.r) damageCrate(bcr, 70 * pw.dmg);
+          if (bcd < bladeR + band + bcr.r) damageCrate(bcr, 80 * pw.dmg);
         }
         AudioSys.shoot('nova');
       }
@@ -4220,11 +4525,20 @@
         while (diff < -Math.PI) diff += Math.PI * 2;
         u.angle += clamp(diff, -3.4 * dt, 3.4 * dt);
       }
+      if (u.type === 'katana') {
+        /* Entre um pulso e outro, o tornado continua apagando
+           qualquer projétil inimigo que entrar no raio. */
+        for (var ebi3 = G.ebullets.length - 1; ebi3 >= 0; ebi3--) {
+          if (dist2(p.x, p.y, G.ebullets[ebi3].x, G.ebullets[ebi3].y) <
+              500 * 500) G.ebullets.splice(ebi3, 1);
+        }
+      }
       u.tickT -= dt;
       if (u.tickT <= 0 && u.t > 0) {
-        ultTick(u);
-        /* Ritmo de Batalha também acelera os pulsos da ultimate. */
-        u.tickT = (ULT_TICK[u.type] || 0.5) / ultPower().rate;
+        /* Sem crítico dos poderes: a ultimate tem força própria. */
+        G._ultDamage = true;
+        try { ultTick(u); } finally { G._ultDamage = false; }
+        u.tickT = ULT_TICK[u.type] || 0.5;
       }
       if (u.t <= 0) {
         G.ultActive = null;
@@ -4266,7 +4580,7 @@
          baú entrega escudo ou ímã. */
       var roll = Math.random();
       var kind = roll < 0.12 ? 'heart'
-        : (roll < 0.30 ? 'invinc' : (roll < 0.65 ? 'shield' : 'magnet'));
+        : (roll < 0.22 ? 'invinc' : (roll < 0.62 ? 'shield' : 'magnet'));
       if (kind === 'heart' && heartsOnGround() >= 2) {
         kind = Math.random() < 0.5 ? 'shield' : 'magnet';
       }
@@ -4285,7 +4599,7 @@
       G.crateT -= dt;
       if (G.crateT <= 0) {
         if (G.crates.length < (MP.active ? 4 : 3)) spawnCrate();
-        G.crateT = MP.active ? rand(10, 16) : rand(13, 21);
+        G.crateT = MP.active ? rand(13, 20) : rand(17, 27);
       }
       for (var i = 0; i < G.crates.length; i++) {
         if (G.crates[i].flash > 0) G.crates[i].flash -= dt;
@@ -4383,24 +4697,31 @@
     }
 
     function fireBlades(lvlOverride) {
+      /* ERIC — 1: uma engrenagem que vai e volta · 2: duas em V ·
+         3: três em leque com retorno rápido · 4: quatro + uma
+         guarda atrás dele · 5: seis engrenagens gigantes douradas. */
       var p = G.player, lvl = lvlOverride || G.weapons.blades;
       var target = nearestAutoTarget(p.x, p.y, 900);
       if (!target) return;
       var base = Math.atan2(target.y - p.y, target.x - p.x);
       var maxed = lvl >= 5;
-      var count = lvl + (maxed ? 2 : 0);
-      for (var i = 0; i < count; i++) {
-        var a = base + (i - (count - 1) / 2) * 0.34;
-        var spd = 540 * G.stats.projSpeedMul;
+      var count = [1, 2, 3, 4, 6][lvl - 1];
+      function gear(a, dmgMul, rMul) {
+        var spd = 550 * G.stats.projSpeedMul;
         G.bullets.push({
           x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: (maxed ? 17 : 13) * G.stats.projSizeMul,
-          dmg: (22 + (lvl - 1) * 15) * (maxed ? 1.25 : 1) * G.stats.dmgMul,
+          r: ([13, 13, 14, 15, 18][lvl - 1] * (rMul || 1)) * G.stats.projSizeMul,
+          dmg: ([27, 24, 25, 27, 31][lvl - 1] * (dmgMul || 1)) * G.stats.dmgMul,
           pierce: 999, life: maxed ? 2.9 : 2.4, kind: 'gear',
-          color: maxed ? '#ffd166' : '#ff8a3d', fastReturn: maxed,
+          color: maxed ? '#ffd166' : '#ff8a3d',
+          fastReturn: lvl >= 3,
           hitSet: [], age: 0, returning: false, spin: Math.random() * 6
         });
       }
+      for (var i = 0; i < count; i++) {
+        gear(base + (i - (count - 1) / 2) * (maxed ? 0.30 : 0.34));
+      }
+      if (lvl === 4) gear(base + Math.PI, 0.8, 0.9);
       AudioSys.shoot('nova');
     }
 
@@ -4424,26 +4745,41 @@
     }
 
     function firePlasma(lvlOverride) {
+      /* STELLA — 1: uma bolha que estoura em área · 2: duas
+         bolhas · 3: leque de três · 4: leque + mini-bolhas ao
+         redor dela · 5: cinco bolhas gigantes douradas/rosas. */
       var p = G.player, lvl = lvlOverride || G.weapons.plasma;
       var target = nearestAutoTarget(p.x, p.y, 860);
       if (!target) return;
       var maxed = lvl >= 5;
       var baseA = Math.atan2(target.y - p.y, target.x - p.x);
       var d = Math.hypot(target.x - p.x, target.y - p.y) || 1;
-      var spd = 400 * G.stats.projSpeedMul;
-      var shots = maxed ? 3 : 1;
+      var spd = 410 * G.stats.projSpeedMul;
+      var shots = [1, 2, 3, 3, 5][lvl - 1];
       for (var i = 0; i < shots; i++) {
-        var a = baseA + (i - (shots - 1) / 2) * 0.17;
+        var a = baseA + (i - (shots - 1) / 2) * (maxed ? 0.19 : 0.17);
         G.bullets.push({
           x: p.x, y: p.y - 10,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: (maxed ? 17 : 14) * G.stats.projSizeMul,
-          dmg: (46 + (lvl - 1) * 30) * (maxed ? 0.9 : 1) * G.stats.dmgMul,
-          pierce: 0, life: (d + (maxed ? 90 : 0)) / spd, kind: 'bubble',
-          color: i % 2 ? '#ff8fb8' : '#7fd8ff',
-          splash: (92 + lvl * 16) * (maxed ? 1.35 : 1) * G.stats.splashMul,
+          r: ([15, 14, 13, 14, 17][lvl - 1]) * G.stats.projSizeMul,
+          dmg: ([48, 40, 38, 46, 50][lvl - 1]) * G.stats.dmgMul,
+          pierce: 0, life: (d + (maxed ? 110 : 40)) / spd, kind: 'bubble',
+          color: maxed && i % 2 === 0 ? '#ffd166' : (i % 2 ? '#ff8fb8' : '#7fd8ff'),
+          splash: ([96, 92, 90, 104, 132][lvl - 1]) * G.stats.splashMul,
           hitSet: null
         });
+      }
+      if (lvl === 4) {
+        for (var mi = 0; mi < 4; mi++) {
+          var ma = baseA + Math.PI / 2 + mi * Math.PI / 2;
+          G.bullets.push({
+            x: p.x, y: p.y - 10,
+            vx: Math.cos(ma) * spd * 0.72, vy: Math.sin(ma) * spd * 0.72,
+            r: 10 * G.stats.projSizeMul, dmg: 30 * G.stats.dmgMul,
+            pierce: 0, life: 0.75, kind: 'bubble', color: '#b8f2ff',
+            splash: 72 * G.stats.splashMul, hitSet: null
+          });
+        }
       }
       AudioSys.shoot('missile');
     }
@@ -4581,7 +4917,9 @@
     /* ---------------- Dano, morte, experiência ---------------- */
     function damageEnemy(e, dmg, kx, ky, color) {
       if (e.hp <= 0) return;
-      var crit = G.stats.critChance > 0 && Math.random() < G.stats.critChance;
+      if (e.boss && G._ultDamage) dmg *= 0.45;
+      var crit = !G._ultDamage && G.stats.critChance > 0 &&
+        Math.random() < G.stats.critChance;
       if (crit) { dmg *= G.stats.critMul; color = '#ffffff'; }
       e.hp -= dmg;
       e.flash = 0.09;
@@ -4626,8 +4964,30 @@
         G.boss = null;
         $('bossbar').classList.remove('show');
         G.shake = Math.max(G.shake, 12);
-        showBanner('CHEFE DERROTADO!', 'A horda recua por um instante. Recolha os cristais e prepare-se.', false);
+        G.hazards.length = 0;
+        /* Matar um chefe dá 10 segundos de invencibilidade a
+           todos os heróis vivos (não acumula além de 10). */
+        G.heroes.forEach(function (h) {
+          if (!h.dead) h.invincT = Math.max(h.invincT, 10);
+        });
+        if (G._ctx) G.invincT = Math.max(G.invincT, 10);
         AudioSys.phaseUp();
+        updateHUD(true);
+        if (G.phase >= FINAL_PHASE) {
+          G.victory = true;
+          G.score += 5000;
+          G.ebullets.length = 0;
+          showBanner('★ VITÓRIA! ★',
+            'O Senhor Supremo caiu. A Lagoa Azul Zona Norte é sua!', false);
+          burst(e.x, e.y, '#ffd166', 90, 460);
+          setTimeout(function () {
+            if (G.mode === 'playing' || G.mode === 'paused' ||
+                G.mode === 'levelup') gameOver(true);
+          }, 1500);
+        } else {
+          showBanner('CHEFE DERROTADO!',
+            '★ Invencível por 10 segundos! Recolha os cristais.', false);
+        }
       }
     }
 
@@ -4724,33 +5084,52 @@
       drone:     ['Sentinela ataca sozinha.', 'Mais rápido.', 'Sentinela de elite.', '2 sentinelas!', '★ MÁXIMO: 3 sentinelas douradas perfurantes!'],
       shockwave: ['Empurra quem está perto.', 'Onda maior.', 'Apaga projéteis vermelhos.', 'Empurrão brutal.', '★ MÁXIMO: terremoto que atordoa e puxa os cristais!']
     };
-    var MAIN_MAX_TEXT = {
-      blaster: '★ MÁXIMO: 4 arcos dourados das muletas que perseguem o alvo!',
-      shotgun: '★ MÁXIMO: 14 garras verdes que atravessam a horda!',
-      katana:  '★ MÁXIMO: chute em arco + giro de 360°!',
-      sniper:  '★ MÁXIMO: 3 kettlebells que atravessam tudo!',
-      plasma:  '★ MÁXIMO: 3 bolhas gigantes de brinquedo de uma vez!',
-      blades:  '★ MÁXIMO: 7 engrenagens gigantes que voltam voando!'
+    /* Evolução do ataque básico próprio: texto de cada nível
+       (índice 0 = subir para o nível 2 … índice 3 = nível 5). */
+    var MAIN_EVO_TEXT = {
+      blaster: ['Nível 2: dois arcos paralelos das muletas.',
+        'Nível 3: leque de três arcos que perfuram.',
+        'Nível 4: arcos laterais guardam os flancos.',
+        '★ Nível 5: cinco arcos dourados que perseguem o alvo!'],
+      shotgun: ['Nível 2: leque mais largo, empurra a horda.',
+        'Nível 3: garra central pesada que perfura a fila.',
+        'Nível 4: garras laterais guardam os flancos.',
+        '★ Nível 5: tempestade de garras que atravessa a horda!'],
+      katana: ['Nível 2: chute em arco também para trás.',
+        'Nível 3: onda de chute voa à frente dela.',
+        'Nível 4: giro de 360° que apaga projéteis inimigos.',
+        '★ Nível 5: forma dourada — arco, giro e três ondas!'],
+      sniper: ['Nível 2: dois kettlebells paralelos.',
+        'Nível 3: os kettlebells explodem ao acertar.',
+        'Nível 4: três kettlebells, o do meio gigante.',
+        '★ Nível 5: três dourados que atravessam e explodem!'],
+      plasma: ['Nível 2: duas bolhas de brinquedo.',
+        'Nível 3: leque de três bolhas.',
+        'Nível 4: mini-bolhas guardam ao redor dela.',
+        '★ Nível 5: cinco bolhas gigantes douradas e rosas!'],
+      blades: ['Nível 2: duas engrenagens em V.',
+        'Nível 3: três em leque, retorno rápido.',
+        'Nível 4: quatro + uma guarda atrás dele.',
+        '★ Nível 5: seis engrenagens gigantes douradas!']
     };
-    var MAIN_UP_TEXT = ['Arma principal e ultimate mais fortes.', 'Mais dano, ritmo e ultimate.',
-      'Arma principal e ultimate poderosas.', 'Quase no limite!', 'EVOLUÇÃO MÁXIMA!'];
+    var MAIN_UP_TEXT = MAIN_EVO_TEXT.blaster;
 
     /* Todos os poderes têm nível máximo 5. Ao atingir o 5, cada um
        ganha a EVOLUÇÃO MÁXIMA: um bônus especial e diferente
        (maxApply), além do aumento normal daquele nível. */
     var ATTRIBUTE_POWERS = [
       { id: 'dmg', max: 5, weight: 2.2, glyph: '✚', color: '#ff4757', kind: 'Atributo',
-        name: 'Força Brutal', desc: '+25% de dano, também na ultimate.',
+        name: 'Força Brutal', desc: '+25% de dano nos ataques e poderes.',
         maxDesc: '★ MÁXIMO: +35% de dano extra e crítico mais forte!',
         apply: function () { G.stats.dmgMul *= 1.25; },
         maxApply: function () { G.stats.dmgMul *= 1.35; G.stats.critMul += 0.4; } },
       { id: 'rate', max: 5, weight: 2.2, glyph: '≫', color: '#63c7d6', kind: 'Atributo',
-        name: 'Ritmo de Batalha', desc: 'Ataca 18% mais rápido; ultimate também acelera.',
+        name: 'Ritmo de Batalha', desc: 'Ataques e poderes 18% mais rápidos.',
         maxDesc: '★ MÁXIMO: ritmo frenético e projéteis mais velozes!',
         apply: function () { G.stats.rateMul *= 1.18; },
         maxApply: function () { G.stats.rateMul *= 1.22; G.stats.projSpeedMul *= 1.25; } },
       { id: 'crit', max: 5, weight: 1.9, glyph: '✧', color: '#ffffff', kind: 'Atributo',
-        name: 'Olho Mortal', desc: '+8% de crítico, também na ultimate.',
+        name: 'Olho Mortal', desc: '+8% de crítico nos ataques e poderes.',
         maxDesc: '★ MÁXIMO: críticos devastadores!',
         apply: function () { G.stats.critChance += 0.08; G.stats.critMul += 0.15; },
         maxApply: function () { G.stats.critChance += 0.12; G.stats.critMul += 0.8; } },
@@ -4821,9 +5200,9 @@
       if (mainLvl < 5) {
         pool.push({
           id: 'main', icon: c.icon, weight: 3.2, glyph: '➤', color: c.accent,
-          kind: 'Arma principal · ' + c.range, name: c.weapon,
-          desc: mainLvl === 4 ? MAIN_MAX_TEXT[c.weaponType]
-            : (MAIN_UP_TEXT[mainLvl - 1] || MAIN_UP_TEXT[0]),
+          kind: 'Arma principal', name: c.weapon,
+          desc: (MAIN_EVO_TEXT[c.weaponType] || MAIN_UP_TEXT)[mainLvl - 1] ||
+            'Ataque básico mais forte.',
           lvl: mainLvl, maxLvl: 5,
           apply: function () {
             G.weapons.blaster = Math.min(5, G.weapons.blaster + 1);
@@ -5108,18 +5487,22 @@
     }
 
     var PHASE_LINES = [
-      'A horda se aproxima por todos os lados.',
+      'A horda se aproxima. Vença o chefe final na fase 12!',
       'Novos inimigos e elites dourados surgem!',
-      'O chão treme: algo grande se aproxima.',
+      'O Capitão da Horda se aproxima.',
       'A horda ficou mais rápida e numerosa.',
       'Eles não param de vir. Segure a posição!',
-      'O Senhor da Horda retorna, ainda mais forte.',
+      'O Arauto das Sombras se aproxima.',
       'A noite nunca esteve tão perigosa.',
       'Sobreviva: cada segundo conta.',
-      'O Senhor supremo da Horda desperta.'
+      'O Devorador da Lagoa se aproxima.',
+      'Faltam duas fases para o chefe final.',
+      'A horda final se reúne. Prepare-se!',
+      'O Senhor Supremo da Horda desperta.'
     ];
 
     function nextPhase() {
+      if (G.phase >= FINAL_PHASE) return; /* campanha finita */
       G.phase++;
       G.phaseT = 0;
       G.score += 250 * G.phase;
@@ -5132,14 +5515,14 @@
       });
       G.ebullets.length = 0;
       AudioSys.phaseUp();
-      if (G.phase % 3 === 0) {
+      if (BOSS_KINDS[G.phase]) {
         spawnBoss();
       } else {
-        showBanner('FASE ' + G.phase,
+        showBanner('FASE ' + G.phase + '/' + FINAL_PHASE,
           PHASE_LINES[Math.min(PHASE_LINES.length - 1, G.phase - 1)], false);
       }
       /* Rajada inicial da fase */
-      var burstCount = Math.min(34, Math.floor(7 + G.phase * 3.5));
+      var burstCount = Math.min(26, Math.floor(6 + G.phase * 2.6));
       for (var i = 0; i < burstCount; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -5336,8 +5719,14 @@
 
     function update(dt) {
       G.time += dt;
-      G.phaseT += dt;
-      if (G.phaseT >= PHASE_SECONDS) nextPhase();
+      if (G.phase < FINAL_PHASE) {
+        G.phaseT += dt;
+        if (G.phaseT >= PHASE_SECONDS) nextPhase();
+      } else if (!G.boss && !G.victory && G.mode === 'playing') {
+        spawnBoss(); /* fase final nunca fica sem o chefe final */
+      }
+      G.sanitizeT = (G.sanitizeT || 0) - dt;
+      if (G.sanitizeT <= 0) { G.sanitizeT = 2; sanitizeState(); }
 
       /* Heróis: o local pelo teclado/joystick MOVER flutuante; o
          parceiro pelo vetor recebido do aparelho dele. */
@@ -5397,18 +5786,20 @@
 
       /* --- Surgimento da horda (mais numerosa em dupla) --- */
       G.spawnT -= dt;
-      var cap = Math.min(IS_COARSE ? 100 : 160, 36 + G.phase * 16);
-      if (MP.active) cap = Math.min(IS_COARSE ? 135 : 210, Math.round(cap * 1.5));
+      var cap = Math.min(IS_COARSE ? 72 : 118, 30 + G.phase * 11);
+      if (MP.active) cap = Math.min(IS_COARSE ? 96 : 150, Math.round(cap * 1.45));
+      if (G.victory) cap = 0;
       if (G.spawnT <= 0 && G.enemies.length < cap) {
         var batch = 1 + Math.floor(G.phase / 2) +
           (Math.random() < Math.min(0.85, 0.3 + G.phase * 0.07) ? 1 : 0) +
           (G.phase >= 6 && Math.random() < 0.5 ? 1 : 0) +
           (MP.active ? 1 : 0);
         for (var bi = 0; bi < batch; bi++) spawnEnemy(pickEnemyType());
-        G.spawnT = Math.max(0.22, 1.12 - G.phase * 0.095) * (MP.active ? 0.82 : 1);
+        G.spawnT = Math.max(0.30, 1.18 - G.phase * 0.085) * (MP.active ? 0.85 : 1);
       }
 
       updateCrates(dt);
+      updateHazards(dt);
       updateEnemies(dt);
       if (G.mode !== 'playing') return;
       updateBullets(dt);
@@ -5498,41 +5889,42 @@
           }
           if (d < 190) { vx *= 1.45; vy *= 1.45; }
         } else if (e.boss) {
-          e.abilityCd -= dt;
-          if (e.chargeT > 0) {
+          if (e.bossKind === 'supreme' && !e.enraged && e.hp < e.maxHp * 0.35) {
+            e.enraged = true;
+            e.speed *= 1.35;
+            showBanner('O SENHOR SUPREMO ENFURECEU!',
+              'Ele está mais rápido. Aguente firme!', true);
+            AudioSys.bossAlarm();
+            G.shake = Math.max(G.shake, 10);
+          }
+          if (e.spiralT > 0) {
+            e.spiralT -= dt;
+            e.spiralTick -= dt;
+            vx *= 0.35; vy *= 0.35;
+            if (e.spiralTick <= 0) {
+              e.spiralTick = 0.14;
+              e.spiralA += 0.42;
+              bossBullet(e, e.spiralA, 255, 15 * (MP.active ? 1.1 : 1));
+              bossBullet(e, e.spiralA + Math.PI, 255, 15 * (MP.active ? 1.1 : 1));
+              if (e.bossKind === 'supreme') {
+                bossBullet(e, e.spiralA + Math.PI / 2, 255, 15 * (MP.active ? 1.1 : 1));
+                bossBullet(e, e.spiralA - Math.PI / 2, 255, 15 * (MP.active ? 1.1 : 1));
+              }
+            }
+          } else if (e.windupT > 0) {
+            e.windupT -= dt;
+            vx = 0; vy = 0;
+            if (e.windupT <= 0) e.chargeT = 0.58;
+          } else if (e.chargeT > 0) {
             e.chargeT -= dt;
-            vx = e.chargeDx * 430; vy = e.chargeDy * 430;
-          } else if (e.abilityCd <= 0) {
-            e.abilityCd = rand(3.4, 4.6) - Math.min(1.3, Math.max(0, G.phase - 3) * 0.16);
-            var roll = Math.random();
-            if (roll < 0.38) {
-              /* Leque radial de tiros */
-              var n = 14 + G.phase * 2;
-              for (var bi = 0; bi < n; bi++) {
-                var ba = (bi / n) * Math.PI * 2 + Math.random() * 0.2;
-                G.ebullets.push({
-                  x: e.x, y: e.y,
-                  vx: Math.cos(ba) * (235 + Math.min(85, Math.max(0, G.phase - 3) * 15)),
-                  vy: Math.sin(ba) * (235 + Math.min(85, Math.max(0, G.phase - 3) * 15)),
-                  r: 9, dmg: 16 * (1 + Math.max(0, G.phase - 3) * 0.13), life: 4, color: '#ff2233'
-                });
-              }
-              AudioSys.shoot('nova');
-            } else if (roll < 0.72 && d > 190) {
-              e.chargeT = 0.62;
-              e.chargeDx = dx / d; e.chargeDy = dy / d;
-              showBanner('!', 'O Senhor da Horda vai avançar!', true);
-              G.bannerT = 0.9;
-              AudioSys.bossAlarm();
-            } else {
-              var summonN = 6 + Math.min(6, Math.max(0, G.phase - 3));
-              for (var si = 0; si < summonN; si++) {
-                var sa = (si / summonN) * Math.PI * 2;
-                spawnEnemy(Math.random() < 0.5 ? 'slime' : 'bat',
-                  clamp(e.x + Math.cos(sa) * 110, 50, ARENA - 50),
-                  clamp(e.y + Math.sin(sa) * 110, 50, ARENA - 50));
-              }
-              AudioSys.enemyDie(false);
+            vx = e.chargeDx * (e.enraged ? 520 : 450);
+            vy = e.chargeDy * (e.enraged ? 520 : 450);
+            if (Math.random() < 0.7) burst(e.x, e.y + 30, '#c93a54', 2, 120);
+          } else {
+            e.abilityCd -= dt;
+            if (e.abilityCd <= 0) {
+              e.abilityCd = e.enraged ? rand(2.4, 3.2) : rand(3.6, 4.8);
+              bossAbility(e, targetHero);
             }
           }
         }
@@ -5551,19 +5943,37 @@
           e.kx -= (dx / d) * 130; e.ky -= (dy / d) * 130;
         }
       }
-      /* Separação suave entre inimigos */
+      /* Separação suave entre inimigos, com grade espacial:
+         em horda grande, comparar todos com todos pesava demais
+         no celular em partida longa. */
       var list = G.enemies;
+      var sepGrid = {};
       for (i = 0; i < list.length; i++) {
-        for (j = i + 1; j < list.length; j++) {
-          var a = list[i], b = list[j];
-          var ddx = b.x - a.x, ddy = b.y - a.y;
-          var sepR = a.r + b.r - 6;
-          if (ddx > sepR || ddx < -sepR || ddy > sepR || ddy < -sepR) continue;
-          var dd = ddx * ddx + ddy * ddy;
-          if (dd > 0.01 && dd < sepR * sepR) {
-            var dist = Math.sqrt(dd), push = (sepR - dist) / dist * 0.32;
-            if (!a.boss) { a.x -= ddx * push; a.y -= ddy * push; }
-            if (!b.boss) { b.x += ddx * push; b.y += ddy * push; }
+        var ge = list[i];
+        var gk = Math.floor(ge.x / 76) + ':' + Math.floor(ge.y / 76);
+        if (!sepGrid[gk]) sepGrid[gk] = [];
+        sepGrid[gk].push(ge);
+      }
+      for (i = 0; i < list.length; i++) {
+        var a = list[i];
+        var cx = Math.floor(a.x / 76), cy = Math.floor(a.y / 76);
+        for (var gx2 = cx - 1; gx2 <= cx + 1; gx2++) {
+          for (var gy2 = cy - 1; gy2 <= cy + 1; gy2++) {
+            var cell = sepGrid[gx2 + ':' + gy2];
+            if (!cell) continue;
+            for (j = 0; j < cell.length; j++) {
+              var b = cell[j];
+              if (b === a || b.id <= a.id) continue;
+              var ddx = b.x - a.x, ddy = b.y - a.y;
+              var sepR = a.r + b.r - 6;
+              if (ddx > sepR || ddx < -sepR || ddy > sepR || ddy < -sepR) continue;
+              var dd = ddx * ddx + ddy * ddy;
+              if (dd > 0.01 && dd < sepR * sepR) {
+                var dist = Math.sqrt(dd), push = (sepR - dist) / dist * 0.32;
+                if (!a.boss) { a.x -= ddx * push; a.y -= ddy * push; }
+                if (!b.boss) { b.x += ddx * push; b.y += ddy * push; }
+              }
+            }
           }
         }
       }
@@ -5586,8 +5996,20 @@
     }
     function updateBullets(dt) {
       var i, j;
-      if (G.bullets.length > 650) G.bullets.splice(0, G.bullets.length - 650);
-      if (G.ebullets.length > 320) G.ebullets.splice(0, G.ebullets.length - 320);
+      var bulletCap = IS_COARSE ? 430 : 600;
+      if (G.bullets.length > bulletCap) {
+        G.bullets.splice(0, G.bullets.length - bulletCap);
+      }
+      if (G.ebullets.length > 220) G.ebullets.splice(0, G.ebullets.length - 220);
+      /* Grade de inimigos para colisão: projétil só testa quem
+         está perto, não a horda inteira a cada quadro. */
+      var enemyGrid = {};
+      for (var gi = 0; gi < G.enemies.length; gi++) {
+        var gen = G.enemies[gi];
+        var gkey = Math.floor(gen.x / 110) + ':' + Math.floor(gen.y / 110);
+        if (!enemyGrid[gkey]) enemyGrid[gkey] = [];
+        enemyGrid[gkey].push(gen);
+      }
       var prevCtx = G._ctx;
       for (i = G.bullets.length - 1; i >= 0; i--) {
         var b = G.bullets[i];
@@ -5669,11 +6091,36 @@
               break;
             }
           }
-          for (j = G.enemies.length - 1; !remove && j >= 0; j--) {
-            var e = G.enemies[j];
+          var nearEnemies = [];
+          var bcx = Math.floor(b.x / 110), bcy = Math.floor(b.y / 110);
+          for (var ngx = bcx - 1; ngx <= bcx + 1; ngx++) {
+            for (var ngy = bcy - 1; ngy <= bcy + 1; ngy++) {
+              var ncell = enemyGrid[ngx + ':' + ngy];
+              if (ncell) {
+                for (var nci = 0; nci < ncell.length; nci++) {
+                  nearEnemies.push(ncell[nci]);
+                }
+              }
+            }
+          }
+          /* Chefe é grande: sempre testado, mesmo fora da grade */
+          if (G.boss && nearEnemies.indexOf(G.boss) < 0) nearEnemies.push(G.boss);
+          for (j = nearEnemies.length - 1; !remove && j >= 0; j--) {
+            var e = nearEnemies[j];
             if (e.dead) continue;
             if (b.hitSet && b.hitSet.indexOf(e) >= 0) continue;
             if (dist2(b.x, b.y, e.x, e.y) < (b.r + e.r) * (b.r + e.r)) {
+              if (b.kind === 'kettle' && b.splash > 0 &&
+                  !(b.hitSet && b.hitSet.indexOf(e) >= 0)) {
+                /* MARJORY nível 3+: o kettlebell explode ao acertar
+                   e continua atravessando a fila. */
+                if (!b.hitSet) b.hitSet = [];
+                b.hitSet.push(e);
+                explodeAt(b.x, b.y, b.splash, b.dmg * 0.55, false, '#39d0d8');
+                if (b.pierce > 0 && b.pierce < 900) b.pierce--;
+                else if (b.pierce <= 0) remove = true;
+                break;
+              }
               if (b.kind === 'missile' || b.kind === 'plasma' || b.kind === 'bubble') {
                 explodeAt(b.x, b.y, b.splash, b.dmg, false,
                   b.kind === 'bubble' ? b.color : null);
@@ -5752,7 +6199,7 @@
       var buckets = {}, kept = [];
       G.gems.forEach(function (g) {
         if (g.kind !== 'xp') { kept.push(g); return; }
-        var key = Math.floor(g.x / 220) + ':' + Math.floor(g.y / 220);
+        var key = Math.floor(g.x / 340) + ':' + Math.floor(g.y / 340);
         if (!buckets[key]) buckets[key] = { x: g.x, y: g.y, value: 0, magnetized: false };
         buckets[key].value += g.value;
         if (g.magnetized) buckets[key].magnetized = true;
@@ -5769,7 +6216,23 @@
       G.gems = kept;
     }
     function updateGems(dt) {
-      if (G.gems.length > 420) mergeXpGems();
+      if (G.gems.length > 320) {
+        mergeXpGems();
+        if (G.gems.length > 340) {
+          /* Ainda demais: os cristais mais longe voam para o herói
+             (nada de XP/ultimate se perde) e a lista encolhe. */
+          var lp2 = G.localHero.player;
+          var far = G.gems.filter(function (g) {
+            return g.kind === 'xp' && !g.magnetized;
+          }).sort(function (a, b) {
+            return dist2(b.x, b.y, lp2.x, lp2.y) -
+              dist2(a.x, a.y, lp2.x, lp2.y);
+          });
+          for (var fi2 = 0; fi2 < Math.min(far.length, 90); fi2++) {
+            far[fi2].magnetized = true;
+          }
+        }
+      }
       for (var i = G.gems.length - 1; i >= 0; i--) {
         var g = G.gems[i];
         g.t += dt * 5;
@@ -5840,6 +6303,12 @@
 
     function updateFx(dt) {
       var i;
+      if (MP.active && !MP.isHost && G.hazards) {
+        G.hazards.forEach(function (hz) {
+          hz.t -= dt;
+          if (hz.kind === 'ring') hz.r += (hz.speed || 270) * dt;
+        });
+      }
       for (i = G.particles.length - 1; i >= 0; i--) {
         var pt = G.particles[i];
         pt.life -= dt;
@@ -5891,6 +6360,12 @@
       ctx.closePath();
     }
     function orbGrad(x, y, r, inner, outer) {
+      /* Em horda grande, gradiente por entidade custa quadros no
+         celular: usa a cor sólida (o brilho continua no desenho). */
+      if ((view.quality || 1) < 1 ||
+          (typeof G !== 'undefined' && G && G.enemies && G.enemies.length > 52)) {
+        return outer;
+      }
       var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
       g.addColorStop(0, inner); g.addColorStop(1, outer);
       return g;
@@ -6198,7 +6673,7 @@
       ctx.restore();
       if (ua.type === 'sniper') {
         /* MARJORY: 1 a 3 feixes conforme o nível da arma principal */
-        var beamN = ultMarjoryBeams(h.weapons.blaster);
+        var beamN = ultMarjoryBeams();
         var beamOff = beamN === 3 ? [0, -0.26, 0.26]
           : (beamN === 2 ? [-0.14, 0.14] : [0]);
         ctx.save();
@@ -6222,8 +6697,8 @@
         ctx.restore();
       } else if (ua.type === 'blades') {
         /* ERIC — Turbo da Oficina: pneus em alta rotação */
-        var ericR = ultEricRadius(h.weapons.blaster);
-        var tireN = 10 + h.weapons.blaster;
+        var ericR = ultEricRadius();
+        var tireN = 14;
         ctx.save();
         ctx.strokeStyle = 'rgba(255,138,61,.35)'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(p.x, p.y, ericR, 0, Math.PI * 2); ctx.stroke();
@@ -6292,7 +6767,19 @@
     }
 
     function render(now) {
-      var p = G.player;
+      /* A câmera e o desenho sempre pelo herói LOCAL, mesmo se o
+         contexto de combate terminou no parceiro. */
+      if (G.localHero && G._ctx !== G.localHero) {
+        saveHero(G._ctx);
+        loadHero(G.localHero);
+      }
+      if (canvasLost || (ctx.isContextLost && ctx.isContextLost())) {
+        if (now - canvasRecoverT > 700) {
+          canvasRecoverT = now;
+          recoverCanvas('watchdog');
+        }
+      }
+      var p = G.localHero ? G.localHero.player : G.player;
       /* Conferência de tamanho a cada quadro: se a área real do
          jogo mudou sem evento de resize (tela cheia no notebook,
          escala do sistema, barra do navegador), reajusta canvas,
@@ -6529,6 +7016,56 @@
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(-br * 0.28, -br * 0.62, br * 0.2, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
+        }
+      });
+
+      /* Avisos dos chefes no chão: linha do avanço, círculos de
+         impacto/teleporte e anel de choque — sempre visíveis
+         antes do golpe, para dar tempo de sair. */
+      (G.hazards || []).forEach(function (hz) {
+        var frac = hz.maxT ? clamp(1 - hz.t / hz.maxT, 0, 1) : 1;
+        var pulseHz = 0.55 + Math.sin(now * 0.02) * 0.25;
+        if (hz.kind === 'line') {
+          ctx.save();
+          ctx.translate(hz.x, hz.y);
+          ctx.rotate(Math.atan2(hz.dy, hz.dx));
+          ctx.fillStyle = 'rgba(255,34,51,' + (0.16 + frac * 0.22) + ')';
+          ctx.fillRect(0, -hz.w / 2, hz.len, hz.w);
+          ctx.strokeStyle = 'rgba(255,90,110,' + pulseHz + ')';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(0, -hz.w / 2, hz.len, hz.w);
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.beginPath();
+          ctx.moveTo(hz.len, 0); ctx.lineTo(hz.len - 34, -20);
+          ctx.lineTo(hz.len - 34, 20); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else if (hz.kind === 'ring') {
+          ctx.strokeStyle = 'rgba(143,195,216,.9)';
+          ctx.lineWidth = 16;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.85)';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(143,195,216,.35)';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 12]);
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.maxR, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          var col = hz.kind === 'teleport' ? '154,127,212' : '255,140,40';
+          ctx.fillStyle = 'rgba(' + col + ',' + (0.14 + frac * 0.24) + ')';
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(' + col + ',' + pulseHz + ')';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.8)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(hz.x, hz.y, hz.r * frac, 0, Math.PI * 2); ctx.stroke();
+          ctx.font = '800 30px "Cinzel", serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('!', hz.x, hz.y + 10);
         }
       });
 
@@ -6931,9 +7468,9 @@
           ctx.lineTo(0, b.r * 0.8); ctx.lineTo(-b.r * 0.32, b.r * 0.25);
           ctx.closePath(); ctx.fill();
           ctx.restore();
-        } else if (b.kind === 'crutch' || b.kind === 'energy') {
+        } else if (b.kind === 'crutch' || b.kind === 'energy' || b.kind === 'kickwave') {
           /* PÂMELLA: arco luminoso; JOEY: garra verde neon */
-          var clen = b.kind === 'energy' ? 34 : 40;
+          var clen = b.kind === 'energy' ? 34 : (b.kind === 'kickwave' ? 52 : 40);
           var ctx2x = b.x - Math.cos(ang) * clen, ctx2y = b.y - Math.sin(ang) * clen;
           ctx.globalAlpha = 0.55;
           ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.6; ctx.lineCap = 'round';
@@ -7144,7 +7681,7 @@
          personagem e o ultimate, no botão circular da arena.
          Texto só é escrito quando muda: nada de forçar layout
          do navegador a cada atualização. */
-      setText(hudEls.phaseNum, String(G.phase));
+      setText(hudEls.phaseNum, G.phase + '/' + FINAL_PHASE);
       setText(hudEls.scoreNum, fmtNum(G.score));
       setText(hudEls.killNum, fmtNum(G.kills));
       setText(hudEls.timeNum, fmtTime(G.time));
@@ -7209,6 +7746,7 @@
       $('menuOverlay').classList.remove('show');
       $('overOverlay').classList.remove('show');
       $('pauseOverlay').classList.remove('show');
+      $('quitOverlay').classList.remove('show');
       $('levelOverlay').classList.remove('show');
       $('charOverlay').classList.remove('show');
       $('charOverlay').style.display = '';
@@ -7239,7 +7777,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1', selectedChar.name + ' · ' + selectedChar.weapon + ' (' + selectedChar.range + ')', false);
+      showBanner('FASE 1/' + FINAL_PHASE, selectedChar.name + ' · vença o chefe final na fase 12!', false);
       for (var i = 0; i < 7; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -7259,6 +7797,11 @@
           c.weapon + ', ' + c.range + '. Ultimate: ' + c.ultName + '. ' + c.trait);
         /* Pouco texto, leitura facil: retrato, nome, e as figurinhas
            da arma e do ultimate com os nomes ao lado. */
+        var shortWeapon = { kael: 'Arcos', brutus: 'Garra', yuki: 'Chutes',
+          vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
+        var shortUlt = { kael: 'MULETAS DE LUZ', brutus: 'GARRA NEON',
+          yuki: 'CHUTE TORNADO', vesper: 'TREINO EXTREMO',
+          nova9: 'BRINQUEDOS', rex: 'TURBO OFICINA' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
             '<span class="char-name">' + c.name + '</span>' +
@@ -7267,15 +7810,15 @@
               '<span class="char-fig">' +
                 '<span class="fig-chip" style="--fig:' + c.accent + '">' +
                   powerIcon(c.icon, c.accent) + '</span>' +
-                '<span class="fig-text"><span class="fig-kind">Arma · ' +
-                  c.range.replace(' alcance', '') + '</span>' +
-                  '<b>' + c.weapon + '</b></span>' +
+                '<span class="fig-text"><span class="fig-kind">' +
+                  (c.range === 'Longo alcance' ? 'LONGO' : 'CURTO') + '</span>' +
+                  '<b>' + shortWeapon + '</b></span>' +
               '</span>' +
               '<span class="char-fig ult">' +
                 '<span class="fig-chip" style="--fig:#d9a441">' +
                   powerIcon(c.ultIcon, '#d9a441') + '</span>' +
-                '<span class="fig-text"><span class="fig-kind">Ultimate</span>' +
-                  '<b>' + c.ultName + '</b></span>' +
+                '<span class="fig-text"><span class="fig-kind">ULT</span>' +
+                  '<b>' + shortUlt + '</b></span>' +
               '</span>' +
             '</span>';
         } catch (err) {
@@ -7458,29 +8001,83 @@
       else if (G.mode === 'paused') resumeGame();
     }
 
-    function gameOver() {
+    function setOverTitle(victory) {
+      var title = $('overTitle'), lead = $('overLead');
+      if (victory) {
+        title.textContent = '★ VITÓRIA! ★';
+        title.classList.add('victory');
+        lead.textContent = 'O Senhor Supremo da Horda caiu na fase ' +
+          FINAL_PHASE + '. A REVANCHE DA LAGOA AZUL ZONA NORTE é sua!';
+        lead.classList.add('show');
+      } else {
+        title.textContent = 'FIM DE JOGO';
+        title.classList.remove('victory');
+        lead.textContent = '';
+        lead.classList.remove('show');
+      }
+    }
+    function gameOver(victory) {
+      if (G.mode === 'over') return;
       G.mode = 'over';
+      G.victory = !!victory;
       releaseFloatingStick();
-      burst(G.localHero.player.x, G.localHero.player.y, '#63c7d6', 60, 360);
+      $('quitOverlay').classList.remove('show');
+      $('pauseOverlay').classList.remove('show');
+      burst(G.localHero.player.x, G.localHero.player.y,
+        victory ? '#ffd166' : '#63c7d6', 60, 360);
       burst(G.localHero.player.x, G.localHero.player.y, '#c93a54', 40, 280);
-      G.shake = 14;
+      G.shake = victory ? 8 : 14;
       AudioSys.explosion();
-      AudioSys.gameOver();
+      if (victory) AudioSys.phaseUp(); else AudioSys.gameOver();
+      setOverTitle(victory);
       $('finalScore').textContent = fmtNum(G.score);
-      $('finalPhase').textContent = G.phase;
+      $('finalPhase').textContent = G.phase + '/' + FINAL_PHASE;
       $('finalLevel').textContent = G.localHero.player.level;
       $('finalKills').textContent = fmtNum(G.kills);
       $('finalTime').textContent = fmtTime(G.time);
       prepareRankingSave();
       if (MP.active && MP.isHost) {
         mpSend({ k: 'gameover', score: G.score, phase: G.phase,
-          kills: G.kills, time: G.time });
+          kills: G.kills, time: G.time, victory: victory ? 1 : 0 });
         mpSendSnapshot(true);
       }
       setTimeout(function () {
         if (G.mode === 'over') $('overOverlay').classList.add('show');
-      }, 900);
+      }, victory ? 500 : 900);
       updateHUD(true);
+    }
+
+    /* Voltar ao menu principal durante a partida: sempre com
+       confirmação, porque perde todo o progresso atual. */
+    var quitWasPaused = false;
+    function openQuitConfirm() {
+      if (G.mode !== 'playing' && G.mode !== 'paused') return;
+      quitWasPaused = G.mode === 'paused';
+      releaseFloatingStick();
+      if (!MP.active || MP.isHost) {
+        if (G.mode === 'playing') {
+          G.mode = 'paused';
+          if (MP.active && MP.isHost) {
+            mpSend({ k: 'pause', on: true });
+            mpSendSnapshot(true);
+          }
+        }
+      }
+      $('pauseOverlay').classList.remove('show');
+      $('quitOverlay').classList.add('show');
+      needsRender = true;
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+    }
+    function cancelQuitConfirm() {
+      $('quitOverlay').classList.remove('show');
+      if (quitWasPaused && G.mode === 'paused') {
+        $('pauseOverlay').classList.add('show');
+      } else if (G.mode === 'paused' && (!MP.active || MP.isHost)) {
+        resumeGame();
+        return;
+      }
+      needsRender = true;
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
     }
 
     /* ---------------- Controles ---------------- */
@@ -7493,6 +8090,9 @@
           else mpJoinFromInput();
         }
         return;
+      }
+      if (ev.key === 'Escape' && $('quitOverlay').classList.contains('show')) {
+        ev.preventDefault(); cancelQuitConfirm(); return;
       }
       if (ev.key === 'Escape' && $('rankOverlay').classList.contains('show')) {
         ev.preventDefault(); closeRanking(); return;
@@ -7536,11 +8136,17 @@
     window.addEventListener('blur', releaseInputs);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) releaseInputs();
-      else { lastTs = 0; AudioSys.ensureMusic(); scheduleResize(); }
+      else {
+        lastTs = 0; AudioSys.ensureMusic(); scheduleResize(true);
+        needsRender = true;
+      }
     });
-    window.addEventListener('focus', function () { AudioSys.resume(); });
+    window.addEventListener('focus', function () {
+      AudioSys.resume(); needsRender = true;
+    });
     window.addEventListener('pageshow', function () {
-      lastTs = 0; AudioSys.ensureMusic(); scheduleResize();
+      lastTs = 0; AudioSys.ensureMusic(); scheduleResize(true);
+      needsRender = true;
     });
 
     /* ---------- Nada de seleção de texto, menu de contexto,
@@ -7899,7 +8505,13 @@
       if (MP.active) { restartNow(); return; }
       openCharSelect();
     });
-    bindTap($('menuBtnPause'), function () { mpLeaveToMenu(); });
+    bindTap($('menuBtnPause'), openQuitConfirm);
+    bindTap($('menuBtnHud'), openQuitConfirm);
+    bindTap($('quitConfirmBtn'), function () {
+      $('quitOverlay').classList.remove('show');
+      mpLeaveToMenu();
+    });
+    bindTap($('quitCancelBtn'), cancelQuitConfirm);
     bindTap($('menuBtnOver'), function () { mpLeaveToMenu(); });
     bindTap($('resumeBtn'), resumeGame);
 
@@ -8387,7 +8999,7 @@
       resetGame();
       G.mode = 'menu';
       document.body.classList.add('in-menu');
-      ['overOverlay', 'pauseOverlay', 'levelOverlay', 'charOverlay',
+      ['overOverlay', 'pauseOverlay', 'quitOverlay', 'levelOverlay', 'charOverlay',
        'mpOverlay', 'mpWaitOverlay', 'rankOverlay'].forEach(function (id) {
         $(id).classList.remove('show');
       });
@@ -8727,8 +9339,10 @@
             G.mode = 'over';
             G.score = d.score; G.phase = d.phase;
             G.kills = d.kills; G.time = d.time;
+            G.victory = !!d.victory;
+            setOverTitle(G.victory);
             $('finalScore').textContent = fmtNum(G.score);
-            $('finalPhase').textContent = G.phase;
+            $('finalPhase').textContent = G.phase + '/' + FINAL_PHASE;
             $('finalLevel').textContent = G.localHero.player.level;
             $('finalKills').textContent = fmtNum(G.kills);
             $('finalTime').textContent = fmtTime(G.time);
@@ -8867,9 +9481,9 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1',
+      showBanner('FASE 1/' + FINAL_PHASE,
         hostChar.name + ' + ' + guestChar.name +
-        ' · mapa dobrado, horda em dobro!', false);
+        ' · mapa dobrado · chefe final na fase 12!', false);
       if (isHost) {
         for (var i = 0; i < 12; i++) spawnEnemy(pickEnemyType());
         mpSendSnapshot(true);
@@ -8883,7 +9497,7 @@
     /* ---------- Estado do mundo (anfitrião → convidado) ---------- */
     var MP_ENEMY_ORDER = ['slime', 'bat', 'spitter', 'bomber', 'brute', 'boss'];
     var MP_BULLET_ORDER = ['bolt', 'pellet', 'rail', 'plasma', 'missile', 'nova', 'blade', 'shuriken',
-      'crutch', 'energy', 'kettle', 'bubble', 'gear'];
+      'crutch', 'energy', 'kettle', 'bubble', 'gear', 'kickwave'];
     var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet', 'invinc'];
     function mpRound(v, dec) {
       var f = Math.pow(10, dec || 0);
@@ -8924,7 +9538,7 @@
         }
         return list.sort(function (a, b) { return a._d2 - b._d2; });
       }
-      var caps = { enemies: 170, bullets: 340, ebullets: 220, gems: 280 };
+      var caps = { enemies: 130, bullets: 280, ebullets: 180, gems: 220 };
       var payload = null, text = '';
       for (var attempt = 0; attempt < 4; attempt++) {
         var enemies = byDist(G.enemies.filter(function (e) {
@@ -8993,9 +9607,18 @@
                 mpRound(m.t, 2), mpRound(m.maxT, 2), Math.round(m.r),
                 m.toy ? 1 : 0];
             }),
+          hazards: (G.hazards || []).slice(0, 14).map(function (hz) {
+            var code = hz.kind === 'line' ? 0 : (hz.kind === 'zone' ? 1
+              : (hz.kind === 'teleport' ? 2 : 3));
+            return [code, Math.round(hz.x), Math.round(hz.y),
+              Math.round(hz.r || 0), mpRound(hz.t, 2),
+              mpRound(hz.maxT || 1, 2), mpRound(hz.dx || 0, 3),
+              mpRound(hz.dy || 0, 3), Math.round(hz.len || 0),
+              Math.round(hz.w || 0), Math.round(hz.maxR || 0)];
+          }),
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
-               'SENHOR DA HORDA — FASE ' + G.phase]
+               (G.boss.bossName || 'CHEFE') + ' — FASE ' + G.phase + '/' + FINAL_PHASE]
             : null,
           banner: MP.banner,
           texts: MP.textQueue, bursts: MP.burstQueue, sfx: MP.sfxQueue
@@ -9205,6 +9828,12 @@
         m.maxT = a[3]; m.r = a[4];
         m.dmg = 0; m.owner = null; m.toy = !!a[5];
         return m;
+      });
+      G.hazards = (d.hazards || []).map(function (a) {
+        return { kind: ['line', 'zone', 'teleport', 'ring'][a[0]] || 'zone',
+          x: a[1], y: a[2], r: a[3], t: a[4], maxT: a[5],
+          dx: a[6], dy: a[7], len: a[8], w: a[9], maxR: a[10],
+          speed: 270, hitIds: [] };
       });
       if (d.boss) {
         $('bossName').textContent = d.boss[2];
@@ -9811,6 +10440,7 @@
     function rankShareCaption(name, position) {
       var p = rankState.pending;
       return 'NEON FIGHTERS — ' + name +
+        (p.victory ? ' venceu o chefe final!' : '') +
         (position ? ' em ' + position + 'º lugar' : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
     }
@@ -9970,8 +10600,9 @@
       rankImgIcon(g, 'star', W / 2, 218, 13, GOLD);
 
       /* posição */
-      var pillText = position ? position + 'º LUGAR NO RANKING' : 'RANKING ONLINE';
-      g.font = '800 46px ' + CINZEL;
+      var pillText = p.victory ? '★ VITÓRIA — CHEFE FINAL DERROTADO ★'
+        : (position ? position + 'º LUGAR NO RANKING' : 'RANKING ONLINE');
+      g.font = '800 ' + (pillText.length > 26 ? 36 : 46) + 'px ' + CINZEL;
       var pillW = Math.min(860, g.measureText(pillText).width + 150);
       var pillGrad = g.createLinearGradient(0, 244, 0, 320);
       pillGrad.addColorStop(0, '#fdf0c2'); pillGrad.addColorStop(0.6, '#d9a441');
@@ -10136,7 +10767,8 @@
         characterId: selectedChar.id,
         mode: MP.active ? 'multiplayer' : 'solo',
         time: Math.max(0, Math.floor(G.time) || 0),
-        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1
+        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1,
+        victory: !!G.victory
       };
       rankState.saved = false;
       rankState.saving = false;
@@ -10334,12 +10966,23 @@
       if (!isFinite(cam.x) || !isFinite(cam.y)) { cam.x = p.x; cam.y = p.y; }
       if (!isFinite(G.shake)) G.shake = 0;
       ['enemies', 'bullets', 'ebullets', 'gems', 'particles', 'texts',
-       'rings', 'meteors', 'slashes', 'crates'].forEach(function (k) {
+       'rings', 'meteors', 'slashes', 'crates', 'hazards'].forEach(function (k) {
         if (G[k]) G[k] = G[k].filter(function (o) {
           return o && isFinite(o.x) && isFinite(o.y);
         });
       });
-      G.bolts = []; G.beams = [];
+      if (!G.hazards) G.hazards = [];
+      var caps2 = { particles: IS_COARSE ? 210 : 340, texts: 32,
+        rings: 40, slashes: 40, meteors: 40, hazards: 20,
+        ebullets: 220, bullets: IS_COARSE ? 430 : 600 };
+      Object.keys(caps2).forEach(function (k) {
+        if (G[k] && G[k].length > caps2[k]) {
+          G[k].splice(0, G[k].length - caps2[k]);
+        }
+      });
+      if (G.phase > FINAL_PHASE) G.phase = FINAL_PHASE;
+      if (G.bolts && G.bolts.length > 30) G.bolts.splice(0, G.bolts.length - 30);
+      if (G.beams && G.beams.length > 16) G.beams.splice(0, G.beams.length - 16);
     }
     var inRender = false;
     /* Cena simples de emergência: se um quadro de desenho falhar,
@@ -10379,6 +11022,7 @@
         });
       } catch (err) { /* o próximo quadro tenta de novo */ }
     }
+    var frameMsAvg = 16, frameQualityT = 0, lastRenderAt = 0;
     function frame(ts) {
       /* O proximo quadro e agendado ANTES de qualquer trabalho e o
          passo inteiro roda protegido: um erro isolado nunca congela
@@ -10387,7 +11031,9 @@
       requestAnimationFrame(frame);
       try {
         frameStep(ts);
+        renderErrStreak = 0;
       } catch (err) {
+        renderErrStreak++;
         if (!frame.errLogged) {
           frame.errLogged = true;
           if (window.console && console.warn) console.warn('NEON FIGHTERS: quadro recuperado', err);
@@ -10403,6 +11049,13 @@
         } catch (err2) { /* segue para o proximo quadro */ }
         lastTs = 0;
         needsRender = true;
+        /* Erros seguidos de desenho: baixa a qualidade e recria a
+           superfície — a arena volta sem apagar o progresso. */
+        if (renderErrStreak >= 3) {
+          renderErrStreak = 0;
+          if (view.quality > 0.7) view.quality = 0.7;
+          recoverCanvas('erros-seguidos');
+        }
       }
     }
     function frameStep(ts) {
@@ -10458,10 +11111,31 @@
         updateFx(dt);
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 26);
       }
-      if ((G.mode === 'paused' || G.mode === 'levelup') && !needsRender) {
-        return; /* cena congelada atrás do cartão: poupa bateria/CPU */
+      /* Qualidade adaptativa: se os quadros pesarem por um tempo
+         (horda grande no celular), reduz a resolução interna do
+         canvas em degraus — fluidez sem sumir a cena. */
+      if (G.mode === 'playing' && dt > 0) {
+        frameMsAvg = frameMsAvg * 0.95 + Math.min(80, dt * 1000) * 0.05;
+        frameQualityT += dt;
+        if (frameQualityT > 2.5) {
+          frameQualityT = 0;
+          if (frameMsAvg > 30 && view.quality > 0.7) {
+            view.quality = view.quality > 0.85 ? 0.85 : 0.7;
+            resize(true);
+          } else if (frameMsAvg < 17.5 && view.quality < 1 &&
+                     G.enemies.length < 40) {
+            view.quality = view.quality < 0.85 ? 0.85 : 1;
+            resize(true);
+          }
+        }
+      }
+      if ((G.mode === 'paused' || G.mode === 'levelup') && !needsRender &&
+          ts - lastRenderAt < 450) {
+        return; /* cena congelada, mas redesenha de tempos em tempos:
+                   pausar/continuar nunca deixa a arena vazia */
       }
       needsRender = false;
+      lastRenderAt = ts;
       inRender = true;
       render(ts);
       inRender = false;
