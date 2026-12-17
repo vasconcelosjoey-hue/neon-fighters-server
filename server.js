@@ -1,6 +1,8 @@
 'use strict';
 
 const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
 const crypto = require('node:crypto');
 const { WebSocketServer, WebSocket } = require('ws');
 
@@ -8,8 +10,9 @@ const PORT = Number(process.env.PORT) || 10000;
 const HOST = '0.0.0.0';
 const MAX_PLAYERS_PER_ROOM = 2;
 const MAX_MESSAGE_BYTES = 64 * 1024;
-const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const ROOM_CODE_LENGTH = 6;
+const ROOM_CODE_ALPHABET = '0123456789';
+const ROOM_CODE_LENGTH = 5;
+const GAME_HTML_PATH = path.join(__dirname, 'public-index.html');
 
 /** @type {Map<string, Set<import('ws').WebSocket>>} */
 const rooms = new Map();
@@ -157,17 +160,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === 'GET' && url.pathname === '/') {
-    res.writeHead(200, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    fs.readFile(GAME_HTML_PATH, (error, html) => {
+      if (error) {
+        res.writeHead(500, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        });
+        res.end(JSON.stringify({ ok: false, error: 'game_page_not_found' }));
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(html);
     });
-    res.end(JSON.stringify({
-      ok: true,
-      service: 'neon-fighters-server',
-      websocket: true,
-      health: '/health',
-    }));
     return;
   }
 

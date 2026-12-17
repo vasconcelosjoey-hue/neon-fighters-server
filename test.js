@@ -81,7 +81,7 @@ async function main() {
 
     player1.send(JSON.stringify({ type: 'create_room' }));
     const created = await waitForMessage(player1, (m) => m.type === 'room_created');
-    assert.match(created.roomCode, /^[A-Z0-9]{6}$/);
+    assert.match(created.roomCode, /^[0-9]{5}$/);
     assert.equal(created.players, 1);
 
     const player2 = await connect();
