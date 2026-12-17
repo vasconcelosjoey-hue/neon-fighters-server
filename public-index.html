@@ -1357,6 +1357,157 @@
       @media (prefers-reduced-motion:reduce){
         .arcade-item:nth-child(4){animation:none}
       }
+
+      /* ============================================================
+         FIM DE JOGO CLEAN + COMPARTILHAR COMO IMAGEM
+         Pouco texto: números grandes, herói, campo de nome grande,
+         botão SALVAR grande. Depois de salvar, o campo some e
+         entra a prévia da imagem do resultado com o botão de
+         enviar a imagem (WhatsApp / compartilhamento do aparelho)
+         ou, sem suporte, baixar a imagem + abrir o WhatsApp.
+         ============================================================ */
+      #overOverlay .card{width:min(560px,100%)}
+      #overOverlay h2{margin-bottom:2px}
+      .over-hero{
+        display:flex; align-items:center; justify-content:center; gap:12px;
+        margin:2px 0 4px; min-height:52px;
+      }
+      .over-hero img{
+        width:46px; height:54px; object-fit:contain; flex:none;
+        border:2px solid rgba(201,163,92,.7); border-radius:999px 999px 10px 10px;
+        background:linear-gradient(180deg,rgba(10,17,32,.25),rgba(10,17,32,.75));
+        box-shadow:0 5px 10px rgba(0,0,0,.5);
+      }
+      .over-hero b{
+        font-family:"Cinzel",serif; font-weight:800; letter-spacing:2.5px;
+        font-size:clamp(16px,min(5vw,3.4vh),22px); color:#f7ead2;
+        text-shadow:0 2px 0 rgba(0,0,0,.85);
+      }
+      #overOverlay .final-stats{
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:clamp(6px,1.6vw,10px); margin:clamp(6px,1.6vh,12px) 0;
+      }
+      #overOverlay .final-stats div{padding:clamp(8px,1.8vh,13px) 4px 9px}
+      #overOverlay .final-stats .fs-ico{
+        display:block; width:20px; height:20px; margin:0 auto 4px;
+        color:var(--gold);
+      }
+      #overOverlay .final-stats .fs-ico svg{width:100%; height:100%; display:block}
+      #overOverlay .final-stats b{
+        font-size:clamp(17px,min(5.4vw,3.6vh),26px); line-height:1.1;
+        margin-bottom:3px; white-space:nowrap;
+      }
+      #overOverlay .final-stats b span{
+        display:inline; font:inherit; color:inherit;
+        letter-spacing:inherit; text-transform:none;
+      }
+      #overOverlay .final-stats b small{font-size:.58em; color:var(--muted); font-weight:700}
+      #overOverlay .final-stats .fs-lbl{
+        display:block; font-size:clamp(9px,2.6vw,11px); font-weight:800;
+        letter-spacing:1.4px; text-transform:uppercase; color:var(--muted);
+      }
+      #overOverlay .rank-save{
+        margin:0; padding:clamp(10px,2vh,16px);
+        background:rgba(8,12,24,.5); border-color:rgba(201,163,92,.4);
+      }
+      #overOverlay .rank-save label{
+        margin:0 0 9px; font-size:clamp(14px,min(4.4vw,3vh),18px);
+        letter-spacing:3px; color:#f4e5ba;
+      }
+      #overOverlay .rank-save-row{
+        grid-template-columns:minmax(0,1fr); gap:10px; max-width:440px;
+      }
+      #overOverlay .rank-input{
+        min-height:62px; font-size:22px; font-weight:800; padding:12px 16px;
+        border:3px solid var(--gold); border-radius:12px;
+        background:rgba(5,8,18,.92);
+        box-shadow:inset 0 0 0 2px rgba(201,163,92,.25), 0 0 0 4px rgba(201,163,92,.14), 0 5px 0 rgba(0,0,0,.55);
+      }
+      #overOverlay .rank-input::placeholder{color:#8b98b4; font-weight:700; font-size:19px}
+      #overOverlay .rank-save-btn{
+        width:100%; max-width:none; min-height:62px;
+        font-size:clamp(15px,min(4.6vw,3.2vh),19px); letter-spacing:2px;
+        border-radius:12px;
+      }
+      #overOverlay .rank-save-status{
+        margin:8px auto 0; min-height:1.25em;
+        font-size:clamp(14px,min(4vw,2.8vh),16.5px);
+      }
+      #overOverlay .rank-save-status:empty{min-height:0; margin-top:0}
+      /* Depois de salvar: campo e botão saem, a imagem entra */
+      #rankSaveBox.saved .rank-save-label,
+      #rankSaveBox.saved .rank-save-row{display:none}
+      .rank-share-box{
+        display:none; flex-direction:column; align-items:center; gap:10px;
+        margin-top:2px;
+      }
+      .rank-share-box.show{display:flex}
+      .rank-share-preview{
+        height:clamp(124px,25vh,184px); width:auto; aspect-ratio:4/5;
+        object-fit:cover; border:3px solid var(--gold); border-radius:12px;
+        box-shadow:0 8px 18px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.4);
+        background:#0a0f1e;
+      }
+      #overOverlay .rank-share-btn{
+        display:none; margin:0; width:min(400px,100%); min-height:60px;
+        font-size:clamp(13px,min(4.2vw,3vh),16px); letter-spacing:1.6px;
+        border-radius:12px; cursor:pointer; font-family:"Cinzel",serif;
+      }
+      #overOverlay .rank-share-btn.show{display:inline-flex}
+      #overOverlay .rank-share-btn:disabled{opacity:.65; pointer-events:none}
+      .rank-share-fallback{
+        display:none; flex-wrap:wrap; gap:9px; justify-content:center;
+        width:min(460px,100%);
+      }
+      .rank-share-fallback.show{display:flex}
+      .rank-fallback-btn{
+        flex:1 1 160px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        min-height:56px; padding:11px 16px; border-radius:12px; text-decoration:none;
+        font-family:"Cinzel",serif; font-weight:800; letter-spacing:1.4px;
+        font-size:clamp(12px,min(3.8vw,2.7vh),14.5px); line-height:1.25; text-align:center;
+        box-shadow:0 5px 0 rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.28);
+        touch-action:manipulation;
+      }
+      .rank-fallback-btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.7)}
+      .rank-fallback-btn svg{flex:none; width:21px; height:21px; fill:#ffffff}
+      .rank-download-btn{
+        background:linear-gradient(180deg,#8a6a34,#6d5226 58%,#4d3a18);
+        color:#fdf6dd; border:3px solid #d9c48f;
+        text-shadow:0 2px 0 rgba(42,28,4,.85);
+      }
+      .rank-whats-btn{
+        background:linear-gradient(180deg,#2fbf71,#1da851 58%,#128c46);
+        color:#ffffff; border:3px solid #b8f0cf;
+        text-shadow:0 2px 0 rgba(6,60,32,.8);
+      }
+      .rank-share-hint{
+        margin:0; font-size:clamp(13px,min(3.8vw,2.6vh),15px); line-height:1.35;
+        font-weight:800; color:#e8d9ae; text-align:center;
+      }
+      .rank-share-hint:empty{display:none}
+      #overOverlay .btn-row{margin-top:clamp(8px,1.8vh,14px)}
+      @media (max-height:560px){
+        .over-hero{min-height:38px; margin:0}
+        .over-hero img{width:34px; height:40px}
+        .over-hero b{font-size:15px}
+        #overOverlay .final-stats{margin:5px 0}
+        #overOverlay .final-stats div{padding:6px 3px}
+        #overOverlay .final-stats .fs-ico{width:15px; height:15px; margin-bottom:2px}
+        #overOverlay .final-stats b{font-size:16px}
+        #overOverlay .rank-save{padding:8px 12px}
+        #overOverlay .rank-save label{margin-bottom:6px; font-size:13px}
+        #overOverlay .rank-input{min-height:48px; font-size:19px; padding:8px 12px}
+        #overOverlay .rank-save-btn{min-height:48px; font-size:15px}
+        .rank-share-preview{height:clamp(84px,24vh,120px)}
+        #overOverlay .rank-share-btn{min-height:48px; margin-top:0; padding:9px 16px}
+        .rank-fallback-btn{min-height:46px; padding:8px 12px}
+        .rank-share-box{gap:7px}
+      }
+      @media (max-height:420px){
+        .over-hero{display:none}
+        #overOverlay .final-stats .fs-ico{display:none}
+        .rank-share-preview{height:72px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -1480,36 +1631,67 @@
         </div>
       </section>
 
-      <!-- Fim de jogo -->
+      <!-- Fim de jogo: clean — números grandes, nome, salvar.
+           Depois de salvar, a prévia da imagem e o envio da
+           imagem aparecem aqui, uma única vez. -->
       <section class="overlay" id="overOverlay" aria-label="Fim de jogo">
         <div class="card">
           <h2 style="color:#d96a7c">FIM DE JOGO</h2>
-          <p class="lead" id="overLead">A horda venceu desta vez, mas o senhor lutou com bravura.</p>
+          <div class="over-hero">
+            <img id="overHeroImg" alt="" aria-hidden="true" />
+            <b id="overHeroName"></b>
+          </div>
           <div class="final-stats">
-            <div><b id="finalScore">0</b><span>Pontos</span></div>
-            <div><b id="finalPhase">1</b><span>Fase</span></div>
-            <div><b id="finalLevel">1</b><span>Nível</span></div>
-            <div><b id="finalKills">0</b><span>Abates</span></div>
-            <div><b id="finalTime">0:00</b><span>Tempo</span></div>
+            <div>
+              <span class="fs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span>
+              <b id="finalScore">0</b><span class="fs-lbl">Pontos</span>
+            </div>
+            <div>
+              <span class="fs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5"/></svg></span>
+              <b id="finalTime">0:00</b><span class="fs-lbl">Tempo</span>
+            </div>
+            <div>
+              <span class="fs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2.5h2.4V21H5zM7.4 3.2l10.6 3.6-10.6 3.7z"/></svg></span>
+              <b><span id="finalPhase">1</span><small> · Nv </small><span id="finalLevel">1</span></b><span class="fs-lbl">Fase · Nível</span>
+            </div>
+            <div>
+              <span class="fs-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 3.5L17 16M19.5 3.5L7 16M14.5 18.5l3-3M9.5 18.5l-3-3"/></svg></span>
+              <b id="finalKills">0</b><span class="fs-lbl">Abates</span>
+            </div>
           </div>
           <div class="rank-save" id="rankSaveBox">
-            <label for="rankNameInput">Salvar no ranking online</label>
+            <label class="rank-save-label" for="rankNameInput">✎&nbsp; SEU NOME</label>
             <div class="rank-save-row">
               <input class="rank-input" id="rankNameInput" type="text" maxlength="24"
                 autocomplete="nickname" autocorrect="off" autocapitalize="words" spellcheck="false"
-                placeholder="Seu nome ou apelido (até 24 letras)" aria-label="Seu nome ou apelido para o ranking, até 24 letras" />
+                enterkeyhint="done" placeholder="Digite aqui"
+                aria-label="Seu nome para o ranking, até 24 letras" />
               <button class="big-btn rank-save-btn" id="rankSaveBtn" type="button">SALVAR NO RANKING</button>
             </div>
             <p class="rank-save-status" id="rankSaveStatus" aria-live="polite"></p>
-            <a class="rank-share-btn" id="rankShareBtn" href="#" target="_blank" rel="noopener noreferrer"
-              aria-label="Compartilhar meu resultado no WhatsApp">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
-              COMPARTILHAR NO WHATSAPP
-            </a>
+            <div class="rank-share-box" id="rankShareBox">
+              <img class="rank-share-preview" id="rankSharePreview" alt="Imagem do seu resultado para compartilhar" />
+              <button class="rank-share-btn" id="rankShareBtn" type="button"
+                aria-label="Enviar a imagem do meu resultado pelo WhatsApp ou compartilhamento do aparelho">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+                <span id="rankShareBtnText">ENVIAR IMAGEM NO WHATSAPP</span>
+              </button>
+              <div class="rank-share-fallback" id="rankShareFallback">
+                <a class="rank-fallback-btn rank-download-btn" id="rankDownloadBtn" href="#" download="neon-fighters-resultado.png">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.8 1.8L12 17.2l-5.4-5.4 1.8-1.8L12 13.6V3zM4 19h16v2.5H4z"/></svg>
+                  BAIXAR IMAGEM
+                </a>
+                <a class="rank-fallback-btn rank-whats-btn" id="rankWhatsBtn" href="#" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+                  ABRIR WHATSAPP
+                </a>
+              </div>
+              <p class="rank-share-hint" id="rankShareHint" aria-live="polite"></p>
+            </div>
           </div>
           <div class="btn-row">
-            <button class="big-btn" id="againBtn" type="button">JOGAR NOVAMENTE</button>
-            <button class="ghost-btn" id="rankingBtnOver" type="button">VER RANKING</button>
+            <button class="big-btn" id="againBtn" type="button">↻ JOGAR DE NOVO</button>
+            <button class="ghost-btn" id="rankingBtnOver" type="button">★ RANKING</button>
             <button class="ghost-btn" id="menuBtnOver" type="button">MENU</button>
           </div>
         </div>
@@ -7057,11 +7239,6 @@
       $('finalKills').textContent = fmtNum(G.kills);
       $('finalTime').textContent = fmtTime(G.time);
       prepareRankingSave();
-      $('overLead').textContent = MP.active
-        ? 'Os dois heróis caíram na fase ' + G.phase + '. A horda venceu desta vez, mas a dupla lutou com bravura.'
-        : (G.phase >= 6
-          ? 'O senhor alcançou a fase ' + G.phase + '. Uma resistência digna das lendas.'
-          : 'A horda venceu desta vez, mas o senhor lutou com bravura. Escolha outro herói e tente de novo.');
       if (MP.active && MP.isHost) {
         mpSend({ k: 'gameover', score: G.score, phase: G.phase,
           kills: G.kills, time: G.time });
@@ -8332,9 +8509,6 @@
             $('finalKills').textContent = fmtNum(G.kills);
             $('finalTime').textContent = fmtTime(G.time);
             prepareRankingSave();
-            $('overLead').textContent =
-              'Os dois heróis caíram na fase ' + G.phase +
-              '. A horda venceu desta vez, mas a dupla lutou com bravura.';
             setTimeout(function () {
               if (G.mode === 'over') $('overOverlay').classList.add('show');
             }, 700);
@@ -9148,8 +9322,12 @@
     var rankState = {
       returnTo: 'menu', loading: false, loadPromise: null,
       saving: false, pending: null, saved: false, savedKey: '',
-      entries: null
+      entries: null,
+      shareFile: null, shareBlob: null, shareUrl: '',
+      shareName: '', sharePosition: 0, shareUsed: false,
+      shareGen: 0, sharing: false
     };
+    var RANK_GAME_URL = 'https://neon-fighters-server.onrender.com/';
 
     function rankSetStatus(id, msg, kind, spin) {
       var el = $(id);
@@ -9395,33 +9573,340 @@
     /* Fotografa o resultado no fim da partida (solo ou multiplayer):
        pontos e abates da partida, fase alcançada e o personagem
        deste jogador. No multiplayer, cada jogador salva o seu. */
-    /* Compartilhar no WhatsApp: monta a mensagem pronta com o
-       resultado salvo e o link do jogo. O botão só é mostrado
-       aqui, uma vez, logo após salvar ao fim da partida — nunca
-       ao consultar o ranking pela tela inicial. */
+    /* ============================================================
+       COMPARTILHAR COMO IMAGEM (WhatsApp / aparelho)
+       Ao salvar o ranking ao fim da partida, gera na hora uma
+       imagem bonita e legível do resultado (nome, posição,
+       personagem, pontos, tempo, fase/nível, abates e o link
+       do jogo) e mostra a prévia com o botão de enviar a
+       imagem. O arquivo fica pronto ANTES do toque, para o
+       compartilhamento do aparelho abrir direto no gesto.
+       Sem suporte a compartilhar arquivo, aparecem BAIXAR
+       IMAGEM + ABRIR WHATSAPP, com o aviso curto na tela.
+       Só aparece aqui, uma vez, depois de salvar — nunca ao
+       consultar o ranking pela tela inicial.
+       ============================================================ */
     function rankHideShare() {
-      var btn = $('rankShareBtn');
-      if (btn) btn.classList.remove('show');
+      var box = $('rankShareBox');
+      if (box) box.classList.remove('show');
+    }
+    function rankShareCaption(name, position) {
+      var p = rankState.pending;
+      return 'NEON FIGHTERS — ' + name +
+        (position ? ' em ' + position + 'º lugar' : '') +
+        ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
+    }
+    function rankShareCanFiles(file) {
+      try {
+        return !!(file && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: [file] }));
+      } catch (err) { return false; }
+    }
+    function rankShareSetHint(msg) {
+      var el = $('rankShareHint');
+      if (el) el.textContent = msg || '';
+    }
+    function rankShareShowFallback(hint) {
+      $('rankShareBtn').classList.remove('show');
+      $('rankShareFallback').classList.add('show');
+      rankShareSetHint(hint ||
+        'Baixe a imagem e anexe no WhatsApp.');
+    }
+    function rankShareFinish() {
+      rankState.shareUsed = true;
+      rankHideShare();
+    }
+    /* ---- desenho da imagem do resultado: 1080 × 1350 ---- */
+    function rankImgRound(g, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      g.beginPath();
+      g.moveTo(x + r, y);
+      g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+      g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+      g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + r, r);
+      g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+      g.closePath();
+    }
+    function rankImgFit(g, text, weight, family, maxSize, minSize, maxWidth) {
+      var size = maxSize;
+      g.font = weight + ' ' + size + 'px ' + family;
+      while (size > minSize && g.measureText(text).width > maxWidth) {
+        size -= 4;
+        g.font = weight + ' ' + size + 'px ' + family;
+      }
+      return size;
+    }
+    function rankImgIcon(g, kind, cx, cy, s, color) {
+      g.save();
+      g.strokeStyle = color; g.fillStyle = color;
+      g.lineWidth = Math.max(3, s * 0.14); g.lineCap = 'round';
+      if (kind === 'star') {
+        g.beginPath();
+        for (var i = 0; i < 10; i++) {
+          var ang = -Math.PI / 2 + i * Math.PI / 5;
+          var rad = i % 2 ? s * 0.45 : s;
+          var px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+          if (i) g.lineTo(px, py); else g.moveTo(px, py);
+        }
+        g.closePath(); g.fill();
+      } else if (kind === 'clock') {
+        g.beginPath(); g.arc(cx, cy, s * 0.92, 0, Math.PI * 2); g.stroke();
+        g.beginPath();
+        g.moveTo(cx, cy - s * 0.55); g.lineTo(cx, cy);
+        g.lineTo(cx + s * 0.42, cy + s * 0.28); g.stroke();
+      } else if (kind === 'flag') {
+        g.beginPath(); g.moveTo(cx - s * 0.55, cy - s); g.lineTo(cx - s * 0.55, cy + s); g.stroke();
+        g.beginPath();
+        g.moveTo(cx - s * 0.55, cy - s);
+        g.lineTo(cx + s * 0.95, cy - s * 0.55);
+        g.lineTo(cx - s * 0.55, cy - s * 0.08);
+        g.closePath(); g.fill();
+      } else { /* abates: espadas cruzadas */
+        g.beginPath();
+        g.moveTo(cx - s * 0.8, cy - s * 0.9); g.lineTo(cx + s * 0.45, cy + s * 0.35);
+        g.moveTo(cx + s * 0.8, cy - s * 0.9); g.lineTo(cx - s * 0.45, cy + s * 0.35);
+        g.moveTo(cx + s * 0.2, cy + s * 0.62); g.lineTo(cx + s * 0.72, cy + s * 0.1);
+        g.moveTo(cx - s * 0.2, cy + s * 0.62); g.lineTo(cx - s * 0.72, cy + s * 0.1);
+        g.stroke();
+      }
+      g.restore();
+    }
+    function rankDrawShareImage(name, position) {
+      var p = rankState.pending;
+      var hero = charById(p.characterId);
+      var W = 1080, H = 1350;
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var g = cv.getContext('2d');
+      var CINZEL = 'Cinzel, Georgia, serif';
+      var SANS = '"Alegreya Sans", system-ui, sans-serif';
+      var GOLD = '#d9a441', BONE = '#f7ead2', MUTED = '#a7b2c6';
+
+      /* fundo: noite de batalha, lua, estrelas, fortaleza */
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#101c38'); bg.addColorStop(0.55, '#0a0f1e');
+      bg.addColorStop(1, '#060a14');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      var glow = g.createRadialGradient(W / 2, 300, 60, W / 2, 300, 720);
+      glow.addColorStop(0, 'rgba(99,199,214,.20)');
+      glow.addColorStop(1, 'rgba(99,199,214,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(240,234,214,.14)';
+      g.beginPath(); g.arc(982, 96, 68, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(240,234,214,.92)';
+      g.beginPath(); g.arc(982, 96, 36, 0, Math.PI * 2); g.fill();
+      var seed = 1234567;
+      g.fillStyle = 'rgba(236,228,210,.75)';
+      for (var si = 0; si < 90; si++) {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        var sx = seed % W;
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        var sy = seed % 620;
+        g.fillRect(sx, sy, si % 5 ? 3 : 5, si % 5 ? 3 : 5);
+      }
+      g.fillStyle = 'rgba(22,35,63,.9)';
+      g.beginPath();
+      g.moveTo(0, H); g.lineTo(0, 1210); g.lineTo(90, 1160); g.lineTo(150, 1190);
+      g.lineTo(190, 1080); g.lineTo(230, 1080); g.lineTo(230, 1150);
+      g.lineTo(330, 1180); g.lineTo(420, 1120); g.lineTo(520, 1170);
+      g.lineTo(610, 1060); g.lineTo(650, 1060); g.lineTo(650, 1140);
+      g.lineTo(760, 1180); g.lineTo(850, 1110); g.lineTo(920, 1170);
+      g.lineTo(980, 1090); g.lineTo(1020, 1090); g.lineTo(1020, 1160);
+      g.lineTo(W, 1200); g.lineTo(W, H); g.closePath(); g.fill();
+
+      /* moldura dourada dupla com rebites */
+      g.strokeStyle = GOLD; g.lineWidth = 7;
+      g.strokeRect(26, 26, W - 52, H - 52);
+      g.strokeStyle = 'rgba(201,163,92,.5)'; g.lineWidth = 2.5;
+      g.strokeRect(46, 46, W - 92, H - 92);
+      g.fillStyle = '#d9c48f';
+      [[26, 26], [W - 26, 26], [26, H - 26], [W - 26, H - 26]].forEach(function (pt) {
+        g.beginPath(); g.arc(pt[0], pt[1], 9, 0, Math.PI * 2); g.fill();
+      });
+
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+
+      /* título do jogo */
+      g.font = '800 86px ' + CINZEL;
+      var neonW = g.measureText('NEON ').width;
+      var fightW = g.measureText('FIGHTERS').width;
+      var titleX = (W - neonW - fightW) / 2;
+      var gradGold = g.createLinearGradient(0, 62, 0, 142);
+      gradGold.addColorStop(0, '#fdf6dd'); gradGold.addColorStop(0.55, '#d9a441');
+      gradGold.addColorStop(1, '#8a6a34');
+      var gradRed = g.createLinearGradient(0, 62, 0, 142);
+      gradRed.addColorStop(0, '#f3d9dc'); gradRed.addColorStop(0.55, '#c93a54');
+      gradRed.addColorStop(1, '#6d1626');
+      g.textAlign = 'left';
+      g.fillStyle = 'rgba(0,0,0,.65)';
+      g.fillText('NEON FIGHTERS', titleX + 4, 146);
+      g.fillStyle = gradGold; g.fillText('NEON ', titleX, 142);
+      g.fillStyle = gradRed; g.fillText('FIGHTERS', titleX + neonW, 142);
+      g.textAlign = 'center';
+      g.font = '700 33px ' + CINZEL; g.fillStyle = '#9fc6d4';
+      try { g.letterSpacing = '5px'; } catch (err) { /* navegador antigo */ }
+      g.fillText('REVANCHE DA LAGOA AZUL ZONA NORTE', W / 2, 192);
+      try { g.letterSpacing = '0px'; } catch (err) { /* ignora */ }
+      g.strokeStyle = 'rgba(201,163,92,.75)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(300, 218); g.lineTo(780, 218); g.stroke();
+      rankImgIcon(g, 'star', W / 2, 218, 13, GOLD);
+
+      /* posição */
+      var pillText = position ? position + 'º LUGAR NO RANKING' : 'RANKING ONLINE';
+      g.font = '800 46px ' + CINZEL;
+      var pillW = Math.min(860, g.measureText(pillText).width + 150);
+      var pillGrad = g.createLinearGradient(0, 244, 0, 320);
+      pillGrad.addColorStop(0, '#fdf0c2'); pillGrad.addColorStop(0.6, '#d9a441');
+      pillGrad.addColorStop(1, '#9a6a1e');
+      rankImgRound(g, (W - pillW) / 2, 244, pillW, 76, 38);
+      g.fillStyle = pillGrad; g.fill();
+      g.strokeStyle = '#f4e5ba'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#2a1500';
+      g.fillText(pillText, W / 2, 297);
+
+      /* nome do jogador, bem grande */
+      rankImgFit(g, name, '800', CINZEL, 92, 40, 900);
+      g.fillStyle = 'rgba(0,0,0,.7)';
+      g.fillText(name, W / 2 + 4, 412);
+      g.fillStyle = BONE;
+      g.fillText(name, W / 2, 408);
+
+      /* retrato do personagem em arco */
+      var boxX = 370, boxY = 442, boxW = 340, boxH = 348;
+      g.save();
+      rankImgRound(g, boxX, boxY, boxW, boxH, 150);
+      g.clip();
+      var heroBg = g.createRadialGradient(W / 2, boxY + 130, 30, W / 2, boxY + 180, 330);
+      heroBg.addColorStop(0, hero.banner || '#223354');
+      heroBg.addColorStop(1, '#0a1120');
+      g.fillStyle = heroBg; g.fillRect(boxX, boxY, boxW, boxH);
+      var sprite = ART.heroes[p.characterId] &&
+        ART.heroes[p.characterId].front[0];
+      if (sprite) g.drawImage(sprite, 32, 14, 216, 252, boxX + 22, boxY + 8, boxW - 44, boxH - 16);
+      g.restore();
+      rankImgRound(g, boxX, boxY, boxW, boxH, 150);
+      g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
+      /* placa do personagem */
+      g.font = '800 42px ' + CINZEL;
+      var plateW = Math.min(640, g.measureText(p.character).width + 130);
+      rankImgRound(g, (W - plateW) / 2, 758, plateW, 66, 14);
+      g.fillStyle = hero.banner || '#16223c'; g.fill();
+      g.strokeStyle = 'rgba(217,164,65,.9)'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#f7ead2';
+      g.fillText(p.character, W / 2, 804);
+
+      /* números grandes: pontos, tempo, fase/nível, abates */
+      var stats = [
+        { icon: 'star', label: 'PONTOS', value: fmtNum(p.score) },
+        { icon: 'clock', label: 'TEMPO', value: fmtTime(p.time) },
+        { icon: 'flag', label: 'FASE · NÍVEL', value: p.phase + ' · ' + p.level },
+        { icon: 'swords', label: 'ABATES', value: fmtNum(p.kills) }
+      ];
+      var cellW = 442, cellH = 138, gap = 24, gridX = 84, gridY = 856;
+      stats.forEach(function (st, idx) {
+        var cx = gridX + (idx % 2) * (cellW + gap);
+        var cy = gridY + Math.floor(idx / 2) * (cellH + gap);
+        rankImgRound(g, cx, cy, cellW, cellH, 18);
+        g.fillStyle = 'rgba(8,12,24,.88)'; g.fill();
+        g.strokeStyle = 'rgba(201,163,92,.65)'; g.lineWidth = 3; g.stroke();
+        rankImgIcon(g, st.icon, cx + cellW / 2 - 118, cy + 42, 17, GOLD);
+        g.font = '800 31px ' + SANS; g.fillStyle = MUTED;
+        g.textAlign = 'left';
+        g.fillText(st.label, cx + cellW / 2 - 88, cy + 53);
+        g.textAlign = 'center';
+        rankImgFit(g, st.value, '800', CINZEL, 66, 36, cellW - 48);
+        g.fillStyle = BONE;
+        g.fillText(st.value, cx + cellW / 2, cy + 122);
+      });
+
+      /* link do jogo */
+      g.font = '700 32px ' + SANS; g.fillStyle = MUTED;
+      g.fillText('Jogue também e tente superar:', W / 2, 1216);
+      g.font = '800 40px ' + SANS; g.fillStyle = GOLD;
+      g.fillText('neon-fighters-server.onrender.com', W / 2, 1270);
+      return cv;
+    }
+    function rankMakeShareImage(name, position) {
+      var draw = function () {
+        return new Promise(function (resolve, reject) {
+          var cv;
+          try { cv = rankDrawShareImage(name, position); }
+          catch (err) { reject(err); return; }
+          if (cv.toBlob) {
+            cv.toBlob(function (blob) {
+              if (blob) resolve(blob); else reject(new Error('sem imagem'));
+            }, 'image/png');
+          } else {
+            try {
+              var parts = cv.toDataURL('image/png').split(',');
+              var bin = atob(parts[1]);
+              var arr = new Uint8Array(bin.length);
+              for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              resolve(new Blob([arr], { type: 'image/png' }));
+            } catch (err) { reject(err); }
+          }
+        });
+      };
+      if (document.fonts && document.fonts.load) {
+        return Promise.all([
+          document.fonts.load('800 86px Cinzel'),
+          document.fonts.load('800 31px "Alegreya Sans"')
+        ]).then(draw, draw);
+      }
+      return draw();
     }
     function rankShowShare(name, position) {
       var p = rankState.pending;
-      if (!p) return;
-      var lines = [
-        'NEON FIGHTERS — REVANCHE DA LAGOA AZUL ZONA NORTE',
-        '',
-        name + ' entrou para o ranking online' +
-          (position ? ' em ' + position + 'º lugar' : '') + '!',
-        'Pontuação: ' + fmtNum(p.score) + ' pontos',
-        'Tempo de partida: ' + fmtTime(p.time),
-        'Fase alcançada: ' + p.phase + ' · Nível: ' + p.level,
-        'Abates: ' + fmtNum(p.kills),
-        'Personagem: ' + p.character,
-        '',
-        'Jogue também e tente superar: https://neon-fighters-server.onrender.com/'
-      ];
-      var btn = $('rankShareBtn');
-      btn.href = 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+      if (!p || rankState.shareUsed) return;
+      rankState.shareName = name;
+      rankState.sharePosition = position || 0;
+      var gen = ++rankState.shareGen;
+      var box = $('rankShareBox'), btn = $('rankShareBtn');
+      box.classList.add('show');
+      $('rankDownloadBtn').style.display = '';
+      $('rankSharePreview').style.display = '';
+      if (!rankState.shareUrl) $('rankSharePreview').style.visibility = 'hidden';
+      $('rankShareFallback').classList.remove('show');
+      rankShareSetHint('');
       btn.classList.add('show');
+      btn.disabled = true;
+      $('rankShareBtnText').textContent = 'GERANDO IMAGEM…';
+      $('rankWhatsBtn').href = 'https://wa.me/?text=' +
+        encodeURIComponent(rankShareCaption(name, position));
+      rankMakeShareImage(name, position).then(function (blob) {
+        if (gen !== rankState.shareGen || rankState.shareUsed) return;
+        if (rankState.shareUrl) {
+          try { URL.revokeObjectURL(rankState.shareUrl); } catch (err) { /* ignora */ }
+        }
+        rankState.shareBlob = blob;
+        rankState.shareUrl = URL.createObjectURL(blob);
+        rankState.shareFile = null;
+        try {
+          rankState.shareFile = new File([blob],
+            'neon-fighters-resultado.png', { type: 'image/png' });
+        } catch (err) { rankState.shareFile = null; }
+        $('rankSharePreview').src = rankState.shareUrl;
+        $('rankSharePreview').style.visibility = 'visible';
+        var dl = $('rankDownloadBtn');
+        dl.href = rankState.shareUrl;
+        dl.setAttribute('download', 'neon-fighters-resultado.png');
+        if (rankShareCanFiles(rankState.shareFile)) {
+          btn.disabled = false;
+          $('rankShareBtnText').textContent = 'ENVIAR IMAGEM NO WHATSAPP';
+          rankShareSetHint('Escolha o WhatsApp na tela de compartilhamento.');
+        } else {
+          rankShareShowFallback(
+            'Este navegador não envia a imagem direto: baixe a imagem e anexe no WhatsApp.');
+        }
+      }).catch(function () {
+        if (gen !== rankState.shareGen || rankState.shareUsed) return;
+        $('rankSharePreview').removeAttribute('src');
+        $('rankSharePreview').style.display = 'none';
+        $('rankShareFallback').classList.add('show');
+        $('rankDownloadBtn').style.display = 'none';
+        btn.classList.remove('show');
+        rankShareSetHint('Não foi possível gerar a imagem aqui. Abra o WhatsApp para compartilhar o resultado.');
+      });
     }
     function prepareRankingSave() {
       rankHideShare();
@@ -9438,13 +9923,27 @@
       rankState.saved = false;
       rankState.saving = false;
       rankState.savedKey = '';
+      rankState.shareUsed = false;
+      rankState.shareGen++;
+      rankState.shareFile = null;
+      rankState.shareBlob = null;
+      if (rankState.shareUrl) {
+        try { URL.revokeObjectURL(rankState.shareUrl); } catch (err) { /* ignora */ }
+        rankState.shareUrl = '';
+      }
+      $('rankSaveBox').classList.remove('saved');
+      $('rankSharePreview').removeAttribute('src');
+      rankShareSetHint('');
+      var heroImg = $('overHeroImg');
+      if (heroImg && ART.portraits[selectedChar.id]) {
+        heroImg.src = ART.portraits[selectedChar.id];
+      }
+      $('overHeroName').textContent = selectedChar.name;
       var input = $('rankNameInput'), btn = $('rankSaveBtn');
       input.disabled = false;
       btn.disabled = false;
       btn.textContent = 'SALVAR NO RANKING';
-      rankSetStatus('rankSaveStatus',
-        'Informe seu nome ou apelido para entrar no ranking de todos os jogadores.',
-        '', false);
+      rankSetStatus('rankSaveStatus', '', '', false);
     }
     function rankPositionIn(entries) {
       if (!entries || !rankState.savedKey) return 0;
@@ -9459,12 +9958,12 @@
       var name = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
       if (!rankState.pending) {
         rankSetStatus('rankSaveStatus',
-          'Termine uma partida para salvar o resultado no ranking.', 'err', false);
+          'Termine uma partida primeiro.', 'err', false);
         return;
       }
       if (!name) {
         rankSetStatus('rankSaveStatus',
-          'Digite seu nome ou apelido para salvar no ranking.', 'err', false);
+          'Digite seu nome.', 'err', false);
         try { input.focus({ preventScroll: true }); } catch (err) { /* ignora */ }
         return;
       }
@@ -9473,9 +9972,13 @@
       input.disabled = true;
       btn.disabled = true;
       btn.textContent = 'SALVANDO…';
-      rankSetStatus('rankSaveStatus',
-        'Salvando seu resultado no ranking online… o servidor gratuito pode demorar alguns segundos para acordar.',
-        'wait', true);
+      rankSetStatus('rankSaveStatus', 'Salvando…', 'wait', true);
+      setTimeout(function () {
+        if (rankState.saving) {
+          rankSetStatus('rankSaveStatus',
+            'Salvando… acordando o servidor.', 'wait', true);
+        }
+      }, 6000);
       var payload = {
         name: name, nickname: name,
         score: rankState.pending.score, points: rankState.pending.score,
@@ -9496,6 +9999,7 @@
         btn.textContent = 'SALVO ✓';
         btn.disabled = true;
         input.disabled = true;
+        $('rankSaveBox').classList.add('saved');
         var entries = rankEntriesFrom(data);
         var position = rankNum(data && (data.rank != null ? data.rank : data.position));
         if (entries) {
@@ -9505,9 +10009,8 @@
           if ($('rankOverlay').classList.contains('show')) rankRender(entries);
         }
         rankSetStatus('rankSaveStatus',
-          'Resultado salvo no ranking!' +
-            (position ? ' Você ficou em ' + position + 'º lugar.' : '') +
-            ' Toque em VER RANKING para conferir.',
+          position ? '✓ ' + position + 'º lugar no ranking'
+            : '✓ Salvo no ranking',
           'ok', false);
         rankShowShare(name, position);
         try { AudioSys.click(); } catch (err) { /* ignora */ }
@@ -9518,10 +10021,9 @@
             var pos = rankPositionIn(fresh);
             if (pos) {
               rankSetStatus('rankSaveStatus',
-                'Resultado salvo no ranking! Você ficou em ' + pos +
-                  'º lugar. Toque em VER RANKING para conferir.',
-                'ok', false);
-              if ($('rankShareBtn').classList.contains('show')) {
+                '✓ ' + pos + 'º lugar no ranking', 'ok', false);
+              if ($('rankShareBox').classList.contains('show') &&
+                  !rankState.shareUsed) {
                 rankShowShare(name, pos);
               }
             }
@@ -9531,10 +10033,9 @@
         rankState.saving = false;
         input.disabled = false;
         btn.disabled = false;
-        btn.textContent = 'TENTAR SALVAR NOVAMENTE';
+        btn.textContent = 'TENTAR NOVAMENTE';
         rankSetStatus('rankSaveStatus',
-          'Não foi possível salvar agora. Verifique a conexão e toque em TENTAR SALVAR NOVAMENTE — seu resultado continua aqui.',
-          'err', false);
+          'Sem conexão. Tente de novo.', 'err', false);
       });
     }
     bindTap($('rankingBtn'), function () { openRanking('menu'); });
@@ -9545,15 +10046,58 @@
       loadRanking(false);
     });
     bindTap($('rankSaveBtn'), saveRankingResult);
-    /* Uma vez só: ao tocar para compartilhar, a opção some. */
+    /* Enviar a IMAGEM: o arquivo já está pronto, então o
+       compartilhamento do aparelho abre direto neste toque e o
+       jogador escolhe o WhatsApp. Cancelar mantém a opção;
+       compartilhar some com ela (uma vez só). Se o aparelho
+       recusar o arquivo, entra baixar + abrir o WhatsApp. */
     $('rankShareBtn').addEventListener('click', function () {
-      setTimeout(rankHideShare, 350);
+      if (rankState.sharing || rankState.shareUsed) return;
+      var file = rankState.shareFile;
+      if (!rankShareCanFiles(file)) {
+        rankShareShowFallback(
+          'Este navegador não envia a imagem direto: baixe a imagem e anexe no WhatsApp.');
+        return;
+      }
+      rankState.sharing = true;
+      var sharePromise;
+      try {
+        sharePromise = navigator.share({
+          files: [file],
+          title: 'NEON FIGHTERS',
+          text: rankShareCaption(rankState.shareName, rankState.sharePosition)
+        });
+      } catch (err) {
+        rankState.sharing = false;
+        rankShareShowFallback(
+          'Não foi possível enviar direto: baixe a imagem e anexe no WhatsApp.');
+        return;
+      }
+      Promise.resolve(sharePromise).then(function () {
+        rankState.sharing = false;
+        rankShareFinish();
+        rankSetStatus('rankSaveStatus', '✓ Imagem compartilhada', 'ok', false);
+      }).catch(function (err) {
+        rankState.sharing = false;
+        if (err && err.name === 'AbortError') return; /* cancelou: pode tentar de novo */
+        rankShareShowFallback(
+          'Não foi possível enviar direto: baixe a imagem e anexe no WhatsApp.');
+      });
+    });
+    /* Alternativa sem compartilhamento de arquivo: baixa a
+       imagem e depois abre o WhatsApp para anexar. */
+    $('rankDownloadBtn').addEventListener('click', function () {
+      rankShareSetHint('Agora abra o WhatsApp e anexe a imagem baixada.');
+    });
+    $('rankWhatsBtn').addEventListener('click', function () {
+      setTimeout(function () {
+        rankShareFinish();
+        rankSetStatus('rankSaveStatus', '✓ Salvo no ranking', 'ok', false);
+      }, 350);
     });
     $('rankNameInput').addEventListener('input', function () {
       if (!rankState.saved && !rankState.saving) {
-        rankSetStatus('rankSaveStatus',
-          'Informe seu nome ou apelido para entrar no ranking de todos os jogadores.',
-          '', false);
+        rankSetStatus('rankSaveStatus', '', '', false);
       }
     });
 
