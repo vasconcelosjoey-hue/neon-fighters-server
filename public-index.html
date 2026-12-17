@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="NEON FIGHTERS" />
     <link rel="icon" href="data:," />
-    <title>NEON FIGHTERS</title>
+    <title>NEON FIGHTERS — REVANCHE DA LAGOA AZUL ZONA NORTE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Cinzel:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1087,6 +1087,72 @@
         font-size:clamp(11.5px,min(3.3vw,2.3vh),14px); line-height:1.35; font-weight:700; color:#e8d9ae}
       .char-mp-status.show{display:block}
       button[disabled]{opacity:.55}
+
+      /* ============================================================
+         SUBTÍTULO DO JOGO EM DESTAQUE + MOVER MINIMALISTA
+         REVANCHE DA LAGOA AZUL ZONA NORTE em placa de latão logo
+         abaixo do título, em duas linhas dimensionadas pela
+         largura e pela altura da tela: bem evidente, sem cortar
+         texto e sem rolagem no celular e no notebook.
+         O MOVER fica bem menor e discreto (só um anel fino e o
+         botão central, sem o rótulo), ocupando bem menos tela.
+         ============================================================ */
+      .arcade{gap:clamp(5px,1.5vh,16px)}
+      .arcade-title .line1{font-size:clamp(32px,min(14vw,12.5vh),96px)}
+      .arcade-title .line2{font-size:clamp(25px,min(11.2vw,10.5vh),86px)}
+      .arcade-sub{
+        display:flex; flex-direction:column; align-items:center; gap:2px;
+        margin:0; max-width:min(94vw,860px); white-space:normal;
+        padding:clamp(7px,1.4vh,12px) clamp(14px,3.5vw,34px);
+        font-family:"Cinzel",serif; font-weight:800;
+        color:var(--bone);
+        background:linear-gradient(180deg,rgba(20,34,60,.92),rgba(9,15,30,.95));
+        -webkit-background-clip:border-box; background-clip:border-box;
+        border:2px solid var(--gold); border-radius:10px;
+        box-shadow:0 5px 0 rgba(0,0,0,.6), inset 0 0 0 2px rgba(201,163,92,.28),
+          0 0 26px rgba(99,199,214,.22);
+        filter:none;
+      }
+      .arcade-sub .sub-line1,.arcade-sub .sub-line2{
+        display:block; white-space:nowrap; line-height:1.15;
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter:drop-shadow(0 2px 0 rgba(2,10,18,.95));
+      }
+      .arcade-sub .sub-line1{
+        font-size:clamp(16px,min(4.9vw,4.6vh),36px); letter-spacing:.14em; text-indent:.14em;
+        background-image:linear-gradient(180deg,#eafcff,#8fd8e8 55%,#3d9db8);
+      }
+      .arcade-sub .sub-line2{
+        font-size:clamp(14px,min(4.4vw,4vh),30px); letter-spacing:.5em; text-indent:.5em;
+        background-image:linear-gradient(180deg,#fdf6dd,#ecd9a4 42%,#c9a35c 78%,#8a6a34);
+      }
+      .trans-sub{
+        margin:clamp(4px,1.2vh,10px) 0 0; font-family:"Cinzel",serif; font-weight:800;
+        font-size:clamp(11px,min(3.4vw,3vh),22px); letter-spacing:.18em; text-indent:.18em;
+        white-space:nowrap; max-width:96vw;
+        background-image:linear-gradient(180deg,#eafcff,#8fd8e8 58%,#3d9db8);
+        -webkit-background-clip:text; background-clip:text; color:transparent;
+        filter:drop-shadow(0 2px 0 rgba(2,10,18,.95));
+        animation:subIn .45s ease-out .18s both;
+      }
+      @media (prefers-reduced-motion:reduce){ .trans-sub{animation:none} }
+
+      /* MOVER minimalista: anel fino e translúcido, botão central
+         pequeno e nenhum rótulo. A área de toque continua sendo a
+         arena inteira (o controle aparece onde o dedo toca) e o
+         curso do arraste continua o mesmo de antes (ver
+         updateFromEvent): só o desenho encolheu. */
+      :root{--stick:clamp(64px,17vmin,84px)}
+      .stick{
+        border-width:2px;
+        background:radial-gradient(circle, rgba(99,199,214,.06) 0 58%, rgba(13,20,38,.38) 62%);
+        box-shadow:inset 0 0 0 2px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.35);
+      }
+      .stick .knob{
+        width:40%; height:40%; border-width:2px;
+        box-shadow:0 2px 0 rgba(0,0,0,.55), inset 0 2px 0 rgba(236,228,210,.22);
+      }
+      .stick .cap{display:none}
     </style>
   </head>
   <body class="in-menu">
@@ -1138,13 +1204,13 @@
       <div id="mpToast" aria-live="polite"></div>
 
       <!-- Menu inicial: noite de batalha -->
-      <section class="overlay show" id="menuOverlay" aria-label="Tela inicial do NEON FIGHTERS">
+      <section class="overlay show" id="menuOverlay" aria-label="Tela inicial do NEON FIGHTERS — REVANCHE DA LAGOA AZUL ZONA NORTE">
         <div class="arcade">
-          <h1 class="arcade-title" aria-label="NEON FIGHTERS">
+          <h1 class="arcade-title" aria-label="NEON FIGHTERS — REVANCHE DA LAGOA AZUL ZONA NORTE">
             <span class="line1" aria-hidden="true">NEON</span>
             <span class="line2" aria-hidden="true">FIGHTERS</span>
           </h1>
-          <p class="arcade-sub">A HORDA SE APROXIMA</p>
+          <p class="arcade-sub"><span class="sub-line1">REVANCHE DA LAGOA AZUL</span><span class="sub-line2">ZONA NORTE</span></p>
           <nav class="arcade-menu" aria-label="Menu principal">
             <button class="arcade-item selected" id="startBtn" type="button">
               <img class="cursor" data-hero-sprite alt="" aria-hidden="true" />COMEÇAR JOGO
@@ -1165,6 +1231,7 @@
         <div class="trans-inner">
           <p class="trans-ready">PREPARE-SE</p>
           <p class="trans-title">NEON <span class="pink">FIGHTERS</span></p>
+          <p class="trans-sub">REVANCHE DA LAGOA AZUL ZONA NORTE</p>
           <div class="trans-versus">
             <img data-hero-sprite alt="" aria-hidden="true" />
             <span class="vs">VS</span>
@@ -2063,7 +2130,7 @@
        visual e ícones próprios, em estilo chibi detalhado:
        PÂMELLA (PCD, muletas e cabelo vermelho), JOEY (energia verde
        neon), MABELLY (Taekwondo, pele negra), MARJORY (academia),
-       STELLA (criança pequena, brinquedos) e ERICK (motos/oficina).
+       STELLA (criança pequena, brinquedos) e ERIC (motos/oficina).
        As estatísticas de equilíbrio são as mesmas de antes. */
     var CHARACTERS = [
       { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos das Muletas', range:'Longo alcance',
@@ -2096,7 +2163,7 @@
         weaponType:'plasma', icon:'bubble', ultIcon:'ultToys', hp:105, speed:232, dmgMul:1.08, crit:0.03, rate:1.05,
         color:'#f2a7c3', dark:'#b85c84', light:'#ffd6e7', accent:'#7fd8ff', trim:'#ffd166',
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
-      { id:'rex', name:'ERICK', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
+      { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens e peças que vão e voltam cortando a horda.',
         ultName:'TURBO DA OFICINA', ultDesc:'Pneus orbitando em alta rotação por 6 segundos.',
         weaponType:'blades', icon:'gear', ultIcon:'ultMoto', hp:125, speed:262, dmgMul:1, crit:0.08, rate:0.85,
@@ -2154,7 +2221,7 @@
       /* STELLA: bolhas com estrela / blocos e ursinho */
       bubble:'<circle cx="26" cy="34" r="16" fill="none" stroke-width="5"/><circle cx="46" cy="20" r="10" fill="none" stroke-width="4"/><circle cx="20" cy="28" r="4" fill="#fff"/><path d="M26 26l2.5 5 5.5.5-4 4 1 5.5-5-3-5 3 1-5.5-4-4 5.5-.5z"/>',
       ultToys:'<circle cx="20" cy="18" r="8"/><circle cx="44" cy="18" r="8"/><circle cx="32" cy="30" r="15"/><circle cx="27" cy="28" r="2.5" fill="#fff"/><circle cx="37" cy="28" r="2.5" fill="#fff"/><ellipse cx="32" cy="36" rx="6" ry="4.5" fill="#fff"/><path d="M10 52h18v10H10zM36 52h18v10H36z"/>',
-      /* ERICK: engrenagem / moto */
+      /* ERIC: engrenagem / moto */
       gear:'<path d="M32 4l5 9 10-4-1 11 11 3-7 8 7 8-11 3 1 11-10-4-5 9-5-9-10 4 1-11-11-3 7-8-7-8 11-3-1-11 10 4z"/><circle cx="32" cy="32" r="9" fill="#14102e"/><circle cx="32" cy="32" r="4" fill="#fff"/>',
       ultMoto:'<circle cx="16" cy="44" r="10" fill="none" stroke-width="6"/><circle cx="50" cy="44" r="10" fill="none" stroke-width="6"/><path d="M16 44l12-18h12l10 18M28 26l-6-10h12M40 26l4-12h8" fill="none" stroke-width="6"/>'
     };
@@ -2244,7 +2311,7 @@
         aLine(g, ex - s * 11, cy - 13, ex + s * 10, cy - 7, OUTLINE, 5.5);
       });
       if (c.glasses) {
-        /* Óculos de grau (MARJORY e ERICK): armação escura bem
+        /* Óculos de grau (MARJORY e ERIC): armação escura bem
            visível, lentes claras, ponte e hastes até as orelhas. */
         g.save();
         g.lineJoin = 'round'; g.lineCap = 'round';
@@ -2389,7 +2456,7 @@
         aCirc(g, 22, -52, 8, 'rgba(183,255,210,.45)', 0.1);
         g.strokeStyle = 'rgba(127,230,170,.95)';
         g.beginPath(); g.arc(22, -52, 7.5, 0, Math.PI * 2); g.stroke();
-      } else { /* ERICK: engrenagem de oficina */
+      } else { /* ERIC: engrenagem de oficina */
         g.save(); g.translate(42, 0); g.rotate(now ? now * 0.004 : 0.4);
         for (var gi = 0; gi < 8; gi++) {
           g.save(); g.rotate(gi * Math.PI / 4);
@@ -2416,7 +2483,7 @@
        de cada um — muletas e cabelo vermelho da Pâmella, energia
        verde do Joey, dobok e tranças da Mabelly, roupa de academia
        da Marjory, criança pequena com ursinho (Stella) e jaqueta
-       de oficina do Erick. */
+       de oficina do Eric. */
     function drawHeroArt(g, c, view, frame, portrait) {
       var cx = 140, headY = 88;
       var side = view === 'side', back = view === 'back';
@@ -2427,7 +2494,7 @@
       var legSwing = frame ? 11 : -11;
       g.lineJoin = 'round'; g.lineCap = 'round';
 
-      /* Manto heroico só da Pâmella; jaqueta do Erick atrás */
+      /* Manto heroico só da Pâmella; jaqueta do Eric atrás */
       if (c.id === 'kael' || c.id === 'rex') {
         var capeCol = c.id === 'kael' ? '#0e4a52' : '#1c1f26';
         aCurve(g, [cx - bodyW * 0.52, 132,
@@ -2732,7 +2799,7 @@
             cx - 25, headY - 26, cx - 22, headY - 15, cx - 32, headY - 21,
             cx - 41, headY - 14, cx - 39, headY - 26, cx - 48, headY - 33,
             cx - 37, headY - 35], '#ffd166', 2.5);
-        } else { /* rex/ERICK: boné para trás; óculos de grau no rosto (heroFace) */
+        } else { /* rex/ERIC: boné para trás; óculos de grau no rosto (heroFace) */
           aCurve(g, [cx - 47, headY - 12, cx - 42, headY - 44, cx - 10, headY - 52,
             cx + 34, headY - 50, cx + 47, headY - 26, cx + 45, headY - 8,
             cx + 28, headY - 28, cx, headY - 22, cx - 30, headY - 30,
@@ -3573,7 +3640,7 @@
           }
         }
       } else if (u.type === 'blades') {
-        /* ERICK — Tempestade de Lâminas: anel de lâminas orbitando */
+        /* ERIC — Tempestade de Lâminas: anel de lâminas orbitando */
         var bladeR = 185;
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var be = G.enemies[i];
@@ -5505,7 +5572,7 @@
       ctx.stroke();
     }
     /* Ultimate ativo (6 segundos) de um herói: aura, tempo
-       restante, feixe da MARJORY e lâminas do ERICK. */
+       restante, feixe da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
       var p = h.player, ua = h.ultActive;
@@ -5549,7 +5616,7 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, 15 + Math.sin(now * 0.04) * 3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (ua.type === 'blades') {
-        /* ERICK — Turbo da Oficina: pneus em alta rotação */
+        /* ERIC — Turbo da Oficina: pneus em alta rotação */
         ctx.save();
         ctx.strokeStyle = 'rgba(255,138,61,.35)'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(p.x, p.y, 185, 0, Math.PI * 2); ctx.stroke();
@@ -6151,7 +6218,7 @@
           ctx.stroke();
           ctx.restore();
         } else if (b.kind === 'gear') {
-          /* ERICK: engrenagem girando, com rastro laranja */
+          /* ERIC: engrenagem girando, com rastro laranja */
           ctx.save();
           ctx.translate(b.x, b.y); ctx.rotate(b.spin || 0);
           ctx.fillStyle = 'rgba(255,176,61,.28)';
@@ -6866,8 +6933,14 @@
       function updateFromEvent(ev) {
         var r = stage.getBoundingClientRect();
         var px = ev.clientX - r.left, py = ev.clientY - r.top;
-        var size = el.offsetWidth || 110;
-        var max = Math.max(30, size / 2 - 8); /* arraste p/ velocidade máxima */
+        var size = el.offsetWidth || 76;
+        /* Curso do arraste igual ao do controle grande de antes
+           (anel de 92–124px): a mesma distância de dedo dá a mesma
+           velocidade, com a mesma precisão nas velocidades baixas.
+           Só o desenho encolheu; a sensibilidade não mudou. */
+        var vminPx = Math.min(stage.clientWidth || 480, stage.clientHeight || 480);
+        var travelBase = Math.max(92, Math.min(124, vminPx * 0.25));
+        var max = Math.max(38, travelBase / 2 - 8); /* arraste p/ velocidade máxima */
         var dx = px - originX, dy = py - originY;
         var d = Math.hypot(dx, dy);
         if (d > max) {
@@ -6888,8 +6961,12 @@
         stickMove.x = ux * mag;
         stickMove.y = uy * mag;
         stickMove.active = true;
+        /* Botão central desenhado dentro do anel menor: o
+           deslocamento visual é proporcional, o vetor de
+           movimento (stickMove) continua o mesmo. */
+        var knobScale = (size * 0.31) / max;
         knob.style.transform =
-          'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';
+          'translate(calc(-50% + ' + (dx * knobScale) + 'px), calc(-50% + ' + (dy * knobScale) + 'px))';
       }
       canvas.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
