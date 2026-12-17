@@ -80,8 +80,11 @@
       .px-btn[aria-pressed="true"]{border-color:var(--cyan); color:var(--cyan)}
 
       /* ---------- Stage ---------- */
-      main{position:relative; flex:1; min-height:0; overflow:hidden; background:#120826; touch-action:none}
-      canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; image-rendering:auto; touch-action:none}
+      main{position:relative; flex:1; min-height:0; overflow:hidden; background:#16233f; touch-action:none}
+      /* Fundo do canvas na cor do chão: mesmo se o navegador limpar
+         o canvas num redimensionamento/tela cheia, nunca aparece
+         uma área preta — aparece a cor da arena. */
+      canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; background:#16233f; image-rendering:auto; touch-action:none}
       .scan{display:none; position:absolute; inset:0; pointer-events:none; z-index:5;
         background:repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 1px, transparent 1px 3px)}
       @media (pointer:coarse){
@@ -697,7 +700,7 @@
       }
       .px-btn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
 
-      main{background:#0a1120}
+      main{background:#16233f}
       .vig{background:radial-gradient(ellipse at center, transparent 56%, rgba(2,5,12,.62) 100%)}
       #bossbar .bname{font-family:"Cinzel",serif; font-weight:800; font-size:13px;
         letter-spacing:2.5px; color:#f0c9a8; text-shadow:0 2px 0 #2a050c, 0 0 16px rgba(201,58,84,.55)}
@@ -1302,7 +1305,11 @@
       /* Zoom OUT: a camera fica afastada e mostra uma area grande da
          arena. No celular em RETRATO (padrao, sem exigir paisagem),
          a largura visivel e de ~880 unidades do mundo: da para ver
-         os inimigos chegando dos lados sem ficar perto demais. */
+         os inimigos chegando dos lados sem ficar perto demais.
+         Entradas inválidas nunca viram zoom NaN/zero (isso apagava
+         o mundo inteiro da tela, sobrando só o fundo escuro). */
+      if (!isFinite(w) || w <= 0) w = 960;
+      if (!isFinite(h) || h <= 0) h = 540;
       if (h > w) {
         var zp = Math.max(w / 880, h / 2150);
         return clamp(zp, 0.34, 0.64);
@@ -1314,45 +1321,106 @@
     var IS_COARSE = !!(window.matchMedia &&
       window.matchMedia('(pointer:coarse)').matches);
     var needsRender = true;
-    function resize() {
+    /* Reajusta canvas, câmera e escala a partir do tamanho REAL da
+       área do jogo. Chamado no arranque, em todo resize/rotação/
+       tela cheia, no início de cada partida e conferido a cada
+       quadro pelo render(): se o tamanho real divergir do guardado
+       (transição de tela cheia no notebook, barra do navegador,
+       escala do Windows), o ajuste acontece antes de desenhar —
+       nunca sobra um canvas preto com o jogo rodando por trás. */
+    function resize(force) {
       var r = stage.getBoundingClientRect();
-      var w = Math.max(280, Math.floor(r.width));
-      var h = Math.max(240, Math.floor(r.height));
-      /* Gráficos suaves em alta resolução, limitados a DPR 2 para
-         manter a fluidez no celular. */
-      var dpr = Math.min(window.devicePixelRatio || 1, IS_COARSE ? 1.5 : 2);
-      if (w === view.w && h === view.h && dpr === view.dpr &&
-          canvas.width === Math.floor(w * dpr)) return;
+      var w = Math.floor(r.width) || stage.clientWidth ||
+        window.innerWidth || 960;
+      var h = Math.floor(r.height) || stage.clientHeight ||
+        window.innerHeight || 540;
+      if (!isFinite(w) || w < 280) w = Math.max(280, w || 960);
+      if (!isFinite(h) || h < 240) h = Math.max(240, h || 540);
+      /* DPR limitado e teto de pixels do canvas: em notebook com
+         escala de 125%/150% ou tela cheia, um canvas gigante demais
+         pode falhar na GPU e pintar só o fundo. O teto mantém o
+         desenho nítido sem estourar a memória de vídeo. */
+      var rawDpr = window.devicePixelRatio || 1;
+      if (!isFinite(rawDpr) || rawDpr <= 0) rawDpr = 1;
+      var dpr = Math.min(rawDpr, IS_COARSE ? 1.5 : 1.75);
+      var maxPx = IS_COARSE ? 2600000 : 4200000;
+      if (w * h * dpr * dpr > maxPx) {
+        dpr = Math.max(0.6, Math.sqrt(maxPx / (w * h)));
+      }
+      var bw = Math.max(1, Math.round(w * dpr));
+      var bh = Math.max(1, Math.round(h * dpr));
+      if (!force && w === view.w && h === view.h &&
+          Math.abs(dpr - view.dpr) < 0.001 &&
+          canvas.width === bw && canvas.height === bh) {
+        if (!isFinite(view.zoom) || view.zoom <= 0) {
+          view.zoom = computeZoom(w, h);
+          view.vw = w / view.zoom;
+          view.vh = h / view.zoom;
+          needsRender = true;
+        }
+        return;
+      }
       view.w = w; view.h = h; view.dpr = dpr;
       view.zoom = computeZoom(view.w, view.h);
       view.vw = view.w / view.zoom;
       view.vh = view.h / view.zoom;
-      canvas.width = Math.floor(view.w * view.dpr);
-      canvas.height = Math.floor(view.h * view.dpr);
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = IS_COARSE ? 'medium' : 'high';
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      /* O padrão do chão é recriado no próximo quadro: um padrão
+         criado antes de o canvas mudar de tamanho pode pintar
+         vazio em alguns navegadores de notebook. */
+      groundPattern = null;
       needsRender = true;
     }
     /* A barra de endereço e a rotação disparam muitos eventos de
        resize: reagrupa tudo num único ajuste por quadro. */
     var resizeQueued = false;
-    function scheduleResize() {
+    var resizeForceQueued = false;
+    function scheduleResize(force) {
+      if (force) resizeForceQueued = true;
       if (resizeQueued) return;
       resizeQueued = true;
-      requestAnimationFrame(function () { resizeQueued = false; resize(); });
+      requestAnimationFrame(function () {
+        resizeQueued = false;
+        var f = resizeForceQueued;
+        resizeForceQueued = false;
+        resize(f);
+      });
     }
-    window.addEventListener('resize', scheduleResize);
+    window.addEventListener('resize', function () { scheduleResize(); });
     window.addEventListener('orientationchange', function () {
-      scheduleResize();
-      setTimeout(scheduleResize, 120);
-      setTimeout(scheduleResize, 380);
+      scheduleResize(true);
+      setTimeout(function () { scheduleResize(true); }, 120);
+      setTimeout(function () { scheduleResize(true); }, 380);
       AudioSys.resume();
     });
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', scheduleResize);
+      window.visualViewport.addEventListener('resize', function () {
+        scheduleResize();
+      });
     }
+    /* Observa a própria área do jogo: cobre mudanças de layout que
+       não disparam resize da janela (cabeçalho, tela cheia, escala). */
+    if (window.ResizeObserver) {
+      try {
+        new ResizeObserver(function () { scheduleResize(); })
+          .observe(stage);
+      } catch (err) { /* os outros eventos cobrem */ }
+    }
+    /* Se o navegador perder o contexto do canvas (GPU/tela cheia),
+       pede a restauração e redesenha tudo do zero ao voltar. */
+    canvas.addEventListener('contextlost', function (ev) {
+      ev.preventDefault();
+    });
+    canvas.addEventListener('contextrestored', function () {
+      groundPattern = null;
+      resize(true);
+      needsRender = true;
+    });
 
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
     function rand(a, b) { return a + Math.random() * (b - a); }
@@ -2051,19 +2119,19 @@
         ultName:'TREINO EXTREMO', ultDesc:'Feixe de força contínua por 6 segundos.',
         weaponType:'sniper', icon:'kettle', ultIcon:'ultGym', hp:90, speed:238, dmgMul:1.1, crit:0.12, rate:0.95,
         color:'#8e2a63', dark:'#4d1738', light:'#d96aa8', accent:'#39d0d8', trim:'#ffd166',
-        banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738' },
+        banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738', glasses:true },
       { id:'nova9', name:'STELLA', role:'Pequena Estrela', weapon:'Bolhas de Brinquedo', range:'Longo alcance',
         trait:'Bolhas, blocos e ursinho: brinquedos que espalham a horda em área.',
         ultName:'CHUVA DE BRINQUEDOS', ultDesc:'Ondas de bolhas e blocos por 6 segundos.',
         weaponType:'plasma', icon:'bubble', ultIcon:'ultToys', hp:105, speed:232, dmgMul:1.08, crit:0.03, rate:1.05,
         color:'#f2a7c3', dark:'#b85c84', light:'#ffd6e7', accent:'#7fd8ff', trim:'#ffd166',
-        banner:'#8e4a6e', hair:'#4a2a18', skin:'#a66a42', eye:'#3a2410' },
+        banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERICK', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens e peças que vão e voltam cortando a horda.',
         ultName:'TURBO DA OFICINA', ultDesc:'Pneus orbitando em alta rotação por 6 segundos.',
         weaponType:'blades', icon:'gear', ultIcon:'ultMoto', hp:125, speed:262, dmgMul:1, crit:0.08, rate:0.85,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
-        banner:'#23262e', hair:'#33200f', skin:'#8a5a34', eye:'#2a160c' }
+        banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
     ];
     var selectedChar = CHARACTERS[0];
     function charById(id) {
@@ -2205,6 +2273,43 @@
         /* Sobrancelha inclinada: determinação, sem sorriso. */
         aLine(g, ex - s * 11, cy - 13, ex + s * 10, cy - 7, OUTLINE, 5.5);
       });
+      if (c.glasses) {
+        /* Óculos de grau (MARJORY e ERICK): armação escura bem
+           visível, lentes claras, ponte e hastes até as orelhas. */
+        g.save();
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        [-1, 1].forEach(function (s) {
+          var gx = fx + s * eyeDx;
+          var gw = (side && s < 0) ? 13 : 16;
+          g.beginPath();
+          g.moveTo(gx - gw + 6, cy - 9);
+          g.arcTo(gx + gw, cy - 9, gx + gw, cy + 19, 7);
+          g.arcTo(gx + gw, cy + 19, gx - gw, cy + 19, 7);
+          g.arcTo(gx - gw, cy + 19, gx - gw, cy - 9, 7);
+          g.arcTo(gx - gw, cy - 9, gx + gw, cy - 9, 7);
+          g.closePath();
+          g.fillStyle = 'rgba(190,225,245,.20)'; g.fill();
+          g.strokeStyle = '#14171d'; g.lineWidth = 5; g.stroke();
+          g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(gx - gw + 5, cy + 13);
+          g.lineTo(gx + 2, cy - 4);
+          g.stroke();
+          /* Haste até a orelha */
+          g.strokeStyle = '#14171d'; g.lineWidth = 4.5;
+          g.beginPath();
+          g.moveTo(gx + s * gw, cy - 4);
+          g.lineTo(fx + s * 45, cy - 6);
+          g.stroke();
+        });
+        /* Ponte sobre o nariz */
+        g.strokeStyle = '#14171d'; g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(fx - eyeDx + (side ? 13 : 16), cy - 3);
+        g.quadraticCurveTo(fx, cy - 9, fx + eyeDx - 16, cy - 3);
+        g.stroke();
+        g.restore();
+      }
       aLine(g, fx + 1, cy + 10, fx - 2, cy + 20, 'rgba(90,50,30,.65)', 3);
       if (c.id === 'nova9') {
         /* Stella: bochechas rosadas e sorriso de criança pequena */
@@ -2657,7 +2762,7 @@
             cx - 25, headY - 26, cx - 22, headY - 15, cx - 32, headY - 21,
             cx - 41, headY - 14, cx - 39, headY - 26, cx - 48, headY - 33,
             cx - 37, headY - 35], '#ffd166', 2.5);
-        } else { /* rex: boné para trás e óculos de oficina na testa */
+        } else { /* rex/ERICK: boné para trás; óculos de grau no rosto (heroFace) */
           aCurve(g, [cx - 47, headY - 12, cx - 42, headY - 44, cx - 10, headY - 52,
             cx + 34, headY - 50, cx + 47, headY - 26, cx + 45, headY - 8,
             cx + 28, headY - 28, cx, headY - 22, cx - 30, headY - 30,
@@ -2668,9 +2773,6 @@
           aLine(g, cx - 46, headY - 38, cx + 46, headY - 38, c.accent, 6);
           aPoly(g, [cx - 48, headY - 34, cx - 78, headY - 26, cx - 74, headY - 14,
             cx - 46, headY - 20], '#1c1f26', 3.5);
-          aCirc(g, cx - 19, headY - 48, 13, 'rgba(143,195,216,.55)', 4);
-          aCirc(g, cx + 19, headY - 48, 13, 'rgba(143,195,216,.55)', 4);
-          aLine(g, cx - 6, headY - 48, cx + 6, headY - 48, '#8a6a34', 5);
           aCurve(g, [cx - 30, headY + 34, cx, headY + 46, cx + 30, headY + 34,
             cx + 24, headY + 50, cx, headY + 56, cx - 24, headY + 50,
             cx - 30, headY + 34], 'rgba(51,32,15,.75)', 3);
@@ -5534,6 +5636,25 @@
 
     function render(now) {
       var p = G.player;
+      /* Conferência de tamanho a cada quadro: se a área real do
+         jogo mudou sem evento de resize (tela cheia no notebook,
+         escala do sistema, barra do navegador), reajusta canvas,
+         DPR, zoom e câmera ANTES de desenhar. Era essa dessincronia
+         que deixava a área do jogo toda preta no notebook, com o
+         placar e os botões funcionando por cima. */
+      var stageRect = stage.getBoundingClientRect();
+      if (Math.abs(stageRect.width - view.w) > 1.5 ||
+          Math.abs(stageRect.height - view.h) > 1.5 ||
+          canvas.width < 2 || canvas.height < 2) {
+        resize(true);
+      }
+      if (!isFinite(view.dpr) || view.dpr <= 0) view.dpr = 1;
+      if (!isFinite(view.zoom) || view.zoom < 0.2 || view.zoom > 1.2) {
+        view.zoom = computeZoom(view.w, view.h);
+      }
+      if (!isFinite(view.vw) || view.vw <= 0) view.vw = view.w / view.zoom;
+      if (!isFinite(view.vh) || view.vh <= 0) view.vh = view.h / view.zoom;
+      if (!isFinite(ARENA) || ARENA < 600) ARENA = MP.active ? ARENA_MP : ARENA_SOLO;
       /* Transformacao sempre limpa no inicio do quadro: mesmo se um
          desenho anterior falhar no meio, o cenario nunca duplica,
          encolhe nem sai do lugar. */
@@ -5541,8 +5662,21 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       if (!isFinite(p.x) || !isFinite(p.y)) { p.x = ARENA / 2; p.y = ARENA / 2; }
+      p.x = clamp(p.x, 34, ARENA - 34);
+      p.y = clamp(p.y, 34, ARENA - 34);
       if (!isFinite(cam.x) || !isFinite(cam.y)) { cam.x = p.x; cam.y = p.y; }
+      /* Câmera nunca fica perdida longe do herói local (mapa
+         dobrado do multiplayer, reconexão, troca de tamanho):
+         se estiver longe demais, volta para cima do herói. */
+      if (G.mode === 'playing' &&
+          dist2(cam.x, cam.y, p.x, p.y) >
+            Math.pow(Math.max(view.vw, view.vh) * 1.5, 2)) {
+        cam.x = p.x; cam.y = p.y;
+      }
+      cam.x = clamp(cam.x, 0, ARENA);
+      cam.y = clamp(cam.y, 0, ARENA);
       if (!isFinite(G.shake)) G.shake = 0;
+      G.shake = clamp(G.shake, 0, 16);
       var shakeX = G.shake > 0 ? rand(-G.shake, G.shake) : 0;
       var shakeY = G.shake > 0 ? rand(-G.shake, G.shake) : 0;
       var camX = clamp(cam.x, view.vw / 2 - 140, ARENA - view.vw / 2 + 140);
@@ -5550,23 +5684,45 @@
       if (view.vw > ARENA + 280) camX = ARENA / 2;
       if (view.vh > ARENA + 280) camY = ARENA / 2;
       view.camX = camX; view.camY = camY;
-      var ox = view.vw / 2 - camX + shakeX;
-      var oy = view.vh / 2 - camY + shakeY;
       var visL = camX - view.vw / 2 - 90, visR = camX + view.vw / 2 + 90;
       var visT = camY - view.vh / 2 - 90, visB = camY + view.vh / 2 + 90;
       function onScreen(x, y) { return x > visL && x < visR && y > visT && y < visB; }
 
-      ctx.fillStyle = '#060a14';
+      /* Base sólida na cor do chão, em coordenadas de tela: a área
+         do jogo nunca fica preta, mesmo se o padrão falhar. */
+      ctx.fillStyle = '#16233f';
       ctx.fillRect(0, 0, view.w, view.h);
 
-      ctx.save();
-      ctx.scale(view.zoom, view.zoom);
-      ctx.translate(Math.round(ox), Math.round(oy));
+      /* Mundo: uma única transformação (DPR × zoom + câmera), sem
+         save/scale/translate encadeados que possam dessincronizar. */
+      var worldScale = view.dpr * view.zoom;
+      ctx.setTransform(worldScale, 0, 0, worldScale,
+        view.dpr * (view.w / 2 - (camX - shakeX) * view.zoom),
+        view.dpr * (view.h / 2 - (camY - shakeY) * view.zoom));
 
-      /* Chão (padrão em cache: criar a cada quadro custa caro) */
-      if (!groundPattern) groundPattern = ctx.createPattern(groundTile, 'repeat');
-      ctx.fillStyle = groundPattern;
-      ctx.fillRect(camX - view.vw / 2 - 100, camY - view.vh / 2 - 100, view.vw + 200, view.vh + 200);
+      /* Chão xadrez (padrão em cache). Se o padrão falhar neste
+         navegador, cai para lajes sólidas desenhadas à mão — o
+         chão, os personagens e os inimigos continuam na tela. */
+      try {
+        if (!groundPattern) {
+          groundPattern = ctx.createPattern(groundTile, 'repeat');
+        }
+        if (!groundPattern) throw new Error('sem padrao de chao');
+        ctx.fillStyle = groundPattern;
+        ctx.fillRect(visL - 100, visT - 100, view.vw + 380, view.vh + 380);
+      } catch (errGround) {
+        groundPattern = null;
+        var tile = 80;
+        var gx0 = Math.floor((visL - 100) / tile) * tile;
+        var gy0 = Math.floor((visT - 100) / tile) * tile;
+        for (var gy = gy0; gy < visB + 100; gy += tile) {
+          for (var gx = gx0; gx < visR + 100; gx += tile) {
+            ctx.fillStyle = ((gx / tile + gy / tile) % 2 === 0)
+              ? '#1c2947' : '#141f38';
+            ctx.fillRect(gx, gy, tile, tile);
+          }
+        }
+      }
 
       /* Sem decorações no chão: só os quadrados xadrez do padrão
          acima, para as cristais verdes de energia se destacarem. */
@@ -6242,7 +6398,9 @@
       });
       ctx.globalAlpha = 1;
 
-      ctx.restore();
+      /* Volta às coordenadas de tela (só DPR) para a seta do
+         parceiro e o flash de dano. */
+      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
 
       /* Parceiro longe (mapa dobrado): seta na borda da tela com o
          nome dele, para os dois se encontrarem. */
@@ -6353,6 +6511,9 @@
       G.mode = 'playing';
       G.player.invuln = 1.1; /* respiro durante a animação de entrada */
       showGameScreen();
+      /* Canvas/câmera/escala conferidos já no primeiro quadro. */
+      resize(true);
+      cam.x = G.player.x; cam.y = G.player.y;
       needsRender = true;
       try {
         AudioSys.wantMusic = true;
@@ -6798,6 +6959,13 @@
       updateFullscreenUI();
     }
     function enterFullscreen() {
+      /* Notebook/computador (mouse e teclado): NÃO entra sozinho em
+         tela cheia. A transição de tela cheia nesses aparelhos era
+         o que deixava a área do jogo toda preta, com placar e
+         botões por cima; na janela, o jogo já ocupa toda a área
+         útil do navegador, sem rolagem. No celular/tablet (toque),
+         a tela cheia automática continua como antes. */
+      if (!IS_COARSE) { scheduleResize(true); return; }
       /* Nunca na seleção de herói nem no menu: em alguns aparelhos a
          entrada em tela cheia apaga a pintura da página e sobrava
          uma tela preta justamente ao abrir a seleção. A tela cheia
@@ -6841,15 +7009,19 @@
       $('fsExit').classList.toggle('show', on && (G.mode === 'playing' || G.mode === 'paused' || G.mode === 'levelup' || G.mode === 'over'));
     }
     function onFullscreenChange() {
-      /* Entrar/sair da tela cheia nunca pausa: só reajusta a área
-         útil, retoma o áudio e mantém a partida rolando. */
+      /* Entrar/sair da tela cheia nunca pausa: reajusta a área útil
+         de forma forçada (canvas, DPR, zoom e câmera), retoma o
+         áudio e mantém a partida rolando — sem tela preta. */
       updateFullscreenUI();
       lastTs = 0;
       try { AudioSys.ensureMusic(); } catch (err) { /* ignora */ }
-      scheduleResize();
-      setTimeout(scheduleResize, 140);
-      setTimeout(scheduleResize, 380);
+      groundPattern = null;
+      resize(true);
+      scheduleResize(true);
+      setTimeout(function () { scheduleResize(true); }, 140);
+      setTimeout(function () { scheduleResize(true); }, 380);
       setTimeout(recoverScreen, 200);
+      needsRender = true;
     }
     document.addEventListener('fullscreenchange', onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
@@ -7960,6 +8132,12 @@
       showGameScreen();
       mpHideWait();
       mpUpdateHud();
+      /* Mapa dobrado: canvas, DPR, zoom e câmera reajustados já no
+         início, com a câmera sobre o herói local — no notebook e
+         no celular, anfitrião ou convidado. */
+      resize(true);
+      cam.x = G.localHero.player.x;
+      cam.y = G.localHero.player.y;
       needsRender = true;
       try {
         AudioSys.wantMusic = true;
@@ -8153,12 +8331,20 @@
         MP.staleWarned = false;
         $('mpToast').classList.remove('show');
       }
-      if (d.arena) ARENA = d.arena;
+      if (d.arena && isFinite(d.arena) && d.arena >= 600) ARENA = d.arena;
       G.time = d.time; G.phase = d.phase; G.phaseT = d.phaseT;
       G.score = d.score; G.kills = d.kills;
       mpApplyHeroSnap(G.heroes[0], d.heroes[0], G.heroes[0] === G.localHero);
       mpApplyHeroSnap(G.heroes[1], d.heroes[1], G.heroes[1] === G.localHero);
       loadHero(G.localHero);
+      /* Câmera do convidado sempre sobre o herói dele no mapa
+         dobrado: se ficou longe (início, reconexão), volta já. */
+      if (!isFinite(cam.x) || !isFinite(cam.y) ||
+          dist2(cam.x, cam.y, G.localHero.player.x, G.localHero.player.y) >
+            1500 * 1500) {
+        cam.x = G.localHero.player.x;
+        cam.y = G.localHero.player.y;
+      }
       /* Inimigos reaproveitados pelo id: animação sem saltos. */
       var byId = {};
       G.enemies.forEach(function (e) { byId[e.id] = e; });
@@ -8504,6 +8690,45 @@
       });
       G.bolts = []; G.beams = [];
     }
+    var inRender = false;
+    /* Cena simples de emergência: se um quadro de desenho falhar,
+       o senhor continua vendo o chão e os heróis (nunca uma tela
+       preta) enquanto o próximo quadro redesenha tudo normalmente. */
+    function drawFallbackScene() {
+      try {
+        groundPattern = null;
+        resize(true);
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#16233f';
+        ctx.fillRect(0, 0, view.w, view.h);
+        ctx.strokeStyle = 'rgba(236,228,210,.10)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (var gx = 0; gx <= view.w; gx += 64) {
+          ctx.moveTo(gx, 0); ctx.lineTo(gx, view.h);
+        }
+        for (var gy = 0; gy <= view.h; gy += 64) {
+          ctx.moveTo(0, gy); ctx.lineTo(view.w, gy);
+        }
+        ctx.stroke();
+        var lp = G.localHero ? G.localHero.player : G.player;
+        (G.heroes || []).forEach(function (h) {
+          var sx = (h.player.x - lp.x) * view.zoom + view.w / 2;
+          var sy = (h.player.y - lp.y) * view.zoom + view.h / 2;
+          if (sx < -60 || sx > view.w + 60 ||
+              sy < -60 || sy > view.h + 60) return;
+          ctx.fillStyle = charById(h.charId).accent;
+          ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ece4d2'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.font = '800 13px "Cinzel", serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f4e5ba';
+          ctx.fillText(charById(h.charId).name, sx, sy - 32);
+        });
+      } catch (err) { /* o próximo quadro tenta de novo */ }
+    }
     function frame(ts) {
       /* O proximo quadro e agendado ANTES de qualquer trabalho e o
          passo inteiro roda protegido: um erro isolado nunca congela
@@ -8517,11 +8742,14 @@
           frame.errLogged = true;
           if (window.console && console.warn) console.warn('NEON FIGHTERS: quadro recuperado', err);
         }
+        var wasRendering = inRender;
+        inRender = false;
         try {
           sanitizeState();
           ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
           ctx.globalAlpha = 1;
           ctx.globalCompositeOperation = 'source-over';
+          if (wasRendering) drawFallbackScene();
         } catch (err2) { /* segue para o proximo quadro */ }
         lastTs = 0;
         needsRender = true;
@@ -8583,7 +8811,9 @@
         return; /* cena congelada atrás do cartão: poupa bateria/CPU */
       }
       needsRender = false;
+      inRender = true;
       render(ts);
+      inRender = false;
     }
 
     /* ---------------- Arranque ---------------- */
