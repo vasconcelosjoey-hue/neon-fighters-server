@@ -1147,10 +1147,9 @@
       @media (prefers-reduced-motion:reduce){ .trans-sub{animation:none} }
 
       /* MOVER minimalista: anel fino e translúcido, botão central
-         pequeno e nenhum rótulo. A área de toque continua sendo a
-         arena inteira (o controle aparece onde o dedo toca) e o
-         curso do arraste continua o mesmo de antes (ver
-         updateFromEvent): só o desenho encolheu. */
+         pequeno e nenhum rótulo. A área de toque é a arena inteira
+         (o controle aparece onde o dedo toca); o curso curto e a
+         perseguição suave da base ficam em bindFloatingStick. */
       :root{--stick:clamp(64px,17vmin,84px)}
       .stick{
         border-width:2px;
@@ -2024,6 +2023,24 @@
         #banner .big{font-size:13px}
         #banner .sub{font-size:11.5px}
       }
+
+      /* ============================================================
+         MOVIMENTO FLUIDO E SEM DOR NA MÃO
+         Curso curto (velocidade máxima com ~24px de arraste, só
+         rolando o polegar), base que persegue o dedo com suavidade
+         e vetor suavizado a cada quadro (ver bindFloatingStick).
+         A posição vai por transform (GPU), sem transição de
+         transform: nada atrasa o acompanhamento do dedo. O anel é
+         mais translúcido para a mão não esconder o herói.
+         ============================================================ */
+      .stick{
+        will-change:transform;
+        transition:opacity .1s ease, visibility 0s linear .1s;
+        background:radial-gradient(circle, rgba(99,199,214,.05) 0 58%, rgba(13,20,38,.28) 62%);
+      }
+      .stick.show{transition:opacity .07s ease}
+      .stick .knob{will-change:transform; opacity:.94}
+      @media (prefers-reduced-motion:reduce){ .stick,.stick.show{transition:none} }
     </style>
   </head>
   <body class="in-menu">
@@ -4378,11 +4395,18 @@
 
     var cam = { x: ARENA / 2, y: ARENA / 2 };
     var keys = {};
+    /* stickMove é o vetor-ALVO do dedo; stickSmooth é o vetor
+       realmente aplicado ao herói, suavizado a cada quadro pelo
+       tickFloatingStick (definido em bindFloatingStick). É essa
+       suavização que tira os trancos dos eventos de toque e faz a
+       parada deslizar por ~100ms em vez de travar de repente. */
     var stickMove = { x: 0, y: 0, active: false };
+    var stickSmooth = { x: 0, y: 0 };
+    var tickFloatingStick = null;
     /* Joystick flutuante: qual dedo (pointerId) está movendo agora.
        Só um dedo move; o outro fica livre para o ULTIMATE e para os
        botões superiores. Soltar, cancelar, perder o foco, recomeçar
-       ou sair da partida sempre esconde o joystick e zera o vetor,
+       ou sair da partida sempre esconde o joystick e zera o alvo,
        para nada ficar "preso" movendo sozinho. */
     var stickPointerId = null;
     function releaseFloatingStick() {
@@ -7432,7 +7456,9 @@
       if (keys['arrowright'] || keys['d']) mx += 1;
       if (keys['arrowup'] || keys['w']) my -= 1;
       if (keys['arrowdown'] || keys['s']) my += 1;
-      if (stickMove.active) { mx += stickMove.x; my += stickMove.y; }
+      /* Vetor suavizado (não o alvo cru do dedo): inclui o breve
+         deslize da parada depois de soltar, até zerar sozinho. */
+      mx += stickSmooth.x; my += stickSmooth.y;
       return { x: mx, y: my };
     }
 
@@ -10808,62 +10834,137 @@
     }, { passive: true });
 
     /* Sem mira manual: o ataque é automático. Mover é com o
-       joystick FLUTUANTE: tocar e segurar em qualquer região livre
-       da arena faz o MOVER aparecer centrado bem no ponto do dedo;
-       arrastar move o personagem naquela direção; soltar faz o
-       joystick sumir. Assim o senhor segura onde for confortável,
-       sem forçar o dedo sempre no mesmo canto.
+       joystick FLUTUANTE pensado para não doer a mão:
+       - tocar em qualquer região livre da arena faz o MOVER
+         aparecer centrado bem no ponto do dedo, onde for
+         confortável, sem forçar sempre o mesmo canto;
+       - CURSO CURTO: velocidade máxima com ~24px de arraste, só
+         rolando o polegar sobre o vidro, sem arrastar o dedo pela
+         tela; a curva de resposta entrega velocidade cedo e
+         mantém o controle fino perto do centro;
+       - a BASE PERSEGUE o dedo com suavidade: se o dedo andar
+         além do curso, o centro desliza atrás dele e a deflexão
+         volta ao curso, então mudar de direção é sempre um
+         movimento curto a partir de onde a mão já está — nunca é
+         preciso soltar, voltar e reposicionar a mão no meio da
+         tela;
+       - o vetor aplicado ao herói é SUAVIZADO a cada quadro
+         (tickFloatingStick), tirando os trancos dos eventos de
+         toque e fazendo a parada deslizar por ~100ms.
        Só o canvas recebe esse toque: ULTIMATE, sair da tela cheia,
        botões superiores e telas sobrepostas (pausa, melhoria, fim
        de jogo, seleção) nunca viram joystick nem são bloqueados
-       por ele. Com um dedo movendo, o outro continua livre para
-       tocar no ULTIMATE ao mesmo tempo. */
+       por ele. Com um dedo movendo, o outro continua livre. */
     (function bindFloatingStick() {
       var el = $('stickMove');
       var knob = el.querySelector('.knob');
       var originX = 0, originY = 0; /* centro do joystick, em px da arena */
-      function place() {
-        el.style.left = originX + 'px';
-        el.style.top = originY + 'px';
-      }
-      function updateFromEvent(ev) {
-        var r = stage.getBoundingClientRect();
-        var px = ev.clientX - r.left, py = ev.clientY - r.top;
-        var size = el.offsetWidth || 76;
-        /* Curso do arraste igual ao do controle grande de antes
-           (anel de 92–124px): a mesma distância de dedo dá a mesma
-           velocidade, com a mesma precisão nas velocidades baixas.
-           Só o desenho encolheu; a sensibilidade não mudou. */
+      var fingerX = 0, fingerY = 0; /* último ponto do dedo, idem */
+      var hasFinger = false;
+      var stickPointerType = 'touch';
+
+      /* Medidas em px de tela: curso até a velocidade máxima
+         (full), raio em que a base começa a perseguir o dedo
+         (follow, um pouco além do curso para a velocidade máxima
+         se manter com o dedo parado) e zona morta (dead). No dedo
+         o curso é curto (rolar o polegar); no mouse, que não dói
+         a mão, o curso é maior e mais preciso, como antes. */
+      function metrics() {
         var vminPx = Math.min(stage.clientWidth || 480, stage.clientHeight || 480);
-        var travelBase = Math.max(92, Math.min(124, vminPx * 0.25));
-        var max = Math.max(38, travelBase / 2 - 8); /* arraste p/ velocidade máxima */
-        var dx = px - originX, dy = py - originY;
+        var full = stickPointerType === 'mouse'
+          ? Math.max(34, Math.min(44, vminPx * 0.05))
+          : Math.max(20, Math.min(26, vminPx * 0.062));
+        return { full: full, follow: full + 3, dead: 4 };
+      }
+      function place() {
+        el.style.transform =
+          'translate3d(' + originX + 'px,' + originY + 'px,0) translate(-50%,-50%)';
+      }
+      /* Recalcula o vetor-alvo e o desenho do botão central a
+         partir da deflexão atual do dedo em relação ao centro. */
+      function applyVector() {
+        if (stickPointerId === null || !hasFinger) return;
+        var m = metrics();
+        var dx = fingerX - originX, dy = fingerY - originY;
         var d = Math.hypot(dx, dy);
-        if (d > max) {
-          /* Arraste longo: a base acompanha o dedo, deslizando atrás
-             dele com a deflexão máxima. O senhor pode mudar o lugar
-             da mão durante a partida sem soltar e sem esticar o dedo
-             até o limite do círculo. */
-          originX = px - (dx / d) * max;
-          originY = py - (dy / d) * max;
-          place();
-          dx = px - originX; dy = py - originY; d = max;
-        }
-        /* Zona morta pequena: só segurar não anda; depois a
-           velocidade cresce com o arraste, até o máximo. */
-        var dead = 6;
-        var mag = d <= dead ? 0 : Math.min(1, (d - dead) / (max - dead));
         var ux = d > 0 ? dx / d : 0, uy = d > 0 ? dy / d : 0;
+        /* Curva de resposta: sobe rápido no começo (pouco arraste
+           já anda bem) e achata perto do máximo (controle fino). */
+        var norm = d <= m.dead ? 0
+          : Math.min(1, (d - m.dead) / (m.full - m.dead));
+        var mag = Math.pow(norm, 0.65);
         stickMove.x = ux * mag;
         stickMove.y = uy * mag;
         stickMove.active = true;
-        /* Botão central desenhado dentro do anel menor: o
-           deslocamento visual é proporcional, o vetor de
-           movimento (stickMove) continua o mesmo. */
-        var knobScale = (size * 0.31) / max;
+        var size = el.offsetWidth || 76;
+        var knobTravel = size * 0.30 * Math.min(1, d / m.follow);
         knob.style.transform =
-          'translate(calc(-50% + ' + (dx * knobScale) + 'px), calc(-50% + ' + (dy * knobScale) + 'px))';
+          'translate(calc(-50% + ' + (ux * knobTravel) + 'px), calc(-50% + ' +
+          (uy * knobTravel) + 'px))';
       }
+      function updateFromEvent(ev) {
+        /* Ponto mais recente dos eventos coalescidos: em telas de
+           alta taxa de atualização, é o dedo "agora", sem atraso. */
+        var e = ev;
+        if (ev.getCoalescedEvents) {
+          var list = ev.getCoalescedEvents();
+          if (list && list.length) e = list[list.length - 1];
+        }
+        var r = stage.getBoundingClientRect();
+        fingerX = e.clientX - r.left;
+        fingerY = e.clientY - r.top;
+        hasFinger = true;
+        /* Teto rígido de deflexão: mesmo num arraste rápido pela
+           tela, o centro acompanha o bastante para inverter a
+           direção continuar sendo um movimento curto. O ajuste
+           fino até o raio follow acontece suave, quadro a quadro,
+           no tickFloatingStick. */
+        var m = metrics();
+        var dx = fingerX - originX, dy = fingerY - originY;
+        var d = Math.hypot(dx, dy);
+        var cap = m.follow + 10;
+        if (d > cap) {
+          originX = fingerX - (dx / d) * cap;
+          originY = fingerY - (dy / d) * cap;
+          place();
+        }
+        applyVector();
+      }
+      /* Chamado a cada quadro pelo laço principal, com o dt real:
+         perseguição suave da base + suavização do vetor aplicado. */
+      tickFloatingStick = function (dt) {
+        if (!(dt > 0)) dt = 0;
+        if (stickPointerId !== null && hasFinger && dt > 0) {
+          var m = metrics();
+          var dx = fingerX - originX, dy = fingerY - originY;
+          var d = Math.hypot(dx, dy);
+          if (d > m.follow) {
+            /* O centro desliza atrás do dedo e a deflexão volta
+               ao curso: segurar o dedo parado mantém a velocidade
+               máxima e a mão fica onde está, sem migrar. */
+            var step = (d - m.follow) * (1 - Math.exp(-dt * 12));
+            originX += (dx / d) * step;
+            originY += (dy / d) * step;
+            place();
+            applyVector();
+          }
+        }
+        if (G.mode === 'menu' || G.mode === 'select' || G.mode === 'over') {
+          stickSmooth.x = 0; stickSmooth.y = 0;
+          return;
+        }
+        /* Suavização exponencial: rápida para responder ao dedo
+           (sem sensação de atraso), um pouco mais lenta ao soltar,
+           para a parada deslizar em vez de travar. */
+        var rate = stickMove.active ? 28 : 18;
+        var k = dt > 0 ? 1 - Math.exp(-dt * rate) : 0;
+        stickSmooth.x += (stickMove.x - stickSmooth.x) * k;
+        stickSmooth.y += (stickMove.y - stickSmooth.y) * k;
+        if (!stickMove.active &&
+            Math.abs(stickSmooth.x) < 0.01 && Math.abs(stickSmooth.y) < 0.01) {
+          stickSmooth.x = 0; stickSmooth.y = 0;
+        }
+      };
       canvas.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
         if (ev.pointerType === 'touch') document.body.classList.add('touch');
@@ -10872,9 +10973,11 @@
         if (stickPointerId !== null) return; /* já há um dedo movendo */
         if (ev.pointerType === 'mouse' && ev.button !== 0) return;
         stickPointerId = ev.pointerId;
+        stickPointerType = ev.pointerType || 'touch';
         var r = stage.getBoundingClientRect();
-        originX = ev.clientX - r.left;
-        originY = ev.clientY - r.top;
+        originX = fingerX = ev.clientX - r.left;
+        originY = fingerY = ev.clientY - r.top;
+        hasFinger = true;
         place(); /* centrado exatamente onde o dedo tocou */
         stickMove.x = 0; stickMove.y = 0; stickMove.active = true;
         knob.style.transform = 'translate(-50%,-50%)';
@@ -10884,12 +10987,10 @@
       });
       /* Mover/soltar ouvidos na janela, só para o dedo que está
          movendo: funciona mesmo se o dedo sair da arena ou passar
-         por cima do ULTIMATE, e o toque do outro dedo no ULTIMATE
-         ou nos botões superiores nunca é confundido com movimento.
-         Pausa e escolha de melhoria preservam o dedo que segura:
-         ao voltar, se ele ainda estiver segurando, o movimento
-         continua; se soltar durante a tela sobreposta, o pointerup
-         aqui solta o joystick do mesmo jeito. */
+         por cima do ULTIMATE, e o toque do outro dedo nunca é
+         confundido com movimento. Se soltar durante uma tela
+         sobreposta, o pointerup aqui solta o joystick do mesmo
+         jeito. */
       window.addEventListener('pointermove', function (ev) {
         if (stickPointerId === null || ev.pointerId !== stickPointerId) return;
         ev.preventDefault();
@@ -10897,7 +10998,8 @@
       }, { passive: false });
       function endPointer(ev) {
         if (stickPointerId === null || ev.pointerId !== stickPointerId) return;
-        releaseFloatingStick(); /* soltou: o joystick some */
+        hasFinger = false;
+        releaseFloatingStick(); /* soltou: some e o herói desliza até parar */
       }
       window.addEventListener('pointerup', endPointer);
       window.addEventListener('pointercancel', endPointer);
@@ -13952,6 +14054,10 @@
       if (!lastTs) lastTs = ts;
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
+
+      /* Joystick: perseguição suave da base e vetor suavizado,
+         antes de enviar o movimento e de atualizar o herói. */
+      if (tickFloatingStick) tickFloatingStick(dt);
 
       /* Rede: anfitrião envia o estado; convidado envia o movimento. */
       if (MP.active && MP.started) {
