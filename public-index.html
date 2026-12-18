@@ -1687,6 +1687,271 @@
         #invincChip{font-size:11px; padding:2px 6px}
         #ultHud{right:12px}
       }
+
+      /* ============================================================
+         RESPONSIVIDADE REAL NO CELULAR (barra do navegador visível)
+         Correção das capturas do Joey: números vazando dos cartões,
+         botão de WhatsApp escondido atrás do JOGAR DE NOVO, frase
+         cortada embaixo e cartão de powerup com ícone/nome/descrição
+         cortados. Causas: medidas em vh (altura com a barra recolhida,
+         maior que a área visível) e pisos fixos em px que, somados,
+         passavam da altura útil — como nada rola, o excesso era
+         cortado ou sobrepunha os botões.
+         Regras desta camada:
+         - tudo dimensionado pela altura VISÍVEL (dvh/svh) e pela
+           largura (vw/cqw), sem piso fixo que estoure a tela;
+         - quem encolhe é a prévia da imagem e os respiros, nunca
+           texto nem botão; nenhum elemento sobrepõe outro;
+         - números e nomes dimensionados pela largura do próprio
+           cartão (cqw): cabem sempre, mesmo com milhões de pontos
+           ou nomes longos como CONGELAMENTO.
+         ============================================================ */
+      body{height:100vh; height:100svh; height:100dvh}
+      .overlay{
+        padding:max(6px, env(safe-area-inset-top,0px)) max(6px, env(safe-area-inset-right,0px))
+                max(6px, env(safe-area-inset-bottom,0px)) max(6px, env(safe-area-inset-left,0px));
+      }
+      .card,.char-card{min-height:0; max-width:100%}
+      .overlay h2{overflow-wrap:break-word}
+      .overlay .lead{overflow-wrap:break-word}
+
+      /* ----- Cabeçalho da partida: números nunca vazam ----- */
+      .stats{min-width:0}
+      .stat{min-width:0}
+      .stat b{white-space:nowrap; letter-spacing:0}
+      .stat span{white-space:nowrap}
+
+      /* ----- Tela inicial: título e subtítulo pela largura ----- */
+      .arcade{gap:clamp(4px,1.4dvh,14px); min-height:0}
+      .arcade-title .line1{font-size:min(13vw,11.5dvh,88px)}
+      .arcade-title .line2{font-size:min(10.4vw,9.8dvh,80px)}
+      .arcade-sub{max-width:100%; padding:clamp(5px,1.2dvh,12px) clamp(10px,3vw,34px)}
+      .arcade-sub .sub-line1{font-size:min(4.9vw,4.6dvh,36px)}
+      .arcade-sub .sub-line2{font-size:min(4.4vw,4dvh,30px)}
+      .arcade-menu{max-width:100%}
+      .arcade-item{
+        font-size:min(4.6vw,3dvh,19px);
+        min-height:clamp(36px,6.6dvh,50px);
+        padding:clamp(4px,1.1dvh,9px) 10px clamp(4px,1.1dvh,9px) 50px;
+        max-width:100%;
+      }
+      .trans-title{font-size:min(8.6vw,11dvh,92px)}
+      .trans-sub{font-size:min(3.4vw,3dvh,22px); white-space:normal; text-align:center}
+
+      /* ----- Seleção de herói: texto encolhe com a tela ----- */
+      .char-btn{container-type:inline-size}
+      .char-name{font-size:clamp(9px,7.2cqw,17px)}
+      .char-role{font-size:clamp(8px,5.6cqw,13.5px); overflow-wrap:break-word}
+      .fig-text b{font-size:clamp(8.5px,5.5cqw,14.5px); letter-spacing:0; overflow-wrap:break-word; hyphens:none}
+      .fig-kind{font-size:clamp(7px,4.4cqw,9.5px)}
+      .char-fig{justify-content:center; align-content:center}
+
+      /* ----- Powerups: ícone ao lado do texto, tudo visível ----- */
+      #levelOverlay .card{padding:clamp(6px,1.4dvh,18px) clamp(6px,1.6vw,22px)}
+      #levelOverlay h2{font-size:min(6vw,4.6dvh,34px); line-height:1.15}
+      #levelOverlay .lead{font-size:min(4.4vw,2.8dvh,19px); margin-bottom:clamp(4px,1.2dvh,12px)}
+      #levelOverlay .choices{gap:clamp(6px,1.4dvh,16px)}
+      #levelOverlay .choice{
+        container-type:inline-size;
+        flex-direction:row; align-items:center; justify-content:flex-start;
+        gap:clamp(8px,2.4vw,26px);
+        padding:clamp(7px,1.8dvh,28px) clamp(9px,2.2vw,32px);
+      }
+      #levelOverlay .choice .glyph{
+        flex:none; align-self:center;
+        width:min(15vw,11dvh,112px); height:min(15vw,11dvh,112px);
+        min-width:34px; min-height:34px;
+      }
+      #levelOverlay .choice .body{
+        flex:1 1 auto; min-width:0; min-height:0;
+        justify-content:center; gap:clamp(2px,.7dvh,7px);
+      }
+      #levelOverlay .choice .kind{
+        font-size:clamp(8.5px,3.4cqw,15px); letter-spacing:.8px; line-height:1.25;
+        overflow-wrap:break-word;
+      }
+      #levelOverlay .choice .name{
+        font-size:clamp(13px,6.8cqw,34px); line-height:1.15;
+        overflow-wrap:break-word; hyphens:none;
+      }
+      #levelOverlay .choice .pips{font-size:clamp(10px,3.6cqw,17px); letter-spacing:3px; line-height:1.2}
+      #levelOverlay .choice .desc{
+        font-size:clamp(11.5px,4.7cqw,23px); line-height:1.32;
+        overflow-wrap:break-word;
+      }
+
+      /* ----- Fim de jogo: nada sobrepõe, nada corta ----- */
+      #overOverlay .card{
+        padding:clamp(6px,1.4dvh,16px) clamp(8px,2vw,24px);
+        gap:clamp(3px,.9dvh,8px);
+      }
+      #overOverlay h2{font-size:min(6.4vw,3.8dvh,29px); line-height:1.15; margin:0}
+      #overLead{font-size:min(4vw,2.4dvh,16.5px); line-height:1.32; margin:0 auto}
+      #overOverlay .over-hero{gap:10px; min-height:0}
+      #overOverlay .over-hero img{
+        width:auto; height:min(9vw,6dvh,45px); aspect-ratio:38/45;
+      }
+      #overOverlay .over-hero b{font-size:min(5.4vw,3dvh,22px); overflow-wrap:break-word}
+      #overOverlay .final-stats{
+        margin:0; gap:clamp(4px,1.4vw,10px);
+      }
+      #overOverlay .final-stats div{
+        container-type:inline-size; min-width:0;
+        padding:clamp(4px,1dvh,10px) 3px clamp(4px,.9dvh,7px);
+      }
+      #overOverlay .final-stats .fs-ico{
+        width:min(4.6vw,2.6dvh,16px); height:min(4.6vw,2.6dvh,16px); margin-bottom:2px;
+      }
+      /* Número dimensionado pelo cartão: 137.879, 1.031.281 e
+         "9 · Nv 19" cabem sempre, sem vazar para o vizinho. */
+      #overOverlay .final-stats b{
+        font-size:clamp(10px,17.5cqw,25px); line-height:1.15;
+        white-space:nowrap; letter-spacing:0; margin-bottom:2px;
+      }
+      #overOverlay .final-stats .fs-lbl{
+        font-size:clamp(7.5px,11cqw,11px); letter-spacing:.6px; line-height:1.25;
+        overflow-wrap:break-word;
+      }
+      /* A caixa de salvar/compartilhar ocupa o espaço que sobra e
+         é a prévia da imagem que encolhe — nunca os botões. */
+      #overOverlay .rank-save{
+        flex:1 1 auto; min-height:0; width:100%;
+        display:flex; flex-direction:column; justify-content:center;
+        padding:clamp(6px,1.4dvh,14px) clamp(8px,2vw,16px);
+      }
+      #overOverlay .rank-save label{
+        flex:none; margin:0 0 clamp(4px,1dvh,9px);
+        font-size:min(4.6vw,2.6dvh,17px); letter-spacing:2px;
+      }
+      #overOverlay .rank-save-row{flex:none; gap:clamp(6px,1.2dvh,10px)}
+      #overOverlay .rank-input{
+        min-height:clamp(42px,7dvh,58px);
+        font-size:min(5.6vw,3dvh,22px); padding:6px 12px; min-width:0;
+      }
+      #overOverlay .rank-save-btn{
+        min-height:clamp(42px,7dvh,58px);
+        font-size:min(4.6vw,2.8dvh,18px); padding:6px 12px;
+        white-space:normal; line-height:1.25;
+      }
+      #overOverlay .rank-save-status{
+        flex:none; margin:clamp(3px,.8dvh,8px) auto 0;
+        font-size:min(4.2vw,2.5dvh,16.5px); line-height:1.3;
+        overflow-wrap:break-word;
+      }
+      #overOverlay .rank-share-box{
+        flex:1 1 auto; min-height:0; width:100%;
+        justify-content:center; gap:clamp(5px,1.1dvh,10px); margin-top:0;
+      }
+      #overOverlay .rank-share-preview{
+        flex:0 1 auto; min-height:44px;
+        height:min(38vw,21dvh,150px); max-width:100%;
+      }
+      #overOverlay .rank-share-btn{
+        flex:none; min-height:clamp(44px,7dvh,56px);
+        font-size:min(4.2vw,2.7dvh,16px); padding:7px 14px;
+        white-space:normal; line-height:1.25;
+      }
+      #overOverlay .rank-share-fallback{flex:none; gap:8px}
+      #overOverlay .rank-fallback-btn{
+        min-height:clamp(44px,7dvh,56px);
+        font-size:min(4vw,2.6dvh,14.5px); padding:7px 10px;
+      }
+      #overOverlay .rank-share-hint{
+        flex:none; font-size:min(4vw,2.4dvh,15px); line-height:1.3;
+        overflow-wrap:break-word;
+      }
+      /* JOGAR DE NOVO, RANKING e MENU numa fileira só, sempre
+         visíveis embaixo, sem cobrir a frase de compartilhamento. */
+      #overOverlay .btn-row{
+        flex:none; flex-wrap:nowrap; width:100%;
+        gap:clamp(5px,1.6vw,12px); margin-top:0; padding-top:0;
+      }
+      #overOverlay .btn-row .big-btn{flex:1.35 1 0; min-width:0}
+      #overOverlay .btn-row .ghost-btn{flex:1 1 0; min-width:0}
+      #overOverlay .btn-row .big-btn,
+      #overOverlay .btn-row .ghost-btn{
+        min-height:clamp(44px,7dvh,52px);
+        font-size:min(3.9vw,2.5dvh,14px); letter-spacing:.6px;
+        padding:6px 6px; white-space:normal; line-height:1.25;
+        overflow-wrap:break-word;
+      }
+
+      /* ----- Ranking, multiplayer, pausa e saída ----- */
+      .rank-card{min-height:0}
+      .rank-list{min-height:0}
+      .rank-card .lead{font-size:min(3.8vw,2.4dvh,16px); line-height:1.35}
+      .rank-card .btn-row{flex-wrap:nowrap; width:100%; gap:8px}
+      .rank-card .btn-row button{flex:1 1 0; min-width:0; white-space:normal; line-height:1.25;
+        font-size:min(3.9vw,2.5dvh,14px); padding:8px 8px}
+      .rank-row{grid-template-columns:40px minmax(0,1fr) auto}
+      .rank-score{min-width:0}
+      .rank-score b{white-space:nowrap; font-size:min(5vw,3dvh,21px)}
+      .mp-card{max-height:100%; min-height:0; overflow:hidden}
+      .mp-view{gap:clamp(6px,1.5dvh,14px); min-height:0}
+      .mp-note,.mp-status{font-size:min(4.2vw,2.6dvh,15.5px); line-height:1.38; overflow-wrap:break-word}
+      .mp-code{font-size:min(13vw,8dvh,64px); max-width:100%}
+      .mp-input{font-size:min(10vw,6.5dvh,46px); max-width:100%}
+      .mp-view .big-btn,.mp-view .ghost-btn{
+        min-height:clamp(42px,7dvh,54px); font-size:min(4.2vw,2.6dvh,14px);
+      }
+      #pauseOverlay .btn-row,#quitOverlay .btn-row,#mpWaitOverlay .btn-row{
+        flex-direction:column; align-items:stretch; width:min(340px,100%); margin-inline:auto;
+      }
+      #pauseOverlay .btn-row button,#quitOverlay .btn-row button,#mpWaitOverlay .btn-row button{
+        width:100%; white-space:normal; line-height:1.25;
+        min-height:clamp(42px,7dvh,54px); font-size:min(4.4vw,2.7dvh,14px);
+      }
+
+      /* ----- Celular em retrato com a barra do navegador ----- */
+      @media (max-width:700px) and (orientation:portrait){
+        header{gap:5px; padding:3px 6px}
+        .stats{gap:2px}
+        .stat b{font-size:min(3.6vw,13px)}
+        .stat span{font-size:min(2.3vw,8px); letter-spacing:.3px}
+        .hud-btns{gap:4px}
+        .px-btn{min-width:32px; min-height:32px; padding:3px 4px}
+        #expbar{padding:3px 6px}
+        .overlay{padding:max(5px, env(safe-area-inset-top,0px)) 5px
+                         max(5px, env(safe-area-inset-bottom,0px)) 5px}
+        #levelOverlay .card{padding:6px}
+        /* Duas colunas: ícone em cima e texto na largura inteira do
+           cartão, com fontes proporcionais ao cartão (cqw). Assim
+           CONGELAMENTO cabe numa linha e a descrição inteira cabe
+           na altura, mesmo com a barra do navegador visível. */
+        #levelOverlay .choice{
+          flex-direction:column; align-items:flex-start; justify-content:center;
+          padding:7px 9px; gap:clamp(2px,.7dvh,6px);
+        }
+        #levelOverlay .choice .glyph{
+          width:min(11.5vw,7dvh,52px); height:min(11.5vw,7dvh,52px);
+          min-width:32px; min-height:32px; align-self:flex-start;
+        }
+        #levelOverlay .choice .body{width:100%; flex:none; gap:clamp(1px,.5dvh,5px)}
+        #levelOverlay .choice .kind{font-size:clamp(8px,5.4cqw,11px); letter-spacing:.5px}
+        #levelOverlay .choice .name{font-size:clamp(10.5px,7.4cqw,20px); letter-spacing:.2px}
+        #levelOverlay .choice .pips{font-size:clamp(9px,6cqw,13px); letter-spacing:2.5px}
+        #levelOverlay .choice .desc{font-size:clamp(10.5px,6.9cqw,16px); line-height:1.3}
+        #overOverlay .card{padding:7px 8px}
+        #overOverlay .final-stats{gap:5px}
+        .char-grid{gap:5px}
+        .rank-row{grid-template-columns:36px minmax(0,1fr) auto; gap:7px; padding:6px 7px}
+        .rank-pos{width:32px; height:32px; font-size:13.5px}
+        #ultHud{
+          width:min(19vw,11dvh,82px); height:min(19vw,11dvh,82px);
+          right:10px; bottom:max(10px, env(safe-area-inset-bottom,0px));
+        }
+        #banner{width:min(94vw,640px)}
+        #banner .big{font-size:min(5.4vw,3.2dvh,23px)}
+        #banner .sub{font-size:min(4vw,2.5dvh,16px)}
+      }
+
+      /* ----- Paisagem baixa / janela curta ----- */
+      @media (max-height:560px){
+        #levelOverlay .choice .glyph{width:min(11vw,13dvh,64px); height:min(11vw,13dvh,64px); min-width:32px; min-height:32px}
+        #overOverlay .over-hero img{height:min(7vw,7dvh,36px)}
+        #overOverlay .rank-share-preview{height:min(30vw,24dvh,110px); min-height:40px}
+        .arcade-item{min-height:clamp(34px,8dvh,44px)}
+      }
     </style>
   </head>
   <body class="in-menu">
