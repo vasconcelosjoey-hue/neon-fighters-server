@@ -3246,7 +3246,7 @@
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens que cortam na ida, giram como serra e voltam ainda mais fortes.',
-        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes frequentes imunes a projéteis e slashes largos perfurantes em área.',
+        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes frequentes protegidos de tiros e de ataques curtos, com empurrão que causa dano em área ampla ao chegar, e slashes largos perfurantes.',
         weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.09, rate:0.84,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
@@ -5412,7 +5412,9 @@
         /* ERIC — ROBÔ EVANGELION: transformado por 10 segundos,
            só um pouco maior que o Eric humano. Anda 55% mais
            rápido e ataca com SLASHES: de perto, dá um DASH até o
-           inimigo cortando tudo no caminho (área + perfuração);
+           inimigo cortando tudo no caminho (área + perfuração) e,
+           ao chegar, solta um EMPURRÃO que causa dano numa área
+           considerável ao redor, jogando a horda para longe;
            de longe, envia três slashes perfurantes que também
            ferem em área ao acertar. Ao acabar, volta a ser humano
            (o desenho e a velocidade leem o ultActive). */
@@ -5444,11 +5446,14 @@
           u.dashCd = 0.39;
           u.dashVx = segX / u.dashT;
           u.dashVy = segY / u.dashT;
-          /* Imune aos projéteis vermelhos durante todo o dash
-             (e um respiro logo depois): dashGraceT é conferido
-             na colisão dos tiros inimigos, em updateBullets. */
-          u.dashGraceT = 0.36;
-          p.invuln = Math.max(p.invuln, 0.36);
+          /* Protegido durante todo o dash e por um respiro ao
+             chegar perto do inimigo: dashGraceT desfaz os tiros
+             vermelhos (conferido em updateBullets) e p.invuln
+             barra o ataque curto de contato (hurtPlayer). O
+             respiro termina antes do próximo dash, para o robô
+             não ficar invulnerável a ultimate inteira. */
+          u.dashGraceT = 0.45;
+          p.invuln = Math.max(p.invuln, 0.45);
           p.face = Math.cos(dashA) >= 0 ? 1 : -1;
           G.slashes.push({ x: p.x, y: p.y, a: dashA, r: 235,
             life: 0.30, color: '#b388ff', full: false });
@@ -5488,9 +5493,52 @@
               damageCrate(dcr, 72 * pw.dmg);
             }
           }
-          G.shake = Math.max(G.shake, 4);
-          AudioSys.noise(0.14, 0.20, 0, 7200);
+          /* EMPURRÃO DO DASH: ao chegar, o robô solta uma onda
+             de impacto de área considerável (raio bem maior que
+             o corte do caminho). Quem está ao redor leva dano
+             do empurrão — mais forte perto do robô, menor na
+             borda — e é jogado para longe, abrindo espaço para
+             ele não ficar cercado pelo ataque curto. Chefes
+             levam o dano (reduzido, como em toda ultimate) e só
+             um empurrão pequeno; elites são empurrados menos. */
+          var pushR = 350;
+          G.rings.push({ x: destX, y: destY, r: 26,
+            maxR: pushR, life: 0.46, color: '#ff8a3d' });
+          G.rings.push({ x: destX, y: destY, r: 14,
+            maxR: pushR * 0.62, life: 0.38, color: '#b388ff' });
+          burst(destX, destY, '#ff8a3d', 18, 380);
+          for (i = G.enemies.length - 1; i >= 0; i--) {
+            var pe = G.enemies[i];
+            if (pe.dead || pe.hp <= 0) continue;
+            var pushD = Math.hypot(pe.x - destX, pe.y - destY);
+            if (pushD >= pushR + pe.r) continue;
+            var pushFall = clamp(1 - pushD / pushR, 0, 1);
+            var pushA2 = pushD > 1
+              ? Math.atan2(pe.y - destY, pe.x - destX) : dashA;
+            if (!pe.boss) {
+              pe.slowT = Math.max(pe.slowT, 0.55);
+              pe.slowFactor = Math.min(pe.slowFactor || 1, 0.5);
+            } else {
+              pe.kx += Math.cos(pushA2) * 150 * pushFall;
+              pe.ky += Math.sin(pushA2) * 150 * pushFall;
+            }
+            var pushKnock = 1150 * (0.55 + 0.45 * pushFall) *
+              (pe.elite ? 0.6 : 1);
+            damageEnemy(pe, 32 * pw.dmg * (0.65 + 0.35 * pushFall),
+              Math.cos(pushA2) * pushKnock,
+              Math.sin(pushA2) * pushKnock, '#ffb03d');
+          }
+          for (i = G.crates.length - 1; i >= 0; i--) {
+            var pcr = G.crates[i];
+            if (dist2(destX, destY, pcr.x, pcr.y) <
+                (pushR + pcr.r) * (pushR + pcr.r)) {
+              damageCrate(pcr, 32 * pw.dmg);
+            }
+          }
+          G.shake = Math.max(G.shake, 5);
+          AudioSys.noise(0.16, 0.22, 0, 5200);
           AudioSys.tone(1180, 0.14, 'sawtooth', 0.10, 0, 260);
+          AudioSys.tone(190, 0.18, 'triangle', 0.14, 0, 70);
         } else {
           /* SLASHES A DISTÂNCIA: três lâminas de energia largas,
              perfurantes (atravessam a fila inteira) e com dano em
