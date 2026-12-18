@@ -5761,7 +5761,7 @@
           G.powerTimers.mine = Math.min(G.powerTimers.mine, 0.5);
         }),
       powerDef('turret', 'Torreta temporária', 5, '#a8b6cc', 'turret',
-        'Torreta surge e atira por alguns segundos.',
+        'Surge 1 torreta por nível no chão (Nv 5 = 5 torretas), atirando nos inimigos próximos por alguns segundos.',
         function (lvl) {
           G.stats.turretLvl = lvl;
           G.powerTimers.turret = Math.min(G.powerTimers.turret, 0.6);
@@ -6281,13 +6281,34 @@
       }
       burst(mine.x, mine.y, '#ffb03d', 6, 110);
     }
-    function spawnTurret() {
-      var p = G.player, lvl = G.stats.turretLvl;
+    /* Torreta temporária: igual ao Clone, 1 torreta por nível —
+       nível 5 são 5 torretas fixas no chão ao redor do dono.
+       O grupo novo substitui o anterior do mesmo herói, então
+       nunca passa do nível na tela. O dano de cada torreta é
+       reduzido conforme a quantidade (fator (1 + 1/nível) / 2),
+       para o conjunto crescer forte sem apagar a horda sozinho:
+       o total vai de 1x no Nv 1 a 3x no Nv 5. */
+    function spawnTurrets() {
+      var p = G.player, lvl = clamp(G.stats.turretLvl, 1, 5);
+      var owner = G._ctx;
+      for (var i = G.turrets.length - 1; i >= 0; i--) {
+        if (G.turrets[i].owner === owner) G.turrets.splice(i, 1);
+      }
       var dur = (7 + lvl * 0.8) * G.stats.durationMul;
-      G.turrets.push({ x: clamp(p.x + rand(-70, 70), 50, ARENA - 50),
-        y: clamp(p.y + rand(-70, 70), 50, ARENA - 50), r: 23,
-        owner: G._ctx, lvl: lvl, t: dur, maxT: dur, shootCd: 0.35, angle: p.aim });
-      burst(p.x, p.y, '#a8b6cc', 14, 180);
+      var dmgFactor = (1 + 1 / lvl) / 2;
+      for (var slot = 0; slot < lvl; slot++) {
+        var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
+        var tx = clamp(p.x + Math.cos(a) * 122, 50, ARENA - 50);
+        var ty = clamp(p.y + Math.sin(a) * 90, 50, ARENA - 50);
+        G.turrets.push({ x: tx, y: ty, r: 23,
+          owner: owner, lvl: lvl, count: lvl, dmgFactor: dmgFactor,
+          t: dur, maxT: dur, shootCd: 0.3 + slot * 0.12, angle: p.aim });
+        burst(tx, ty, '#a8b6cc', 14, 180);
+      }
+      G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 150,
+        life: 0.4, color: '#a8b6cc' });
+      floatText(p.x, p.y - 52,
+        lvl > 1 ? lvl + ' TORRETAS!' : 'TORRETA!', '#d8e2f2', true);
     }
     /* Clone temporário: 1 clone por nível — nível 5 são 5 clones
        ao mesmo tempo na tela. O grupo novo substitui o anterior
@@ -6359,7 +6380,7 @@
               y: tur.y - 12 + Math.sin(tur.angle) * 26,
               vx: Math.cos(tur.angle) * spd, vy: Math.sin(tur.angle) * spd,
               r: 5.5 * G.stats.projSizeMul,
-              dmg: (15 + tur.lvl * 8) * G.stats.dmgMul,
+              dmg: (15 + tur.lvl * 8) * (tur.dmgFactor || 1) * G.stats.dmgMul,
               pierce: tur.lvl >= 4 ? 1 : 0, life: 1.15, kind: 'bolt',
               color: '#d8e2f2', hitSet: tur.lvl >= 4 ? [] : null,
               owner: tur.owner });
@@ -6546,7 +6567,7 @@
         if (G.stats.turretLvl > 0) {
           G.powerTimers.turret -= dt;
           if (G.powerTimers.turret <= 0) {
-            spawnTurret();
+            spawnTurrets();
             G.powerTimers.turret = Math.max(7, 15 - G.stats.turretLvl * 1.3);
           }
         }
@@ -10936,7 +10957,7 @@
               return [Math.round(m.x), Math.round(m.y), mpRound(m.arm, 2)];
             }),
           turrets: (G.turrets || []).filter(function (t) { return near(t.x, t.y, 1550); })
-            .slice(0, 8).map(function (t) {
+            .slice(0, 12).map(function (t) {
               return [Math.round(t.x), Math.round(t.y),
                 mpRound(t.angle || 0, 3), mpRound(t.t, 2), mpRound(t.maxT || 1, 2)];
             }),
