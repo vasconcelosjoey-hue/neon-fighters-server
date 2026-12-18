@@ -1954,7 +1954,7 @@
       <section class="overlay" id="rankOverlay" aria-label="Ranking online do NEON FIGHTERS">
         <div class="card rank-card">
           <h2>RANKING</h2>
-          <p class="lead">Até 100 nomes, da maior pontuação para a menor, em qualquer aparelho.</p>
+          <p class="lead">Até 100 resultados, da maior pontuação para a menor, em qualquer aparelho. O mesmo nome pode aparecer quantas vezes quiser: cada partida salva é um resultado próprio, sem substituir nenhum outro.</p>
           <p class="rank-status" id="rankStatus" aria-live="polite"></p>
           <div class="rank-list" id="rankList" role="list" aria-label="Ranking com até 100 nomes, da maior pontuação para a menor"></div>
           <div class="btn-row">
@@ -4585,8 +4585,8 @@
         AudioSys.noise(0.2, 0.2, 0, 3200); AudioSys.tone(880, 0.16, 'sawtooth', 0.1, 0, 140);
         return;
       }
-      if (c.weaponType === 'plasma') { firePlasma(lvl); return; }
-      if (c.weaponType === 'blades') { fireBlades(lvl); return; }
+      if (c.weaponType === 'plasma') { firePlasma(lvl, true); return; }
+      if (c.weaponType === 'blades') { fireBlades(lvl, true); return; }
     }
 
     /* ----- Ultimate AUTOMÁTICA: carrega com as cristais verdes e,
@@ -5000,16 +5000,20 @@
       AudioSys.shoot('nova');
     }
 
-    function fireBlades(lvlOverride) {
+    function fireBlades(lvlOverride, isBasic) {
       /* ERIC — 1: uma engrenagem que vai e volta · 2: duas em V ·
          3: três em leque com retorno rápido · 4: quatro + uma
-         guarda atrás dele · 5: seis engrenagens gigantes douradas. */
+         guarda atrás dele · 5: seis engrenagens gigantes douradas.
+         Powerups incidem igual aos outros personagens: Projéteis
+         adiciona engrenagens no ataque básico, e Alcance e
+         Perfuração alongam a ida dela antes do retorno (perfurar
+         ela já perfura todos, então o efeito vira distância). */
       var p = G.player, lvl = lvlOverride || G.weapons.blades;
       var target = nearestAutoTarget(p.x, p.y, 900 * G.stats.rangeMul);
       if (!target) return;
       var base = Math.atan2(target.y - p.y, target.x - p.x);
       var maxed = lvl >= 5;
-      var count = [1, 2, 3, 4, 6][lvl - 1] + (lvlOverride ? 0 : G.stats.extraProj);
+      var count = [1, 2, 3, 4, 6][lvl - 1] + (isBasic ? G.stats.extraProj : 0);
       function gear(a, dmgMul, rMul) {
         var spd = 550 * G.stats.projSpeedMul;
         G.bullets.push({
@@ -5019,13 +5023,14 @@
           pierce: 999, life: maxed ? 2.9 : 2.4, kind: 'gear',
           color: maxed ? '#ffd166' : '#ff8a3d',
           fastReturn: lvl >= 3,
+          outTime: 0.55 * G.stats.rangeMul + G.stats.pierceBonus * 0.05,
           hitSet: [], age: 0, returning: false, spin: Math.random() * 6
         });
       }
       for (var i = 0; i < count; i++) {
         gear(base + (i - (count - 1) / 2) * (maxed ? 0.30 : 0.34));
       }
-      if (lvl === 4 && !lvlOverride) gear(base + Math.PI, 0.75, 0.9);
+      if (lvl === 4) gear(base + Math.PI, 0.75, 0.9); /* guarda atrás dele */
       AudioSys.shoot('nova');
     }
 
@@ -5048,7 +5053,7 @@
       AudioSys.shoot('bolt');
     }
 
-    function firePlasma(lvlOverride) {
+    function firePlasma(lvlOverride, isBasic) {
       /* STELLA — 1: uma bolha que estoura em área · 2: duas
          bolhas · 3: leque de três · 4: leque + mini-bolhas ao
          redor dela · 5: cinco bolhas gigantes douradas/rosas. */
@@ -5059,7 +5064,8 @@
       var baseA = Math.atan2(target.y - p.y, target.x - p.x);
       var d = Math.hypot(target.x - p.x, target.y - p.y) || 1;
       var spd = 410 * G.stats.projSpeedMul;
-      var shots = [1, 2, 3, 3, 5][lvl - 1] + (lvlOverride ? 0 : G.stats.extraProj);
+      /* Projéteis adiciona bolhas no ataque básico, igual aos outros. */
+      var shots = [1, 2, 3, 3, 5][lvl - 1] + (isBasic ? G.stats.extraProj : 0);
       for (var i = 0; i < shots; i++) {
         var a = baseA + (i - (shots - 1) / 2) * (maxed ? 0.19 : 0.17);
         G.bullets.push({
@@ -5674,7 +5680,7 @@
          '★ +1 projétil ou arco no ataque básico.'],
         function (lvl) { G.stats.extraProj = lvl; }),
       powerDef('pierce', 'Perfuração', 5, '#8fc3d8', 'pierce',
-        'Ataque básico atravessa +1 inimigo; no chute, o arco fica maior.',
+        'Ataque básico atravessa +1 inimigo; no chute o arco fica maior e a engrenagem vai mais longe.',
         function (lvl) { G.stats.pierceBonus = lvl; }),
       powerDef('magnet', 'Ímã', 5, '#d9a441', 'magnet',
         'Puxa cristais de EXP de mais longe.',
@@ -7010,7 +7016,41 @@
         if (b.kind === 'blade' || b.kind === 'gear') {
           b.age += dt;
           b.spin += dt * 22;
-          if (b.age > 0.55) {
+          /* RICOCHETE DA ENGRENAGEM (Eric): ao bater, ela desvia e
+             persegue o próximo inimigo até acertar — sem isso ela
+             só atravessava a fila e voltava, e o ricochete não
+             aparecia nem rendia acerto extra. Se o alvo cair antes,
+             procura outro; sem outro por perto, o ricochete é
+             devolvido em vez de se perder. */
+          if (b.kind === 'gear' && b.ricochetTarget) {
+            b.ricochetT = (b.ricochetT || 0) + dt;
+            var rt = b.ricochetTarget;
+            if (rt.dead || rt.hp <= 0) {
+              rt = findRicochetTarget(b, 560);
+              if (rt) { b.ricochetTarget = rt; b.ricochetT = 0; }
+              else {
+                b.ricochetTarget = null;
+                b.ricochet++;
+                b.age = Math.max(b.age, b.outTime || 0.55);
+              }
+            }
+            if (b.ricochetTarget && b.ricochetT > 1.25) {
+              b.ricochetTarget = null;
+              b.age = Math.max(b.age, b.outTime || 0.55);
+            } else if (b.ricochetTarget) {
+              var rWant = Math.atan2(rt.y - b.y, rt.x - b.x);
+              var rCur = Math.atan2(b.vy, b.vx);
+              var rDiff = rWant - rCur;
+              while (rDiff > Math.PI) rDiff -= Math.PI * 2;
+              while (rDiff < -Math.PI) rDiff += Math.PI * 2;
+              var rNa = rCur + clamp(rDiff, -9 * dt, 9 * dt);
+              var rSpd2 = Math.max(640, Math.hypot(b.vx, b.vy));
+              b.vx = Math.cos(rNa) * rSpd2;
+              b.vy = Math.sin(rNa) * rSpd2;
+              b.returning = false;
+            }
+          }
+          if (!b.ricochetTarget && b.age > (b.outTime || 0.55)) {
             if (!b.returning) { b.returning = true; b.hitSet = []; }
             var bp = (b.cloneHome && b.cloneHome.t > 0 &&
               G.clones.indexOf(b.cloneHome) >= 0) ? b.cloneHome : G.player;
@@ -7119,6 +7159,10 @@
                 if (kNext) {
                   b.ricochet--; b.dmg *= 0.85;
                   b.life = Math.max(b.life, 0.85);
+                  G.bolts.push({ x1: b.x, y1: b.y - 10,
+                    x2: kNext.x, y2: kNext.y - 10,
+                    life: 0.18, color: '#7fd8ff' });
+                  burst(b.x, b.y, '#7fd8ff', 7, 180);
                   var kAng = Math.atan2(kNext.y - b.y, kNext.x - b.x);
                   var kSpd = Math.max(780, Math.hypot(b.vx, b.vy));
                   b.vx = Math.cos(kAng) * kSpd;
@@ -7141,6 +7185,10 @@
                   if (bNext) {
                     b.ricochet--; b.dmg *= 0.85;
                     b.life = Math.max(b.life, 0.9);
+                    G.bolts.push({ x1: b.x, y1: b.y - 10,
+                      x2: bNext.x, y2: bNext.y - 10,
+                      life: 0.18, color: '#7fd8ff' });
+                    burst(b.x, b.y, '#7fd8ff', 7, 180);
                     var bAng = Math.atan2(bNext.y - b.y, bNext.x - b.x);
                     var bSpd = Math.max(460, Math.hypot(b.vx, b.vy));
                     b.vx = Math.cos(bAng) * bSpd;
@@ -7159,21 +7207,36 @@
                   (b.vy / bl) * 150 * (b.knockMul || 1), b.color);
                 burst(b.x, b.y, b.color, 4, 150);
                 var ricocheted = false;
+                if (b.ricochetTarget === e) b.ricochetTarget = null;
                 if (b.basic && b.ricochet > 0) {
                   if (!b.hitSet) b.hitSet = [];
                   if (b.hitSet.indexOf(e) < 0) b.hitSet.push(e);
-                  var rNext = findRicochetTarget(b, 390);
+                  /* A engrenagem procura mais longe: ela tem a
+                     janela curta de ida e volta do bumerangue. */
+                  var rNext = findRicochetTarget(b,
+                    b.kind === 'gear' ? 560 : 390);
                   if (rNext) {
                     b.ricochet--;
                     b.dmg *= 0.85;
-                    b.life = Math.max(b.life, b.kind === 'gear' ? 1.3 : 0.75);
+                    b.life = Math.max(b.life, b.kind === 'gear' ? 1.6 : 0.75);
                     var rAng = Math.atan2(rNext.y - b.y, rNext.x - b.x);
-                    var rSpd = Math.max(520, bl);
+                    var rSpd = Math.max(b.kind === 'gear' ? 640 : 520, bl);
                     b.vx = Math.cos(rAng) * rSpd;
                     b.vy = Math.sin(rAng) * rSpd;
-                    /* Engrenagem ricocheteada volta a voar para
-                       fora antes de retornar ao dono/clone. */
-                    if (b.kind === 'gear') { b.age = 0; b.returning = false; }
+                    if (b.kind === 'gear') {
+                      /* Desvia perseguindo o próximo inimigo e só
+                         retorna ao dono/clone depois de acertar. */
+                      b.age = 0; b.returning = false;
+                      b.ricochetTarget = rNext; b.ricochetT = 0;
+                      b.outTime = Math.min(1.1, Math.max(b.outTime || 0.55,
+                        Math.hypot(rNext.x - b.x, rNext.y - b.y) / rSpd + 0.2));
+                    }
+                    /* Efeito visível do ricochete em qualquer arma:
+                       raio azul do ponto do acerto ao próximo alvo. */
+                    G.bolts.push({ x1: b.x, y1: b.y - 10,
+                      x2: rNext.x, y2: rNext.y - 10,
+                      life: 0.18, color: '#7fd8ff' });
+                    burst(b.x, b.y, '#7fd8ff', 7, 180);
                     ricocheted = true;
                   }
                 }
@@ -11462,7 +11525,14 @@
        do servidor e ACRESCENTAR os resultados novos a esta lista
        (união, nunca substituição) antes do deploy.
        ============================================================ */
+    /* Nomes iguais são permitidos sem limite: cada resultado é
+       uma linha própria, ordenada só pela pontuação. Nenhum
+       salvamento substitui outro resultado, mesmo com o mesmo
+       nome — nem aqui, nem na mescla, nem na restauração. */
     var RANK_SEED = [
+      { name: 'JOEY', score: 1031281, kills: 6756, phase: 15,
+        level: 0, time: 0, character: 'MARJORY',
+        date: '2026-12-17T15:00:00.000Z' },
       { name: 'JOEY', score: 1026922, kills: 5502, phase: 21,
         level: 0, time: 0, character: 'MABELLY',
         date: '2026-12-18T01:47:25.934Z' }
@@ -11470,7 +11540,7 @@
     var rankState = {
       returnTo: 'menu', loading: false, loadPromise: null,
       saving: false, pending: null, saved: false, savedKey: '',
-      entries: null, seedRestoreTried: {},
+      entries: null, seedRestoreTried: {}, known: [], restoreTried: {},
       shareFile: null, shareBlob: null, shareUrl: '',
       shareName: '', sharePosition: 0, shareUsed: false,
       shareGen: 0, sharing: false
@@ -11625,6 +11695,79 @@
         }).catch(function () { /* tenta de novo na próxima abertura */ });
       });
     }
+    /* União perpétua na sessão: todo resultado que o jogo já viu
+       (base permanente + servidor + salvamentos) fica guardado em
+       memória. Se o servidor voltar sem algum deles (reinício ou
+       deploy no plano gratuito), o resultado continua na tela e
+       é devolvido ao servidor automaticamente — nunca some e
+       nunca é substituído por outro, mesmo com o mesmo nome.
+       A identidade é por resultado (id do servidor ou assinatura
+       completa), nunca só pelo nome, e repetições idênticas
+       contam pela quantidade: dois resultados iguais são dois. */
+    function rankCountBySignature(entries) {
+      var counts = {};
+      (entries || []).forEach(function (e) {
+        var sig = rankSignature(e);
+        counts[sig] = (counts[sig] || 0) + 1;
+      });
+      return counts;
+    }
+    function rankAbsorb(serverEntries) {
+      var server = serverEntries || [];
+      var serverCounts = rankCountBySignature(server);
+      /* Resultados conhecidos que faltam no servidor agora. */
+      var seenCounts = {};
+      var missing = [];
+      rankState.known.forEach(function (e) {
+        var sig = rankSignature(e);
+        seenCounts[sig] = (seenCounts[sig] || 0) + 1;
+        if (seenCounts[sig] > (serverCounts[sig] || 0)) missing.push(e);
+      });
+      /* Devolve os que faltam (uma tentativa por resultado até
+         ele reaparecer no servidor; aí a marca é limpa). */
+      missing.forEach(function (entry) {
+        var key = rankSignature(entry) + '|' + String(entry.date || '');
+        if (rankState.restoreTried[key]) return;
+        rankState.restoreTried[key] = true;
+        rankRequest('POST', {
+          name: entry.name, nickname: entry.name,
+          score: entry.score, points: entry.score,
+          kills: entry.kills, phase: entry.phase,
+          character: entry.character, mode: 'solo',
+          time: entry.time, tempo: entry.time,
+          level: entry.level, nivel: entry.level,
+          date: entry.date, createdAt: entry.date
+        }).catch(function () { /* tenta de novo na próxima leitura */ });
+      });
+      server.forEach(function (e) {
+        var prefix = rankSignature(e) + '|';
+        Object.keys(rankState.restoreTried).forEach(function (key) {
+          if (key.indexOf(prefix) === 0) delete rankState.restoreTried[key];
+        });
+      });
+      /* Exibição = servidor + conhecidos que faltam + base
+         permanente, sempre ordenado pela pontuação. */
+      var display = rankMergePermanent(server.concat(missing));
+      /* Memória da sessão vira a união completa (sem perder
+         nenhum resultado já visto, mesmo nome repetido). */
+      var knownCounts = rankCountBySignature(rankState.known);
+      var displayCounts = {};
+      var union = [];
+      display.forEach(function (e) {
+        var sig = rankSignature(e);
+        displayCounts[sig] = (displayCounts[sig] || 0) + 1;
+        union.push(e);
+      });
+      rankState.known.forEach(function (e) {
+        var sig = rankSignature(e);
+        if ((knownCounts[sig] || 0) > (displayCounts[sig] || 0)) {
+          knownCounts[sig]--;
+          union.push(e);
+        }
+      });
+      rankState.known = rankSort(union);
+      return display;
+    }
     function rankFormatDate(value) {
       if (!value) return 'sem data';
       var d = new Date(value);
@@ -11721,7 +11864,7 @@
         var entries = rankEntriesFrom(data);
         if (!entries) throw new Error('resposta inesperada do servidor');
         rankRestorePermanent(entries);
-        entries = rankMergePermanent(entries);
+        entries = rankAbsorb(entries);
         rankState.entries = entries;
         if (!silent || $('rankOverlay').classList.contains('show')) {
           if (!entries.length) {
@@ -12220,9 +12363,14 @@
         $('rankSaveBox').classList.add('saved');
         var entries = rankEntriesFrom(data);
         var position = rankNum(data && (data.rank != null ? data.rank : data.position));
+        if (!entries && entry) {
+          /* Sem lista na resposta: o resultado salvo entra na
+             união da sessão para nunca ser perdido nem trocado. */
+          rankState.known = rankSort(rankState.known.concat([entry]));
+        }
         if (entries) {
           rankRestorePermanent(entries);
-          entries = rankMergePermanent(entries);
+          entries = rankAbsorb(entries);
           rankState.entries = entries;
           /* A colocação exibida segue a pontuação: se o resultado
              está na lista ordenada, a posição dela prevalece. */
