@@ -2838,8 +2838,8 @@
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
       { id:'brutus', name:'JOEY', role:'Energia Neon', weapon:'Garra Energética', range:'Curto alcance',
         trait:'Energia verde neon em fragmentos rápidos e brutais de perto.',
-        ultName:'GARRA NEON TOTAL', ultDesc:'Garras verdes em 360° que limpam a área ao redor.',
-        weaponType:'shotgun', icon:'can', ultIcon:'ultClaw', hp:168, speed:208, dmgMul:1, crit:0.02, rate:0.82,
+        ultName:'CHUVA ÁCIDA DE ENERGÉTICO', ultDesc:'Levita sob uma chuva ácida que corrói e deixa a horda lenta ao redor.',
+        weaponType:'shotgun', icon:'can', ultIcon:'ultAcidRain', hp:168, speed:208, dmgMul:1, crit:0.02, rate:0.82,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
       { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Chutes Giratórios', range:'Curto alcance',
@@ -2862,8 +2862,8 @@
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens e peças que vão e voltam cortando a horda.',
-        ultName:'TURBO DA OFICINA', ultDesc:'Pneus em alta rotação que limpam tudo ao redor.',
-        weaponType:'blades', icon:'gear', ultIcon:'ultMoto', hp:126, speed:260, dmgMul:1, crit:0.07, rate:0.88,
+        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes e slashes perfurantes em área.',
+        weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.07, rate:0.88,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
     ];
@@ -2939,6 +2939,7 @@
       /* JOEY: lata de energético genérica (sem marca) / garra abstrata */
       can:'<path d="M22 12h20l2 6v34l-4 6H24l-4-6V18z"/><ellipse cx="32" cy="11" rx="10" ry="4" fill="#fff"/><path d="M38 22c-5 6-8 12-9 20M46 24c-5 5-8 11-9 18M30 22c-4 6-6 12-7 19" stroke="#fff" stroke-width="4" fill="none"/>',
       ultClaw:'<path d="M14 6c10 14 12 30 8 48-8-14-11-30-8-48zM32 4c9 15 10 32 5 52C30 41 28 23 32 4zM50 6c7 15 7 31 1 48-6-15-7-31-1-48z"/>',
+      ultAcidRain:'<path d="M25 14h14l2 5v25l-4 6H27l-4-6V19z"/><ellipse cx="32" cy="13" rx="7" ry="3" fill="#fff"/><path d="M12 8l-3 12M52 8l-3 12M8 30l-3 12M56 30l-3 12" stroke="#fff" stroke-width="4" fill="none"/><path d="M14 54c6-5 12 3 18 0s12 3 18 0" stroke="#fff" stroke-width="4" fill="none"/>',
       /* MABELLY: chute / tornado marcial com faixa */
       kick:'<path d="M8 50c14-4 24-14 30-30l8 4c-6 16-16 26-30 32z"/><path d="M38 20l14-10 6 8-12 12z"/><path d="M12 24c8-8 18-12 28-12M8 36c7-7 15-11 24-12" fill="none" stroke-width="5"/>',
       ultTornado:'<path d="M14 14h36l-4 8H18zM20 28h26l-5 8H24zM26 42h16l-6 14h-6z"/><path d="M10 52h44" stroke="#fff" stroke-width="5"/>',
@@ -2950,7 +2951,8 @@
       ultToys:'<circle cx="20" cy="18" r="8"/><circle cx="44" cy="18" r="8"/><circle cx="32" cy="30" r="15"/><circle cx="27" cy="28" r="2.5" fill="#fff"/><circle cx="37" cy="28" r="2.5" fill="#fff"/><ellipse cx="32" cy="36" rx="6" ry="4.5" fill="#fff"/><path d="M10 52h18v10H10zM36 52h18v10H36z"/>',
       /* ERIC: engrenagem / moto */
       gear:'<path d="M32 4l5 9 10-4-1 11 11 3-7 8 7 8-11 3 1 11-10-4-5 9-5-9-10 4 1-11-11-3 7-8-7-8 11-3-1-11 10 4z"/><circle cx="32" cy="32" r="9" fill="#14102e"/><circle cx="32" cy="32" r="4" fill="#fff"/>',
-      ultMoto:'<circle cx="16" cy="44" r="10" fill="none" stroke-width="6"/><circle cx="50" cy="44" r="10" fill="none" stroke-width="6"/><path d="M16 44l12-18h12l10 18M28 26l-6-10h12M40 26l4-12h8" fill="none" stroke-width="6"/>'
+      ultMoto:'<circle cx="16" cy="44" r="10" fill="none" stroke-width="6"/><circle cx="50" cy="44" r="10" fill="none" stroke-width="6"/><path d="M16 44l12-18h12l10 18M28 26l-6-10h12M40 26l4-12h8" fill="none" stroke-width="6"/>',
+      ultRobot:'<path d="M32 3l4 13h-8zM14 18l10-5 8 5 8-5 10 5-3 22-8 12H25l-8-12z"/><path d="M8 22l8 3-3 18-7-5zM56 22l-8 3 3 18 7-5z"/><circle cx="25" cy="31" r="3.5" fill="#fff"/><circle cx="39" cy="31" r="3.5" fill="#fff"/><path d="M25 46h14M32 52v8M20 60h24" stroke="#fff" stroke-width="4" fill="none"/>'
     };
     function powerIcon(id, color) {
       var art = ICON_ART[id] || ICON_ART.nova;
@@ -4601,8 +4603,13 @@
       return { lvl: 5, dmg: phaseMul, rate: 1, area: 1,
         speed: 1, size: 1, extra: 0 };
     }
-    function ultEricRadius() { return 238; }
     function ultMarjoryBeams() { return 3; }
+    /* ERIC transformado: o robô anda bem mais rápido que o humano
+       (o dash dos slashes vem por cima, em updateUltimate). */
+    function ultSpeedMulFor(charId, ultActive) {
+      return (charId === 'rex' && ultActive &&
+        ultActive.type === 'blades') ? 1.55 : 1;
+    }
     function gainUlt(v) {
       if (G.ultActive) return; /* não recarrega durante o efeito */
       if (G.ult >= G.ultMax) return;
@@ -4622,7 +4629,8 @@
       G.ult = 0;
       G.ultActive = { type: c.weaponType,
         t: ULT_DURATION, dur: ULT_DURATION,
-        tickT: 0, angle: p.aim, spin: 0, pulses: 0 };
+        tickT: 0, angle: p.aim, spin: 0, pulses: 0,
+        dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, slashSide: 1 };
       /* Solução no aperto: respiro, tiros vermelhos próximos
          apagados e a horda empurrada para longe ao ativar. */
       p.invuln = Math.max(p.invuln,
@@ -4673,19 +4681,47 @@
         }
         AudioSys.shoot('bolt');
       } else if (u.type === 'shotgun') {
-        /* JOEY — GARRA NEON TOTAL: garras em 360°, onda após onda */
-        u.angle += 0.17;
-        var clawCount = 28;
-        for (i = 0; i < clawCount; i++) {
-          a = u.angle + (i / clawCount) * Math.PI * 2 + rand(-0.03, 0.03);
-          var spd = rand(600, 760) * pw.speed;
-          G.bullets.push({ x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-            r: 7, dmg: 43 * pw.dmg, pierce: 4, life: 0.72, kind: 'energy',
-            color: i % 3 ? '#57ff6a' : '#d7ffd7', hitSet: [] });
+        /* JOEY — CHUVA ÁCIDA DE ENERGÉTICO: ele levita (desenho) e
+           a chuva cai ao redor dele, acompanhando por onde anda.
+           Quem fica debaixo dela leva dano direto, fica LENTO e o
+           ácido continua corroendo como o veneno (acúmulos), mesmo
+           depois de sair da chuva. Força própria da ultimate. */
+        var acidR = 348;
+        for (i = G.enemies.length - 1; i >= 0; i--) {
+          var ae = G.enemies[i];
+          if (ae.dead || ae.hp <= 0) continue;
+          var ad = Math.hypot(ae.x - p.x, ae.y - p.y) || 1;
+          if (ad < acidR + ae.r) {
+            ae.slowT = Math.max(ae.slowT, ae.boss ? 0.55 : 0.95);
+            ae.slowFactor = Math.min(ae.slowFactor || 1,
+              ae.boss ? 0.72 : 0.45);
+            applyPoison(ae, 1, 3.4, 11.5 * pw.dmg, G._ctx);
+            ae.poisonUlt = true;
+            damageEnemy(ae, 30 * pw.dmg,
+              ((ae.x - p.x) / ad) * 120, ((ae.y - p.y) / ad) * 120,
+              '#57ff6a');
+          }
         }
-        G.rings.push({ x: p.x, y: p.y, r: 16, maxR: 210, life: 0.34, color: '#57ff6a' });
-        G.shake = Math.max(G.shake, 3.5);
-        AudioSys.noise(0.15, 0.18, 0, 1500);
+        for (i = G.crates.length - 1; i >= 0; i--) {
+          var acr = G.crates[i];
+          if (dist2(p.x, p.y, acr.x, acr.y) <
+              (acidR + acr.r) * (acidR + acr.r)) {
+            damageCrate(acr, 30 * pw.dmg);
+          }
+        }
+        /* Respingos no chão ao redor, sem criar entidades novas */
+        for (i = 0; i < 4; i++) {
+          a = Math.random() * Math.PI * 2;
+          var splashD = Math.sqrt(Math.random()) * acidR;
+          burst(clamp(p.x + Math.cos(a) * splashD, 30, ARENA - 30),
+            clamp(p.y + Math.sin(a) * splashD, 30, ARENA - 30),
+            i % 3 ? '#57ff6a' : '#d7ffd7', 3, 130);
+        }
+        if (u.pulses % 2 === 1) {
+          G.rings.push({ x: p.x, y: p.y, r: 24, maxR: acidR,
+            life: 0.42, color: '#57ff6a' });
+        }
+        AudioSys.noise(0.16, 0.13, 0, 5200);
       } else if (u.type === 'katana') {
         /* MABELLY — CHUTE TORNADO (reforçado): giro gigante que
            fere, empurra e desacelera toda a horda ao redor; quem
@@ -4764,38 +4800,137 @@
           }
         }
       } else if (u.type === 'blades') {
-        /* ERIC — TURBO DA OFICINA (reforçado): os pneus cortam a
-           faixa do anel com dano cheio e também quem está dentro
-           do anel (sem ponto cego colado nele), empurrando a
-           horda para fora. */
-        var bladeR = ultEricRadius();
-        var band = 116;
-        for (i = G.enemies.length - 1; i >= 0; i--) {
-          var be = G.enemies[i];
-          var bd = Math.hypot(be.x - p.x, be.y - p.y) || 1;
-          if (bd < bladeR + band + be.r) {
-            var ringMul = Math.abs(bd - bladeR) < band + be.r ? 1 : 0.65;
-            if (!be.boss) be.slowT = Math.max(be.slowT, 0.5);
-            damageEnemy(be, 48 * pw.dmg * ringMul,
-              ((be.x - p.x) / bd) * 580, ((be.y - p.y) / bd) * 580, '#ffb03d');
+        /* ERIC — ROBÔ EVANGELION: transformado por 10 segundos,
+           só um pouco maior que o Eric humano. Anda 55% mais
+           rápido e ataca com SLASHES: de perto, dá um DASH até o
+           inimigo cortando tudo no caminho (área + perfuração);
+           de longe, envia três slashes perfurantes que também
+           ferem em área ao acertar. Ao acabar, volta a ser humano
+           (o desenho e a velocidade leem o ultActive). */
+        var evTarget = null, evBestD2 = 980 * 980;
+        for (i = 0; i < G.enemies.length; i++) {
+          var cand = G.enemies[i];
+          if (cand.dead || cand.hp <= 0) continue;
+          var candD2 = dist2(p.x, p.y, cand.x, cand.y);
+          if (candD2 < evBestD2) { evBestD2 = candD2; evTarget = cand; }
+        }
+        for (i = 0; i < G.crates.length; i++) {
+          var candCr = G.crates[i];
+          var candCrD2 = dist2(p.x, p.y, candCr.x, candCr.y);
+          if (candCrD2 < evBestD2) { evBestD2 = candCrD2; evTarget = candCr; }
+        }
+        var evDist = evTarget ? Math.sqrt(evBestD2) : Infinity;
+        u.slashSide = -(u.slashSide || 1);
+        if (evTarget && evDist <= 560 && !(u.dashCd > 0) && !(u.dashT > 0)) {
+          /* DASH de aproximação: para a ~72px do alvo e corta a
+             faixa inteira do caminho, sem ponto cego. */
+          var dashA = Math.atan2(evTarget.y - p.y, evTarget.x - p.x);
+          var travel = Math.max(0, Math.min(evDist - 72, 430));
+          var destX = clamp(p.x + Math.cos(dashA) * travel, 34, ARENA - 34);
+          var destY = clamp(p.y + Math.sin(dashA) * travel, 34, ARENA - 34);
+          var segX = destX - p.x, segY = destY - p.y;
+          var segLen2 = segX * segX + segY * segY;
+          u.dashT = 0.17;
+          u.dashCd = 0.78;
+          u.dashVx = segX / u.dashT;
+          u.dashVy = segY / u.dashT;
+          p.invuln = Math.max(p.invuln, 0.30);
+          p.face = Math.cos(dashA) >= 0 ? 1 : -1;
+          G.slashes.push({ x: p.x, y: p.y, a: dashA, r: 235,
+            life: 0.30, color: '#b388ff', full: false });
+          G.slashes.push({ x: destX, y: destY,
+            a: dashA + u.slashSide * 0.55, r: 265,
+            life: 0.34, color: '#ff8a3d', full: false });
+          burst(p.x, p.y, '#b388ff', 12, 260);
+          burst(destX, destY, '#ff8a3d', 14, 300);
+          for (i = G.enemies.length - 1; i >= 0; i--) {
+            var de = G.enemies[i];
+            if (de.dead || de.hp <= 0) continue;
+            var projT = segLen2 > 0
+              ? clamp(((de.x - p.x) * segX + (de.y - p.y) * segY) / segLen2, 0, 1)
+              : 0;
+            var nearX = p.x + segX * projT, nearY = p.y + segY * projT;
+            var cutD = Math.hypot(de.x - nearX, de.y - nearY);
+            var endD = Math.hypot(de.x - destX, de.y - destY);
+            if (cutD < 158 + de.r || endD < 215 + de.r) {
+              var pushA = Math.atan2(de.y - nearY, de.x - nearX);
+              if (!de.boss) {
+                de.slowT = Math.max(de.slowT, 0.45);
+                de.slowFactor = Math.min(de.slowFactor || 1, 0.55);
+              }
+              damageEnemy(de, 72 * pw.dmg,
+                Math.cos(pushA) * 620, Math.sin(pushA) * 620, '#d8c8ff');
+            }
           }
+          for (i = G.crates.length - 1; i >= 0; i--) {
+            var dcr = G.crates[i];
+            var crProjT = segLen2 > 0
+              ? clamp(((dcr.x - p.x) * segX + (dcr.y - p.y) * segY) / segLen2, 0, 1)
+              : 0;
+            if (dist2(p.x + segX * crProjT, p.y + segY * crProjT,
+                dcr.x, dcr.y) < (175 + dcr.r) * (175 + dcr.r) ||
+                dist2(destX, destY, dcr.x, dcr.y) <
+                  (215 + dcr.r) * (215 + dcr.r)) {
+              damageCrate(dcr, 72 * pw.dmg);
+            }
+          }
+          G.shake = Math.max(G.shake, 4);
+          AudioSys.noise(0.14, 0.20, 0, 7200);
+          AudioSys.tone(1180, 0.14, 'sawtooth', 0.10, 0, 260);
+        } else {
+          /* SLASHES A DISTÂNCIA: três lâminas de energia largas,
+             perfurantes (atravessam a fila inteira) e com dano em
+             área ao acertar (evSlashSplash, em updateBullets). */
+          var slashA = evTarget
+            ? Math.atan2(evTarget.y - p.y, evTarget.x - p.x) : p.aim;
+          u.angle = slashA;
+          p.face = Math.cos(slashA) >= 0 ? 1 : -1;
+          [-0.24, 0, 0.24].forEach(function (off, idx) {
+            var sa = slashA + off;
+            G.bullets.push({
+              x: p.x + Math.cos(sa) * 42, y: p.y + Math.sin(sa) * 42,
+              vx: Math.cos(sa) * 960, vy: Math.sin(sa) * 960,
+              r: 25, dmg: 62 * pw.dmg, pierce: 999, life: 0.92,
+              kind: 'evSlash', splash: 108,
+              color: idx === 1 ? '#ff8a3d' : '#b388ff',
+              hitSet: [], splashSet: [] });
+          });
+          G.slashes.push({ x: p.x, y: p.y,
+            a: slashA + u.slashSide * 0.35, r: 190,
+            life: 0.26, color: '#b388ff', full: false });
+          AudioSys.noise(0.11, 0.16, 0, 8400);
         }
-        for (i = G.crates.length - 1; i >= 0; i--) {
-          var bcr = G.crates[i];
-          var bcd = Math.hypot(bcr.x - p.x, bcr.y - p.y);
-          if (bcd < bladeR + band + bcr.r) damageCrate(bcr, 48 * pw.dmg);
-        }
-        AudioSys.shoot('nova');
       }
     }
-    var ULT_TICK = { blaster: 0.42, shotgun: 0.55, katana: 0.5,
-      sniper: 0.30, plasma: 0.70, blades: 0.42 };
+    var ULT_TICK = { blaster: 0.42, shotgun: 0.50, katana: 0.5,
+      sniper: 0.30, plasma: 0.70, blades: 0.36 };
     function updateUltimate(dt) {
       var u = G.ultActive;
       if (!u) return;
       var p = G.player;
       u.t -= dt;
       u.spin += dt;
+      if (u.type === 'blades') {
+        /* Robô Evangelion: respiro entre dashes e o deslocamento
+           do dash em si (rastro de energia enquanto atravessa). */
+        if (u.dashCd > 0) u.dashCd -= dt;
+        if (u.dashT > 0) {
+          var dashStep = Math.min(dt, u.dashT);
+          u.dashT -= dt;
+          p.x = clamp(p.x + (u.dashVx || 0) * dashStep, 34, ARENA - 34);
+          p.y = clamp(p.y + (u.dashVy || 0) * dashStep, 34, ARENA - 34);
+          p.moving = true;
+          p.walkT += dt * 18;
+          if (G.particles.length < (IS_COARSE ? 190 : 300)) {
+            G.particles.push({
+              x: p.x + rand(-18, 18), y: p.y + rand(-8, 26),
+              vx: -(u.dashVx || 0) * 0.08 + rand(-30, 30),
+              vy: rand(-20, 50), life: 0.30, maxLife: 0.30,
+              color: Math.random() < 0.5 ? '#b388ff' : '#ff8a3d',
+              size: rand(4, 8) });
+          }
+        }
+      }
       if (u.type === 'sniper') {
         /* Os feixes giram atrás do alvo mais próximo (inimigo ou
            baú), rápido o bastante para não perder a horda. */
@@ -5353,6 +5488,7 @@
           var poisonDpsNow = (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul;
           applyPoison(e, 1, 4.2 * G.stats.durationMul,
             poisonDpsNow, G._ctx);
+          e.poisonUlt = false;
           burst(e.x, e.y, '#57c46a', 5, 130);
           /* Chance de o veneno ESPALHAR para os inimigos
              próximos (com respiro por inimigo, para o leque de
@@ -6490,7 +6626,8 @@
         var mlen = Math.hypot(mx, my);
         p.moving = mlen > 0.12;
         if (p.moving) {
-          var sp = p.speed * Math.min(1, mlen);
+          var sp = p.speed * ultSpeedMulFor(G.charId, G.ultActive) *
+            Math.min(1, mlen);
           p.x += (mx / (mlen || 1)) * sp * dt;
           p.y += (my / (mlen || 1)) * sp * dt;
           p.walkT += dt * 11;
@@ -6537,8 +6674,13 @@
 
         var hero = charById(G.charId);
         var mainRate = hero.rate * (1 - (G.weapons.blaster - 1) * 0.045) / G.stats.rateMul;
+        /* Transformado em robô, o Eric troca a engrenagem pelos
+           slashes/dashes da ultimate — nada de ataque básico. */
+        var robotForm = G.charId === 'rex' && !!G.ultActive;
         G.timers.blaster -= dt;
-        if (G.timers.blaster <= 0) {
+        if (robotForm) {
+          G.timers.blaster = Math.max(G.timers.blaster, 0.12);
+        } else if (G.timers.blaster <= 0) {
           var shortRange = (hero.weaponType === 'shotgun' ? 440
             : (hero.weaponType === 'katana' ? 230 + G.weapons.blaster * 15 : 950)) *
             G.stats.rangeMul;
@@ -6561,7 +6703,9 @@
           if (G.repeatShots[rsi].t <= 0) {
             var repeatMul = G.repeatShots[rsi].mul;
             G.repeatShots.splice(rsi, 1);
-            if (autoTarget) fireBasicVolley(aimAngle, repeatMul, false);
+            if (autoTarget && !robotForm) {
+              fireBasicVolley(aimAngle, repeatMul, false);
+            }
           }
         }
         /* Laser, minas, torreta e clone */
@@ -6827,7 +6971,10 @@
         if (e.flash > 0) e.flash -= dt;
         if (e.touchCd > 0) e.touchCd -= dt;
         if (e.orbCd > 0) e.orbCd -= dt;
-        if (e.slowT > 0) e.slowT -= dt;
+        if (e.slowT > 0) {
+          e.slowT -= dt;
+          if (e.slowT <= 0) e.slowFactor = 0.62;
+        }
         if (e.frostCd > 0) e.frostCd -= dt;
         if (e.frozenT > 0) e.frozenT -= dt;
         if (e.freezeImmuneT > 0) e.freezeImmuneT -= dt;
@@ -6852,14 +6999,15 @@
             e.poisonTick = 0.25;
             withHero(e.poisonOwner || G.localHero, function () {
               G._dotDamage = true;
+              G._ultDamage = !!e.poisonUlt;
               try {
                 damageEnemy(e, e.poisonDps * (e.poisonStacks || 1) * 0.25,
                   0, 0, '#57c46a');
-              } finally { G._dotDamage = false; }
+              } finally { G._dotDamage = false; G._ultDamage = false; }
             });
             if (e.dead) { G.enemies.splice(i, 1); continue; }
           }
-          if (e.poisonT <= 0) e.poisonStacks = 0;
+          if (e.poisonT <= 0) { e.poisonStacks = 0; e.poisonUlt = false; }
         }
         if (!frozen) e.wob += dt * 7; /* congelado: nem a animação anda */
 
@@ -7048,6 +7196,33 @@
       }
       return best;
     }
+    /* Slash do robô Evangelion: além de perfurar a fila, cada
+       acerto fere em área ao redor do impacto (uma vez por
+       inimigo e por slash, para não derreter o chefe). */
+    function evSlashSplash(b, exclude) {
+      if (!b.splashSet) b.splashSet = [];
+      var near = [];
+      for (var i = 0; i < G.enemies.length; i++) {
+        var e = G.enemies[i];
+        if (e === exclude || e.dead || e.hp <= 0) continue;
+        if (b.splashSet.indexOf(e) >= 0) continue;
+        var rr2 = (b.splash || 108) + e.r;
+        var d2 = dist2(b.x, b.y, e.x, e.y);
+        if (d2 < rr2 * rr2) near.push({ e: e, d2: d2 });
+      }
+      near.sort(function (x, y) { return x.d2 - y.d2; });
+      for (var j = 0; j < Math.min(8, near.length); j++) {
+        var t = near[j].e;
+        b.splashSet.push(t);
+        var d = Math.hypot(t.x - b.x, t.y - b.y) || 1;
+        damageEnemy(t, b.dmg * 0.45,
+          ((t.x - b.x) / d) * 420, ((t.y - b.y) / d) * 420, '#d8c8ff');
+      }
+      if (near.length) {
+        G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 108,
+          life: 0.28, color: '#b388ff' });
+      }
+    }
     function updateBullets(dt) {
       var i, j;
       var bulletCap = IS_COARSE ? 430 : 600;
@@ -7177,6 +7352,7 @@
               } else {
                 damageCrate(crate, b.dmg);
                 burst(b.x, b.y, '#c98a4b', 4, 150);
+                if (b.kind === 'evSlash') evSlashSplash(b, null);
                 if (b.pierce > 0) {
                   if (b.pierce < 900) b.pierce--;
                   if (!b.hitSet) b.hitSet = [];
@@ -7264,6 +7440,7 @@
                   (b.vx / bl) * 150 * (b.knockMul || 1),
                   (b.vy / bl) * 150 * (b.knockMul || 1), b.color);
                 burst(b.x, b.y, b.color, 4, 150);
+                if (b.kind === 'evSlash') evSlashSplash(b, e);
                 var ricocheted = false;
                 if (b.ricochetTarget === e) b.ricochetTarget = null;
                 if (b.basic && b.ricochet > 0) {
@@ -7658,11 +7835,11 @@
        tremulando e subindo. Quando a ultimate termina, some e
        o personagem volta ao normal. Um único caminho de desenho
        por herói, sem partículas novas: leve para os frames. */
-    function drawSaiyanAura(p, now, size) {
+    function drawSaiyanAura(p, now, size, yOff) {
       var sc = size / 130;
       var flick = Math.sin(now * 0.030) * 4 + Math.sin(now * 0.047 + 1.3) * 3;
       ctx.save();
-      ctx.translate(p.x, p.y + 36 * sc);
+      ctx.translate(p.x, p.y + 36 * sc + (yOff || 0));
       ctx.scale(sc, sc);
       function flame(scaleF, fill, stroke) {
         ctx.save();
@@ -7711,10 +7888,10 @@
     }
     /* Cabelo Super Saiyajin: espetado e dourado por cima do
        cabelo normal, em qualquer vista (frente, lado, costas). */
-    function drawSaiyanHair(p, now, size, view, walkBob) {
+    function drawSaiyanHair(p, now, size, view, walkBob, yOff) {
       var sc = size / 130;
       var hx = p.x + (view === 'side' ? p.face * 4 : 0);
-      var hy = p.y - 30 + walkBob;
+      var hy = p.y - 30 + walkBob + (yOff || 0);
       ctx.save();
       ctx.translate(hx, hy);
       ctx.scale(p.face * sc, sc);
@@ -7755,6 +7932,138 @@
       ctx.stroke();
       ctx.restore();
     }
+    /* ERIC transformado: robô estilizado estilo Evangelion, só um
+       pouco maior que o Eric humano — armadura roxa esguia, chifre,
+       ombreiras altas, núcleo verde no peito e lâminas nos braços.
+       Some sozinho quando os 10 segundos acabam (volta o humano). */
+    function drawEvRobot(p, now, size, view, h) {
+      var sc = size / 150;
+      var dashing = !!(h && h.ultActive && h.ultActive.dashT > 0);
+      var bob = p.moving ? Math.abs(Math.sin(p.walkT)) * -3
+        : Math.sin(now * 0.005) * 2;
+      var swing = Math.sin(p.walkT) * (p.moving ? 1 : 0.25);
+      ctx.save();
+      ctx.translate(p.x, p.y - 8 + bob);
+      ctx.scale((p.face < 0 ? -1 : 1) * sc, sc);
+      if (dashing) ctx.rotate(0.16);
+      else if (p.moving) ctx.rotate(0.05);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      function poly(pts, fill, lw) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0], pts[1]);
+        for (var pi = 2; pi < pts.length; pi += 2) {
+          ctx.lineTo(pts[pi], pts[pi + 1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = lw || 3.2; ctx.stroke();
+      }
+      function limb(x1, y1, x2, y2, w, color) {
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = w + 5;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.strokeStyle = color; ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      }
+      var armor = '#5b2a86', armorDark = '#2c1547', armorLight = '#8e6cc8';
+      /* Ombreiras altas (pilones) atrás do tronco */
+      [-1, 1].forEach(function (sd) {
+        poly([sd * 30, -34, sd * 52, -58, sd * 56, -12, sd * 40, 2,
+          sd * 28, -8], armorDark, 3.5);
+        poly([sd * 38, -48, sd * 50, -54, sd * 52, -22, sd * 42, -14],
+          '#ff8a3d', 2.5);
+      });
+      /* Pernas longas e finas, com passada quando anda */
+      [-1, 1].forEach(function (sd) {
+        var stride = sd * swing * 13;
+        var hipX = sd * 13, kneeX = sd * 19 + stride * 0.55;
+        var footX = sd * 22 + stride;
+        limb(hipX, 30, kneeX, 58, 13, armorDark);
+        limb(kneeX, 58, footX, 82, 10, armor);
+        poly([footX - 7, 80, footX + 15, 84, footX + 18, 90,
+          footX - 8, 90], armorDark, 3);
+        ctx.fillStyle = '#57ff6a';
+        ctx.beginPath(); ctx.arc(kneeX, 58, 3.4, 0, Math.PI * 2); ctx.fill();
+      });
+      /* Braços longos com lâmina de energia na ponta */
+      [-1, 1].forEach(function (sd) {
+        var armSwing = -sd * swing * 10 + (dashing ? sd * 8 : 0);
+        var shX = sd * 30, shY = -28;
+        var elX = sd * 47 + armSwing * 0.5, elY = 6;
+        var handX = sd * 42 + armSwing, handY = 40;
+        limb(shX, shY, elX, elY, 12, armor);
+        limb(elX, elY, handX, handY, 9, armorDark);
+        poly([shX - sd * 4, shY - 14, shX + sd * 17, shY - 6,
+          shX + sd * 12, shY + 12, shX - sd * 8, shY + 8], armorLight, 3.2);
+        /* Lâmina: sai da mão para baixo/fora, com fio brilhante */
+        var tipX = handX + sd * 20, tipY = handY + 38;
+        poly([handX - sd * 5, handY - 4, handX + sd * 7, handY + 2,
+          tipX, tipY, handX + sd * 1, handY + 12], '#d8c8ff', 2.8);
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(handX + sd * 4, handY + 3);
+        ctx.lineTo(tipX - sd * 3, tipY - 5);
+        ctx.stroke();
+        ctx.fillStyle = '#ff8a3d';
+        ctx.beginPath(); ctx.arc(elX, elY, 4, 0, Math.PI * 2); ctx.fill();
+      });
+      /* Tronco esguio: peitoral, abdômen segmentado e núcleo */
+      poly([-27, -36, 27, -36, 20, 8, 13, 34, -13, 34, -20, 8],
+        armor, 3.8);
+      poly([-27, -36, -4, -42, -2, -8, -19, 2, -24, -18], armorLight, 2.8);
+      poly([27, -36, 4, -42, 2, -8, 19, 2, 24, -18], armorLight, 2.8);
+      poly([-16, -34, 16, -34, 10, -16, -10, -16], '#ff8a3d', 2.6);
+      ctx.strokeStyle = 'rgba(12,16,29,.65)'; ctx.lineWidth = 3;
+      [12, 21, 30].forEach(function (yy) {
+        ctx.beginPath(); ctx.moveTo(-13, yy); ctx.lineTo(13, yy); ctx.stroke();
+      });
+      var corePulse = 1 + Math.sin(now * 0.012) * 0.14;
+      ctx.fillStyle = 'rgba(87,255,106,.30)';
+      ctx.beginPath(); ctx.arc(0, -3, 13 * corePulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#57ff6a';
+      ctx.beginPath(); ctx.arc(0, -3, 7.5 * corePulse, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-2, -6, 2.4, 0, Math.PI * 2); ctx.fill();
+      if (view === 'back') {
+        /* Costas: coluna de luzes no lugar do rosto */
+        [-30, -18, -6, 6].forEach(function (yy, idx) {
+          ctx.fillStyle = idx % 2 ? '#ff8a3d' : '#57ff6a';
+          ctx.beginPath(); ctx.arc(0, yy - 14, 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+      /* Cabeça alongada com chifre e mandíbula */
+      poly([-15, -44, -13, -68, 0, -76, 13, -68, 15, -44, 8, -34,
+        -8, -34], armor, 3.6);
+      poly([-4, -72, 0, -96, 5, -72, 1, -66], armorLight, 3);
+      poly([-15, -52, -24, -66, -17, -40], armorDark, 2.8);
+      poly([15, -52, 24, -66, 17, -40], armorDark, 2.8);
+      poly([-10, -44, 10, -44, 7, -34, -7, -34], armorDark, 2.8);
+      if (view !== 'back') {
+        /* Olhos brilhantes: dois de frente, um de lado */
+        var eyeXs = view === 'side' ? [7] : [-7, 7];
+        eyeXs.forEach(function (ex) {
+          ctx.fillStyle = 'rgba(255,138,61,.38)';
+          ctx.beginPath(); ctx.arc(ex, -55, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffb03d';
+          ctx.beginPath();
+          ctx.moveTo(ex - 5, -55); ctx.lineTo(ex, -59);
+          ctx.lineTo(ex + 5, -55); ctx.lineTo(ex, -51);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex, -55, 1.7, 0, Math.PI * 2); ctx.fill();
+        });
+        /* Grade da boca */
+        ctx.strokeStyle = 'rgba(216,200,255,.8)'; ctx.lineWidth = 2;
+        [-5, 0, 5].forEach(function (ox) {
+          ctx.beginPath();
+          ctx.moveTo(ox, -43); ctx.lineTo(ox, -37); ctx.stroke();
+        });
+      } else {
+        ctx.fillStyle = '#57ff6a';
+        ctx.beginPath(); ctx.arc(0, -56, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     /* Herói chibi detalhado: vista frontal, lateral ou de costas
        conforme a direção da mira, dois quadros de caminhada e a
        arma própria apontada para o alvo da mira automática. */
@@ -7766,15 +8075,41 @@
       var frame = p.moving ? (Math.floor(p.walkT / 2.6) % 2) : 0;
       var size = c.id === 'nova9' ? 112 : (c.id === 'brutus' ? 136 : 130);
       var ultOn = !!(h && h.ultActive && !h.dead && G.mode !== 'over');
-      if (ultOn) drawSaiyanAura(p, now, size);
+      var robotForm = ultOn && c.id === 'rex';
+      /* JOEY na ultimate: levita acima do chão, balançando leve */
+      var levY = (ultOn && c.id === 'brutus')
+        ? -25 + Math.sin(now * 0.006) * 5 : 0;
+      if (robotForm) {
+        /* Robô Evangelion no lugar do humano (sem cabelo Super
+           Saiyajin nem engrenagem: as lâminas são os braços).
+           Só um pouco maior que o Eric, sem ocupar a tela. */
+        shadow(p.x, p.y + 46, 31);
+        drawEvRobot(p, now, 122, view, h);
+        return;
+      }
+      if (ultOn) drawSaiyanAura(p, now, size, levY * 0.75);
       ctx.save();
-      ctx.translate(p.x, p.y - 6 + walkBob);
+      ctx.translate(p.x, p.y - 6 + walkBob + levY);
       ctx.scale(p.face < 0 ? -1 : 1, 1);
       ctx.drawImage(ART.heroes[c.id][view][frame], -size / 2, -size / 2, size, size);
       ctx.restore();
-      if (ultOn) drawSaiyanHair(p, now, size, view, walkBob);
+      if (ultOn) drawSaiyanHair(p, now, size, view, walkBob, levY);
+      if (ultOn && c.id === 'brutus' && view !== 'back') {
+        /* Olhos verdes brilhantes sob a chuva ácida */
+        var eyeY = p.y - 27 + walkBob + levY;
+        var eyeXs = view === 'side'
+          ? [p.face * 13, p.face * -1] : [-8.5, 8.5];
+        eyeXs.forEach(function (ex) {
+          ctx.fillStyle = 'rgba(87,255,106,.42)';
+          ctx.beginPath(); ctx.arc(p.x + ex, eyeY, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#57ff6a';
+          ctx.beginPath(); ctx.arc(p.x + ex, eyeY, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#eaffea';
+          ctx.beginPath(); ctx.arc(p.x + ex, eyeY, 1.5, 0, Math.PI * 2); ctx.fill();
+        });
+      }
       /* Arma na mão direita, apontada na mira */
-      var handX = p.x + p.face * 23, handY = p.y + 10 + walkBob;
+      var handX = p.x + p.face * 23, handY = p.y + 10 + walkBob + levY;
       drawWeaponArt(ctx, c, handX, handY, p.aim, 0.64, now);
       ctx.fillStyle = c.skin;
       ctx.beginPath(); ctx.arc(handX, handY, 6.5, 0, Math.PI * 2); ctx.fill();
@@ -8049,7 +8384,8 @@
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
       var p = h.player, ua = h.ultActive;
-      var uPulse = 56 + Math.sin(now * 0.014) * 6;
+      var uPulse = (ua.type === 'blades' ? 82 : 56) +
+        Math.sin(now * 0.014) * 6;
       /* A aura visual é a de ki Super Saiyajin (drawSaiyanAura,
          atrás do sprite, com o cabelo dourado); aqui fica só o
          arco dourado com o tempo restante da ultimate. */
@@ -8084,37 +8420,111 @@
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(p.x, p.y, 15 + Math.sin(now * 0.04) * 3, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      } else if (ua.type === 'blades') {
-        /* ERIC — Turbo da Oficina: pneus em alta rotação */
-        var ericR = ultEricRadius();
-        var tireN = 14;
+      } else if (ua.type === 'shotgun') {
+        /* JOEY — chuva ácida de energético caindo ao redor dele:
+           poça corrosiva no chão, fios de chuva verde, respingos
+           e latinhas caindo e girando. Tudo determinístico pelo
+           relógio, sem entidades novas — leve para os frames. */
+        var acidR = 348;
         ctx.save();
-        ctx.strokeStyle = 'rgba(255,138,61,.35)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(p.x, p.y, ericR, 0, Math.PI * 2); ctx.stroke();
-        for (var ubi = 0; ubi < tireN; ubi++) {
-          var uba = ua.spin * 3.4 + (ubi / tireN) * Math.PI * 2;
-          var ubx = p.x + Math.cos(uba) * ericR, uby = p.y + Math.sin(uba) * ericR;
-          ctx.save();
-          ctx.translate(ubx, uby); ctx.rotate(ua.spin * 11 + ubi);
-          ctx.fillStyle = 'rgba(255,176,61,.25)';
-          ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#1c1f26';
-          ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3; ctx.stroke();
-          ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-          for (var usi = 0; usi < 5; usi++) {
-            var usa = usi * Math.PI * 2 / 5;
+        ctx.fillStyle = 'rgba(87,255,106,.09)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 14, acidR, acidR * 0.90, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(87,255,106,.38)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([16, 13]);
+        ctx.lineDashOffset = -now * 0.05;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 14, acidR, acidR * 0.90, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineCap = 'round';
+        for (var dri = 0; dri < 42; dri++) {
+          var seed = dri * 137.508;
+          var dAng = seed * 0.01745;
+          var dRad = Math.sqrt((seed * 0.371) % 1) * (acidR - 18);
+          var gx = p.x + Math.cos(dAng) * dRad;
+          var gy = p.y + 14 + Math.sin(dAng) * dRad * 0.90;
+          var phase = (now * 0.0017 + dri * 0.618) % 1;
+          var dropY = gy - (1 - phase) * 205;
+          ctx.strokeStyle = dri % 4
+            ? 'rgba(87,255,106,.62)' : 'rgba(215,255,215,.78)';
+          ctx.lineWidth = dri % 4 ? 3 : 4;
+          ctx.beginPath();
+          ctx.moveTo(gx + 7, dropY - 27);
+          ctx.lineTo(gx, dropY);
+          ctx.stroke();
+          if (phase > 0.80) {
+            ctx.strokeStyle = 'rgba(140,255,160,.55)';
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(Math.cos(usa) * 5, Math.sin(usa) * 5);
-            ctx.lineTo(Math.cos(usa) * 14, Math.sin(usa) * 14);
+            ctx.ellipse(gx, gy, 7 + (phase - 0.80) * 55,
+              3 + (phase - 0.80) * 20, 0, 0, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.fillStyle = '#8fa3bd';
-          ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#14102e';
-          ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
         }
+        /* Latinhas de energético caindo na chuva */
+        for (var cani = 0; cani < 5; cani++) {
+          var cSeed = cani * 97.31 + 41;
+          var cAng = cSeed * 0.01745;
+          var cRad = 70 + ((cSeed * 0.53) % 1) * 235;
+          var cgx = p.x + Math.cos(cAng) * cRad;
+          var cgy = p.y + 14 + Math.sin(cAng) * cRad * 0.90;
+          var cPhase = (now * 0.00085 + cani * 0.37) % 1;
+          var canY = cgy - (1 - cPhase) * 250;
+          ctx.save();
+          ctx.translate(cgx, canY);
+          ctx.rotate(now * 0.006 + cani * 1.7);
+          ctx.fillStyle = '#173d22';
+          rr(-10, -17, 20, 34, 5); ctx.fill();
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.6;
+          rr(-10, -17, 20, 34, 5); ctx.stroke();
+          ctx.fillStyle = '#cfd9e8';
+          ctx.beginPath(); ctx.ellipse(0, -17, 10, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#57ff6a'; ctx.lineWidth = 3;
+          [-5, 1].forEach(function (ox) {
+            ctx.beginPath();
+            ctx.moveTo(ox + 3, -9);
+            ctx.quadraticCurveTo(ox - 3, 1, ox - 1, 12);
+            ctx.stroke();
+          });
+          ctx.restore();
+          if (cPhase > 0.90) {
+            ctx.strokeStyle = 'rgba(87,255,106,.65)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(cgx, cgy, 16 + (cPhase - 0.90) * 130,
+              6 + (cPhase - 0.90) * 44, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (ua.type === 'blades') {
+        /* ERIC robô: campo de energia hexagonal ao redor do corpo,
+           girando devagar — sem ocupar a tela inteira. */
+        ctx.save();
+        var hexR = 92 + Math.sin(now * 0.01) * 5;
+        ctx.strokeStyle = 'rgba(255,138,61,.55)';
+        ctx.lineWidth = 4; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (var hxi = 0; hxi < 6; hxi++) {
+          var hxa = ua.spin * 0.9 + hxi * Math.PI / 3;
+          var hxx = p.x + Math.cos(hxa) * hexR;
+          var hxy = p.y - 6 + Math.sin(hxa) * hexR * 0.94;
+          if (hxi === 0) ctx.moveTo(hxx, hxy); else ctx.lineTo(hxx, hxy);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(179,136,255,.38)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (var hxi2 = 0; hxi2 < 6; hxi2++) {
+          var hxa2 = -ua.spin * 0.7 + hxi2 * Math.PI / 3 + 0.52;
+          var hxx2 = p.x + Math.cos(hxa2) * (hexR + 13);
+          var hxy2 = p.y - 6 + Math.sin(hxa2) * (hexR + 13) * 0.94;
+          if (hxi2 === 0) ctx.moveTo(hxx2, hxy2); else ctx.lineTo(hxx2, hxy2);
+        }
+        ctx.closePath(); ctx.stroke();
         ctx.restore();
       }
     }
@@ -8831,6 +9241,20 @@
           ctx.lineTo(0, b.r * 0.8); ctx.lineTo(-b.r * 0.32, b.r * 0.25);
           ctx.closePath(); ctx.fill();
           ctx.restore();
+        } else if (b.kind === 'evSlash') {
+          /* Slash do robô Evangelion: crescente larga de energia */
+          ctx.save();
+          ctx.translate(b.x, b.y); ctx.rotate(ang);
+          ctx.globalAlpha = 0.38;
+          ctx.strokeStyle = b.color; ctx.lineCap = 'round';
+          ctx.lineWidth = 30;
+          ctx.beginPath(); ctx.arc(-24, 0, 52, -1.08, 1.08); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = 17;
+          ctx.beginPath(); ctx.arc(-18, 0, 54, -1.12, 1.12); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(-14, 0, 56, -1.08, 1.08); ctx.stroke();
+          ctx.restore();
         } else if (b.kind === 'crutch' || b.kind === 'energy' || b.kind === 'kickwave') {
           /* PÂMELLA: arco luminoso; JOEY: garra verde neon */
           var clen = b.kind === 'energy' ? 34 : (b.kind === 'kickwave' ? 52 : 40);
@@ -9162,9 +9586,9 @@
            da arma e do ultimate com os nomes ao lado. */
         var shortWeapon = { kael: 'Arcos', brutus: 'Garra', yuki: 'Chutes',
           vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
-        var shortUlt = { kael: 'MULETAS DE LUZ', brutus: 'GARRA NEON',
+        var shortUlt = { kael: 'MULETAS DE LUZ', brutus: 'CHUVA ÁCIDA',
           yuki: 'CHUTE TORNADO', vesper: 'TREINO EXTREMO',
-          nova9: 'BRINQUEDOS', rex: 'TURBO OFICINA' }[c.id] || c.ultName;
+          nova9: 'BRINQUEDOS', rex: 'ROBÔ EVANGELION' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
             '<span class="char-name">' + c.name + '</span>' +
@@ -10849,7 +11273,7 @@
     /* ---------- Estado do mundo (anfitrião → convidado) ---------- */
     var MP_ENEMY_ORDER = ['slime', 'bat', 'spitter', 'bomber', 'brute', 'boss'];
     var MP_BULLET_ORDER = ['bolt', 'pellet', 'rail', 'plasma', 'missile', 'nova', 'blade', 'shuriken',
-      'crutch', 'energy', 'kettle', 'bubble', 'gear', 'kickwave'];
+      'crutch', 'energy', 'kettle', 'bubble', 'gear', 'kickwave', 'evSlash'];
     var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet', 'invinc'];
     function mpRound(v, dec) {
       var f = Math.pow(10, dec || 0);
@@ -11029,7 +11453,9 @@
         } else {
           var ivx = (d.x - h._tx) / dtSnap;
           var ivy = (d.y - h._ty) / dtSnap;
-          var vmax = (d.spd || 260) * 1.35;
+          /* Robô Evangelion: velocidade maior + dash do parceiro */
+          var vmax = (d.spd || 260) *
+            ((d.ua && d.ua[0] === 'blades') ? 4.4 : 1.35);
           var ivl = Math.hypot(ivx, ivy);
           if (ivl > vmax) { ivx *= vmax / ivl; ivy *= vmax / ivl; }
           h._vx = (h._vx || 0) * 0.55 + ivx * 0.45;
@@ -11292,7 +11718,9 @@
           var mlen = Math.hypot(vec.x, vec.y);
           local.player.moving = mlen > 0.12;
           if (local.player.moving) {
-            var sp = local.player.speed * Math.min(1, mlen);
+            var sp = local.player.speed *
+              ultSpeedMulFor(local.charId, local.ultActive) *
+              Math.min(1, mlen);
             local.player.x += (vec.x / (mlen || 1)) * sp * dt;
             local.player.y += (vec.y / (mlen || 1)) * sp * dt;
             local.player.walkT += dt * 11;
@@ -11305,7 +11733,10 @@
             var cdy = local._srvY - local.player.y;
             var cd2 = cdx * cdx + cdy * cdy;
             if (cd2 > 36) {
-              var ck = 1 - Math.exp(-dt * (cd2 > 120 * 120 ? 10 : 3.5));
+              var robotGuest = local.charId === 'rex' && !!local.ultActive;
+              var ck = 1 - Math.exp(-dt * (robotGuest
+                ? (cd2 > 120 * 120 ? 18 : 9)
+                : (cd2 > 120 * 120 ? 10 : 3.5)));
               local.player.x += cdx * ck;
               local.player.y += cdy * ck;
             }
