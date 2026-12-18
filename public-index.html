@@ -2837,9 +2837,9 @@
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
       { id:'brutus', name:'JOEY', role:'Energia Neon', weapon:'Garra Energética', range:'Curto alcance',
-        trait:'Energia verde neon em fragmentos rápidos e brutais de perto.',
+        trait:'Garra verde neon que perfura a fila e puxa a horda para dentro do leque.',
         ultName:'CHUVA ÁCIDA DE ENERGÉTICO', ultDesc:'Levita sob uma chuva ácida que corrói e deixa a horda lenta ao redor.',
-        weaponType:'shotgun', icon:'can', ultIcon:'ultAcidRain', hp:168, speed:208, dmgMul:1, crit:0.02, rate:0.82,
+        weaponType:'shotgun', icon:'can', ultIcon:'ultAcidRain', hp:168, speed:216, dmgMul:1, crit:0.05, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
       { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Chutes Giratórios', range:'Curto alcance',
@@ -2861,9 +2861,9 @@
         color:'#f2a7c3', dark:'#b85c84', light:'#ffd6e7', accent:'#7fd8ff', trim:'#ffd166',
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
-        trait:'Engrenagens e peças que vão e voltam cortando a horda.',
+        trait:'Engrenagens que cortam na ida, giram como serra e voltam ainda mais fortes.',
         ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes e slashes perfurantes em área.',
-        weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.07, rate:0.88,
+        weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.09, rate:0.84,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
     ];
@@ -4391,46 +4391,62 @@
       var c = charById(G.charId), p = G.player, lvl = G.weapons.blaster, i, a;
       if (c.weaponType === 'blaster') { fireBlaster(aimAngle); return; }
       if (c.weaponType === 'shotgun') {
-        /* JOEY — 1: leque curto · 2: leque largo que empurra ·
-           3: + garra central perfurante · 4: + garras laterais
-           guardando os flancos · 5: tempestade dourada perfurante. */
+        /* JOEY — garra de energia verde neon, no mesmo nível das
+           meninas sem passar do ponto: o leque é um pouco mais
+           fechado e alcança mais longe (antes ele atirava em quem
+           estava fora do alcance dos fragmentos e perdia a rajada),
+           os fragmentos PERFURAM a fila a partir do nível 2 e
+           PUXAM levemente quem acertam para dentro do leque,
+           agrupando a horda para a próxima rajada — a identidade
+           dele é a curta distância: forte de perto, sem o alcance
+           da Pâmella/Marjory/Stella nem a velocidade da Mabelly.
+           1: leque que puxa · 2: perfura + garra central ·
+           3: garra central pesada · 4: + garras laterais guardando
+           os flancos · 5: tempestade dourada perfurante. */
         var sgMax = lvl >= 5;
         var pellets = [6, 8, 9, 10, 13][lvl - 1] + G.stats.extraProj;
-        var spreadStep = [0.10, 0.13, 0.12, 0.12, 0.115][lvl - 1];
+        var spreadStep = [0.09, 0.115, 0.11, 0.11, 0.105][lvl - 1];
+        var pelletPierce = [0, 1, 1, 2, 2][lvl - 1];
         for (i = 0; i < pellets; i++) {
           a = aimAngle + (i - (pellets - 1) / 2) * spreadStep + rand(-0.025, 0.025);
-          var spd = rand(560, 690) * G.stats.projSpeedMul;
+          var spd = rand(590, 720) * G.stats.projSpeedMul;
           G.bullets.push({ x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 26,
             vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-            r: (sgMax ? 6.5 : 5) * G.stats.projSizeMul,
-            dmg: ([11, 10, 11, 12, 13][lvl - 1]) * G.stats.dmgMul * volleyMul(),
-            pierce: sgMax ? 2 : 0, life: sgMax ? 0.62 : 0.44,
-            knockMul: lvl >= 2 ? 1.7 : 1,
-            kind: 'energy', color: sgMax ? '#d7ffd7' : '#57ff6a',
-            hitSet: sgMax ? [] : null });
+            r: (sgMax ? 7 : 5.5) * G.stats.projSizeMul,
+            dmg: ([12, 11, 12, 13, 14][lvl - 1]) * G.stats.dmgMul * volleyMul(),
+            pierce: pelletPierce,
+            life: [0.52, 0.54, 0.56, 0.58, 0.66][lvl - 1],
+            knockMul: [0.7, 0.9, 0.9, 1.0, 1.1][lvl - 1], pull: 150,
+            kind: 'energy',
+            color: sgMax ? (i % 2 ? '#ffd166' : '#d7ffd7')
+              : (i % 2 ? '#b8ffc2' : '#57ff6a'),
+            hitSet: pelletPierce > 0 ? [] : null });
         }
-        if (lvl >= 3) {
-          /* Garra central pesada, atravessa a fila da horda */
-          var cspd = 780 * G.stats.projSpeedMul;
+        if (lvl >= 2) {
+          /* Garra central pesada: atravessa a fila da horda e puxa
+             quem está no caminho para o meio do leque. */
+          var cspd = 800 * G.stats.projSpeedMul;
           G.bullets.push({ x: p.x + Math.cos(aimAngle) * 30,
             y: p.y + Math.sin(aimAngle) * 30,
             vx: Math.cos(aimAngle) * cspd, vy: Math.sin(aimAngle) * cspd,
-            r: (sgMax ? 11 : 9) * G.stats.projSizeMul,
-            dmg: (sgMax ? 42 : 32) * G.stats.dmgMul * volleyMul(),
-            pierce: sgMax ? 6 : 3, life: 0.7, knockMul: 2.6,
+            r: (sgMax ? 12 : 10) * G.stats.projSizeMul,
+            dmg: ([0, 20, 32, 38, 46][lvl - 1]) * G.stats.dmgMul * volleyMul(),
+            pierce: [0, 2, 3, 4, 6][lvl - 1], life: 0.72,
+            knockMul: 1.2, pull: 240,
             kind: 'energy', color: sgMax ? '#ffd166' : '#b8ffc2', hitSet: [] });
         }
         if (lvl === 4) {
           [-1.35, 1.35].forEach(function (off) {
-            var sa = aimAngle + off, sspd = 600 * G.stats.projSpeedMul;
+            var sa = aimAngle + off, sspd = 620 * G.stats.projSpeedMul;
             for (var si2 = 0; si2 < 3; si2++) {
               var aa = sa + (si2 - 1) * 0.14;
               G.bullets.push({ x: p.x + Math.cos(aa) * 24,
                 y: p.y + Math.sin(aa) * 24,
                 vx: Math.cos(aa) * sspd, vy: Math.sin(aa) * sspd,
-                r: 5 * G.stats.projSizeMul, dmg: 10 * G.stats.dmgMul * volleyMul(),
-                pierce: 0, life: 0.42, knockMul: 1.8,
-                kind: 'energy', color: '#8fe8a0', hitSet: null });
+                r: 5.5 * G.stats.projSizeMul,
+                dmg: 11 * G.stats.dmgMul * volleyMul(),
+                pierce: 1, life: 0.5, knockMul: 1.0, pull: 90,
+                kind: 'energy', color: '#8fe8a0', hitSet: [] });
             }
           });
         }
@@ -5145,7 +5161,17 @@
          Powerups incidem igual aos outros personagens: Projéteis
          adiciona engrenagens no ataque básico, e Alcance e
          Perfuração alongam a ida dela antes do retorno (perfurar
-         ela já perfura todos, então o efeito vira distância). */
+         ela já perfura todos, então o efeito vira distância).
+         EQUILÍBRIO com as meninas (só no ataque BÁSICO dele; a
+         engrenagem como arma secundária dos outros não muda): a
+         ida alcança um pouco mais longe, no fim da ida ela gira
+         um instante como SERRA no lugar, a VOLTA bate 25% mais
+         forte (20% no nível 5; volta branca-dourada, para o
+         jogador ver) e cada
+         acerto adianta um pouquinho a próxima engrenagem, com
+         teto por engrenagem — recompensa acertar, sem virar
+         metralhadora. O dano por engrenagem sobe nos níveis 1 a 4
+         e fica contido no 5, onde já são seis. */
       var p = G.player, lvl = lvlOverride || G.weapons.blades;
       var target = nearestAutoTarget(p.x, p.y, 900 * G.stats.rangeMul);
       if (!target) return;
@@ -5153,22 +5179,29 @@
       var maxed = lvl >= 5;
       var count = [1, 2, 3, 4, 6][lvl - 1] + (isBasic ? G.stats.extraProj : 0);
       function gear(a, dmgMul, rMul) {
-        var spd = 550 * G.stats.projSpeedMul;
+        var spd = (isBasic ? 590 : 550) * G.stats.projSpeedMul;
+        var baseDmg = isBasic ? [30, 26, 25, 25, 23][lvl - 1]
+                              : [27, 23, 23, 23, 25][lvl - 1];
         G.bullets.push({
           x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: ([13, 13, 14, 15, 18][lvl - 1] * (rMul || 1)) * G.stats.projSizeMul,
-          dmg: ([27, 23, 23, 23, 25][lvl - 1] * (dmgMul || 1)) * G.stats.dmgMul * volleyMul(),
+          r: (([13, 13, 14, 15, 18][lvl - 1] + (isBasic ? 1 : 0)) *
+            (rMul || 1)) * G.stats.projSizeMul,
+          dmg: (baseDmg * (dmgMul || 1)) * G.stats.dmgMul * volleyMul(),
           pierce: 999, life: maxed ? 2.9 : 2.4, kind: 'gear',
           color: maxed ? '#ffd166' : '#ff8a3d',
           fastReturn: lvl >= 3,
-          outTime: 0.55 * G.stats.rangeMul + G.stats.pierceBonus * 0.05,
+          outTime: (isBasic ? 0.60 : 0.55) * G.stats.rangeMul +
+            G.stats.pierceBonus * 0.05,
+          returnMul: isBasic ? (maxed ? 1.2 : 1.25) : 0,
+          saw: isBasic ? 0.22 : 0,
+          refund: isBasic ? 2 : 0,
           hitSet: [], age: 0, returning: false, spin: Math.random() * 6
         });
       }
       for (var i = 0; i < count; i++) {
         gear(base + (i - (count - 1) / 2) * (maxed ? 0.30 : 0.34));
       }
-      if (lvl === 4) gear(base + Math.PI, 0.75, 0.9); /* guarda atrás dele */
+      if (lvl === 4) gear(base + Math.PI, isBasic ? 0.85 : 0.75, 0.9);
       AudioSys.shoot('nova');
     }
 
@@ -5755,8 +5788,8 @@
         'Nível 3: leque de três arcos que perfuram.',
         'Nível 4: arcos laterais guardam os flancos.',
         '★ Nível 5: cinco arcos dourados que perseguem o alvo!'],
-      shotgun: ['Nível 2: leque mais largo, empurra a horda.',
-        'Nível 3: garra central pesada que perfura a fila.',
+      shotgun: ['Nível 2: leque perfura e puxa a horda + garra central.',
+        'Nível 3: garra central pesada atravessa a fila.',
         'Nível 4: garras laterais guardam os flancos.',
         '★ Nível 5: tempestade de garras que atravessa a horda!'],
       katana: ['Nível 2: chute em arco também para trás.',
@@ -5771,8 +5804,8 @@
         'Nível 3: leque de três bolhas.',
         'Nível 4: mini-bolhas guardam ao redor dela.',
         '★ Nível 5: cinco bolhas gigantes douradas e rosas!'],
-      blades: ['Nível 2: duas engrenagens em V.',
-        'Nível 3: três em leque, retorno rápido.',
+      blades: ['Nível 2: duas engrenagens em V, serra no fim da ida.',
+        'Nível 3: três em leque, retorno rápido e mais forte.',
         'Nível 4: quatro + uma guarda atrás dele.',
         '★ Nível 5: seis engrenagens gigantes douradas!']
     };
@@ -6578,9 +6611,10 @@
           cl.aim = op.aim; cl.face = op.face;
         }
         var cloneHero = charById(cl.charId);
-        var cloneRange = (cloneHero.weaponType === 'shotgun' ? 440
-          : (cloneHero.weaponType === 'katana'
-            ? 230 + cl.owner.weapons.blaster * 15 : 950)) *
+        var cloneRange = (cloneHero.weaponType === 'shotgun' ? 405
+          : (cloneHero.weaponType === 'blades' ? 475
+            : (cloneHero.weaponType === 'katana'
+              ? 230 + cl.owner.weapons.blaster * 15 : 950))) *
           ownerStats.rangeMul;
         var ctDist = ct ? Math.hypot(ct.x - cl.x, ct.y - cl.y) : Infinity;
         if (ct && ctDist <= cloneRange && cl.shootCd <= 0) {
@@ -6681,8 +6715,14 @@
         if (robotForm) {
           G.timers.blaster = Math.max(G.timers.blaster, 0.12);
         } else if (G.timers.blaster <= 0) {
-          var shortRange = (hero.weaponType === 'shotgun' ? 440
-            : (hero.weaponType === 'katana' ? 230 + G.weapons.blaster * 15 : 950)) *
+          /* Curto alcance espera o inimigo entrar onde o ataque
+             realmente alcança: Joey e Eric não gastam mais a rajada
+             em quem está longe demais para os fragmentos/a
+             engrenagem chegarem. */
+          var shortRange = (hero.weaponType === 'shotgun' ? 405
+            : (hero.weaponType === 'blades' ? 475
+              : (hero.weaponType === 'katana'
+                ? 230 + G.weapons.blaster * 15 : 950))) *
             G.stats.rangeMul;
           var targetDist = autoTarget
             ? Math.hypot(autoTarget.x - p.x, autoTarget.y - p.y) : Infinity;
@@ -7283,12 +7323,31 @@
               b.returning = false;
             }
           }
-          if (!b.ricochetTarget && b.age > (b.outTime || 0.55)) {
-            if (!b.returning) { b.returning = true; b.hitSet = []; }
+          if (b.kind === 'gear' && b.saw > 0 && !b.returning &&
+              !b.ricochetTarget && b.age > (b.outTime || 0.55)) {
+            /* SERRA do Eric: no fim da ida, a engrenagem do ataque
+               básico gira um instante no lugar cortando quem encosta,
+               antes de voltar. Não reseta os acertos da ida, então
+               não bate duas vezes no mesmo inimigo parado. */
+            b.saw -= dt;
+            b.vx *= Math.pow(0.0001, dt);
+            b.vy *= Math.pow(0.0001, dt);
+            b.spin += dt * 26;
+            if (Math.random() < 0.6 && G.particles.length < 420) {
+              burst(b.x, b.y, '#ffb03d', 1, 130);
+            }
+          } else if (!b.ricochetTarget && b.age > (b.outTime || 0.55)) {
+            if (!b.returning) {
+              b.returning = true; b.hitSet = [];
+              /* Volta mais forte do Eric: a engrenagem volta
+                 branca-dourada para o jogador enxergar o bônus. */
+              if (b.returnMul) b.color = '#fff3cf';
+            }
             var bp = (b.cloneHome && b.cloneHome.t > 0 &&
               G.clones.indexOf(b.cloneHome) >= 0) ? b.cloneHome : G.player;
             var bd2 = Math.hypot(bp.x - b.x, bp.y - b.y) || 1;
-            var bspd = (b.fastReturn ? 850 : 660) * G.stats.projSpeedMul;
+            var bspd = ((b.fastReturn ? 850 : 660) +
+              (b.returnMul ? 80 : 0)) * G.stats.projSpeedMul;
             b.vx = ((bp.x - b.x) / bd2) * bspd;
             b.vy = ((bp.y - b.y) / bd2) * bspd;
             if (bd2 < 30) { G.bullets.splice(i, 1); continue; }
@@ -7436,10 +7495,41 @@
                 }
               } else {
                 var bl = Math.hypot(b.vx, b.vy) || 1;
-                damageEnemy(e, b.dmg,
+                /* Volta da engrenagem do Eric bate mais forte. */
+                var hitDmg = b.dmg *
+                  (b.returning && b.returnMul ? b.returnMul : 1);
+                damageEnemy(e, hitDmg,
                   (b.vx / bl) * 150 * (b.knockMul || 1),
                   (b.vy / bl) * 150 * (b.knockMul || 1), b.color);
                 burst(b.x, b.y, b.color, 4, 150);
+                /* Garra do Joey: puxa levemente quem foi acertado
+                   para dentro do leque, agrupando a horda. Chefe
+                   não é puxado, elite puxa metade, ninguém é puxado
+                   para cima do Joey e há respiro por inimigo para
+                   o leque inteiro não arrastar ninguém de uma vez. */
+                if (b.pull && e.hp > 0 && !e.boss &&
+                    G.time > (e.pullUntil || 0)) {
+                  var pullHome = (b.cloneHome && b.cloneHome.t > 0 &&
+                    G.clones.indexOf(b.cloneHome) >= 0)
+                    ? b.cloneHome : G.player;
+                  var pdx = pullHome.x - e.x, pdy = pullHome.y - e.y;
+                  var pd = Math.hypot(pdx, pdy) || 1;
+                  if (pd > 140) {
+                    var pullForce = b.pull * (e.elite ? 0.5 : 1);
+                    e.kx += (pdx / pd) * pullForce;
+                    e.ky += (pdy / pd) * pullForce;
+                    e.pullUntil = G.time + 0.55;
+                  }
+                }
+                /* Acerto da engrenagem do Eric adianta um pouquinho
+                   a próxima, com teto por engrenagem (b.refund). */
+                if (b.refund > 0) {
+                  b.refund--;
+                  if (G.timers.blaster > 0.06) {
+                    G.timers.blaster =
+                      Math.max(0.06, G.timers.blaster - 0.012);
+                  }
+                }
                 if (b.kind === 'evSlash') evSlashSplash(b, e);
                 var ricocheted = false;
                 if (b.ricochetTarget === e) b.ricochetTarget = null;
@@ -7461,7 +7551,7 @@
                     if (b.kind === 'gear') {
                       /* Desvia perseguindo o próximo inimigo e só
                          retorna ao dono/clone depois de acertar. */
-                      b.age = 0; b.returning = false;
+                      b.age = 0; b.returning = false; b.saw = 0;
                       b.ricochetTarget = rNext; b.ricochetT = 0;
                       b.outTime = Math.min(1.1, Math.max(b.outTime || 0.55,
                         Math.hypot(rNext.x - b.x, rNext.y - b.y) / rSpd + 0.2));
