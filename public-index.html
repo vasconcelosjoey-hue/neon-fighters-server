@@ -1566,40 +1566,111 @@
         .fig-text b{font-size:9.5px; letter-spacing:0}
         .char-role{font-size:9px; letter-spacing:.5px}
       }
-      /* ----- Powerups: 4 opções aleatórias, escolher 2 ----- */
-      #levelOverlay .card{width:min(1040px,100%); height:min(680px,100%)}
-      #levelOverlay .choices{flex:1 1 auto; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(0,1fr)}
-      #levelOverlay .choice{height:100%; justify-content:flex-start; cursor:pointer}
-      #levelOverlay .choice .body{display:flex; flex-direction:column; gap:3px; min-width:0; width:100%}
-      #levelOverlay .choice .kind{line-height:1.25}
-      #levelOverlay .choice .name{overflow-wrap:anywhere}
-      #levelOverlay .choice .desc{overflow-wrap:anywhere}
+      /* ----- Powerups: 4 opções aleatórias, escolher 2 -----
+         Dois cards em cima e dois embaixo, preenchendo a tela
+         inteira (celular e computador), com texto maior. */
+      #levelOverlay .card{width:min(1180px,100%); height:100%; max-height:100%;
+        justify-content:flex-start; padding:clamp(8px,1.8vh,18px) clamp(10px,1.8vw,22px)}
+      #levelOverlay h2{font-size:clamp(20px,min(4.6vw,4.6vh),34px)}
+      #levelOverlay .lead{font-size:clamp(14px,min(2.6vw,2.8vh),19px);
+        margin-bottom:clamp(6px,1.4vh,12px)}
+      #levelOverlay .choices{flex:1 1 auto; min-height:0; width:100%;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-rows:repeat(2,minmax(0,1fr));
+        gap:clamp(8px,1.8vmin,16px)}
+      #levelOverlay .choice{height:100%; min-height:0; cursor:pointer;
+        flex-direction:row; align-items:center; text-align:left;
+        gap:clamp(12px,2.2vw,26px);
+        padding:clamp(12px,2.6vh,28px) clamp(14px,2.4vw,32px)}
+      #levelOverlay .choice .glyph{flex:none;
+        width:clamp(64px,min(13vw,15vh),112px);
+        height:clamp(64px,min(13vw,15vh),112px)}
+      #levelOverlay .choice .glyph svg{width:82%; height:82%}
+      #levelOverlay .choice .body{display:flex; flex-direction:column;
+        gap:clamp(3px,.8vh,7px); min-width:0; flex:1 1 auto}
+      #levelOverlay .choice .kind{font-size:clamp(11px,min(1.7vw,2.1vh),15px);
+        letter-spacing:1.2px; line-height:1.25}
+      #levelOverlay .choice .name{font-size:clamp(21px,min(3.4vw,4vh),34px);
+        line-height:1.15; overflow-wrap:anywhere}
+      #levelOverlay .choice .pips{font-size:clamp(13px,2.2vh,17px); letter-spacing:4px}
+      #levelOverlay .choice .desc{font-size:clamp(16px,min(2.3vw,2.9vh),23px);
+        line-height:1.38; overflow-wrap:anywhere}
       #levelOverlay .choice.selected{border-color:#fff3b0; background:linear-gradient(180deg,#6b4d12,#2a1a08 72%); box-shadow:0 0 0 3px rgba(255,243,176,.55),0 6px 0 rgba(0,0,0,.6); opacity:.92}
       #levelOverlay .choice.selected .kind{color:#fff3b0}
       #levelOverlay .choice:disabled{cursor:default}
       @media (max-width:760px) and (orientation:portrait){
-        #levelOverlay .card{height:100%; padding:8px}
-        #levelOverlay h2{font-size:clamp(17px,5.4vw,24px)}
-        #levelOverlay .lead{font-size:clamp(13px,4vw,16px); margin-bottom:7px}
-        #levelOverlay .choices{grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px}
-        #levelOverlay .choice{flex-direction:column; align-items:flex-start; padding:9px; gap:5px}
-        #levelOverlay .choice .glyph{width:42px; height:42px}
-        #levelOverlay .choice .kind{font-size:9px; letter-spacing:.5px}
-        #levelOverlay .choice .name{font-size:clamp(14px,4.3vw,17px); line-height:1.15}
-        #levelOverlay .choice .desc{font-size:clamp(11.5px,3.55vw,13.5px); line-height:1.3}
-        #levelOverlay .choice .pips{font-size:10px; letter-spacing:2px}
+        #levelOverlay .card{padding:8px}
+        #levelOverlay h2{font-size:clamp(19px,5.8vw,26px)}
+        #levelOverlay .lead{font-size:clamp(14px,4.3vw,17px); margin-bottom:7px}
+        #levelOverlay .choices{gap:8px}
+        #levelOverlay .choice{flex-direction:column; align-items:flex-start;
+          justify-content:center; padding:12px; gap:7px}
+        #levelOverlay .choice .body{flex:none; width:100%}
+        #levelOverlay .choice .glyph{width:56px; height:56px}
+        #levelOverlay .choice .kind{font-size:10.5px; letter-spacing:.6px}
+        #levelOverlay .choice .name{font-size:clamp(18px,5.4vw,23px); line-height:1.15}
+        #levelOverlay .choice .desc{font-size:clamp(14.5px,4.4vw,17.5px); line-height:1.35}
+        #levelOverlay .choice .pips{font-size:12px; letter-spacing:3px}
       }
       @media (max-height:560px){
-        #levelOverlay .card{height:100%; padding:7px 10px}
-        #levelOverlay h2{font-size:19px}
-        #levelOverlay .lead{font-size:13px; margin-bottom:5px}
-        #levelOverlay .choice{padding:7px 8px; gap:3px}
-        #levelOverlay .choice .glyph{width:34px; height:34px}
-        #levelOverlay .choice .kind{font-size:8.5px; letter-spacing:.4px}
-        #levelOverlay .choice .name{font-size:14px; line-height:1.12}
-        #levelOverlay .choice .desc{font-size:11px; line-height:1.25}
-        #levelOverlay .choice .pips{font-size:9px}
+        #levelOverlay .card{padding:7px 10px}
+        #levelOverlay h2{font-size:20px}
+        #levelOverlay .lead{font-size:14px; margin-bottom:5px}
+        #levelOverlay .choice{padding:8px 12px; gap:12px}
+        #levelOverlay .choice .glyph{width:52px; height:52px}
+        #levelOverlay .choice .kind{font-size:10px; letter-spacing:.6px}
+        #levelOverlay .choice .name{font-size:19px; line-height:1.12}
+        #levelOverlay .choice .desc{font-size:14.5px; line-height:1.3}
+        #levelOverlay .choice .pips{font-size:11px}
       }
+      /* ----- Fim de jogo / ranking: cabe inteiro na tela -----
+         No computador e no celular, nenhum botão fica escondido:
+         o cartão ocupa a altura disponível, os tamanhos acompanham
+         a altura da janela e os botões finais ficam presos embaixo,
+         sempre visíveis e clicáveis, sem rolagem. */
+      #overOverlay{padding:clamp(5px,1.2vmin,12px)}
+      #overOverlay .card{width:min(600px,100%); height:100%; max-height:100%;
+        justify-content:flex-start; overflow:hidden;
+        padding:clamp(8px,1.7vh,16px) clamp(12px,2.2vw,24px)}
+      #overOverlay h2{font-size:clamp(19px,3.6vh,29px); margin-bottom:1px}
+      #overLead{margin:0 auto clamp(2px,.7vh,6px);
+        font-size:clamp(13.5px,2.3vh,16.5px)}
+      #overOverlay .over-hero{min-height:0; margin:0}
+      #overOverlay .over-hero img{width:38px; height:45px}
+      #overOverlay .over-hero b{font-size:clamp(16px,2.9vh,22px)}
+      #overOverlay .final-stats{margin:clamp(5px,1.2vh,10px) 0; gap:8px}
+      #overOverlay .final-stats div{padding:clamp(5px,1.2vh,10px) 4px 7px}
+      #overOverlay .final-stats .fs-ico{width:16px; height:16px; margin-bottom:2px}
+      #overOverlay .final-stats b{font-size:clamp(16px,3.1vh,25px)}
+      #overOverlay .rank-save{flex:0 1 auto; min-height:0;
+        padding:clamp(8px,1.7vh,14px)}
+      #overOverlay .rank-save label{margin-bottom:6px;
+        font-size:clamp(13px,2.5vh,17px)}
+      #overOverlay .rank-save-row{gap:8px}
+      #overOverlay .rank-input{min-height:clamp(44px,7.4vh,58px);
+        font-size:clamp(18px,3vh,22px); padding:8px 14px}
+      #overOverlay .rank-save-btn{min-height:clamp(44px,7.4vh,58px);
+        font-size:clamp(14px,2.7vh,18px)}
+      #overOverlay .rank-share-box{gap:7px; min-height:0}
+      #overOverlay .rank-share-preview{height:clamp(72px,19vh,150px)}
+      #overOverlay .rank-share-btn{min-height:clamp(44px,7vh,56px)}
+      #overOverlay .rank-fallback-btn{min-height:44px}
+      #overOverlay .rank-share-hint{font-size:clamp(12.5px,2.2vh,15px)}
+      #overOverlay .btn-row{flex:none; margin-top:auto; padding-top:8px}
+      #overOverlay .big-btn,#overOverlay .ghost-btn{min-height:clamp(42px,6.8vh,52px)}
+      @media (max-height:560px){
+        #overOverlay .over-hero img{width:30px; height:36px}
+        #overOverlay .rank-share-preview{height:clamp(58px,17vh,92px)}
+        #overOverlay .final-stats .fs-ico{display:none}
+      }
+      /* Flash de tela do Reviver: morreu, mas foi ressuscitado */
+      #reviveFlash{position:absolute; inset:0; z-index:8; pointer-events:none;
+        opacity:0; transition:opacity .18s ease;
+        background:radial-gradient(ellipse 80% 70% at 50% 50%,
+          rgba(190,255,205,.55), rgba(87,196,106,.28) 46%,
+          rgba(217,164,65,.20) 68%, transparent 82%)}
+      #reviveFlash.show{opacity:1}
+      @media (prefers-reduced-motion:reduce){ #reviveFlash{transition:none} }
       @media (max-width:700px) and (orientation:portrait){
         #expbar{gap:6px; padding:4px 7px}
         #expLevel{min-width:42px; font-size:12px; padding:2px 5px}
@@ -1657,6 +1728,8 @@
           <div class="sub" id="bannerSub">A horda ficou mais forte.</div>
         </div>
       </div>
+
+      <div id="reviveFlash" aria-hidden="true"></div>
 
       <div class="stick" id="stickMove" aria-hidden="true">
         <div class="knob"></div><div class="cap">Mover</div>
@@ -2113,6 +2186,23 @@
         this.musicGain.connect(this.master);
         this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.8;
         this.sfxGain.connect(this.master);
+        /* Cadeia de distorção ÚNICA e compartilhada por todas as
+           notas de guitarra: criar WaveShaper+filtro a cada nota
+           (dezenas por segundo) travava o som e o jogo. */
+        this.distCurve = null;
+        var curve = new Float32Array(256);
+        for (var ci = 0; ci < 256; ci++) {
+          var cx = ci * 2 / 256 - 1;
+          curve[ci] = (3 + 28) * cx * 0.35 / (1 + 28 * Math.abs(cx) * 0.35);
+        }
+        this.distCurve = curve;
+        this.musicDist = this.ctx.createWaveShaper();
+        this.musicDist.curve = curve;
+        this.musicLP = this.ctx.createBiquadFilter();
+        this.musicLP.type = 'lowpass'; this.musicLP.frequency.value = 3400;
+        this.musicDist.connect(this.musicLP);
+        this.musicLP.connect(this.musicGain);
+        this.voiceCount = 0;
         var self = this;
         this.ctx.onstatechange = function () {
           if (self.ctx.state !== 'running') self.resume();
@@ -2176,7 +2266,10 @@
         }
       },
       tone: function (freq, dur, type, vol, when, slideTo, dest) {
-        if (!this.ctx) return;
+        if (!this.ctx || !this.enabled) return;
+        /* Teto de vozes simultâneas dos efeitos: excesso vira
+           travamento/crackle; o excedente é descartado. */
+        if (dest !== this.musicGain && (this.voiceCount || 0) > 30) return;
         if (this.ctx.state !== 'running' && dest !== this.musicGain) {
           this.resume(); return;
         }
@@ -2188,10 +2281,16 @@
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
         o.connect(g); g.connect(dest || this.sfxGain);
+        if (dest !== this.musicGain) {
+          this.voiceCount = (this.voiceCount || 0) + 1;
+          var selfT = this;
+          o.onended = function () { selfT.voiceCount = Math.max(0, selfT.voiceCount - 1); };
+        }
         o.start(t); o.stop(t + dur + 0.02);
       },
       noise: function (dur, vol, when, filterFreq, dest) {
-        if (!this.ctx) return;
+        if (!this.ctx || !this.enabled) return;
+        if (dest !== this.musicGain && (this.voiceCount || 0) > 30) return;
         if (this.ctx.state !== 'running' && dest !== this.musicGain) {
           this.resume(); return;
         }
@@ -2382,7 +2481,7 @@
         this.tone(f / 2, dur, 'sine', vol * 0.8, t, null, this.musicGain);
       },
       leadNote: function (midi, t, dur, wave) {
-        if (!this.ctx) return;
+        if (!this.ctx || !this.enabled) return;
         var f = this.mf(midi);
         var o = this.ctx.createOscillator(), g = this.ctx.createGain();
         var lfo = this.ctx.createOscillator(), lfoG = this.ctx.createGain();
@@ -2399,28 +2498,16 @@
       },
       distCurve: null,
       guitarNote: function (midi, t, dur, vol) {
-        if (!this.ctx) return;
-        if (!this.distCurve) {
-          var n = 256, curve = new Float32Array(n);
-          for (var i = 0; i < n; i++) {
-            var x = i * 2 / n - 1;
-            curve[i] = (3 + 28) * x * 0.35 / (1 + 28 * Math.abs(x) * 0.35);
-          }
-          this.distCurve = curve;
-        }
+        if (!this.ctx || !this.enabled || !this.musicDist) return;
         var f = this.mf(midi);
-        var shaper = this.ctx.createWaveShaper();
-        shaper.curve = this.distCurve;
-        var lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 3400;
         var g = this.ctx.createGain();
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        shaper.connect(lp); lp.connect(g); g.connect(this.musicGain);
+        g.connect(this.musicDist);
         [-7, 0, 7].forEach(function (det) {
           var o = AudioSys.ctx.createOscillator();
           o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
-          o.connect(shaper); o.start(t); o.stop(t + dur + 0.02);
+          o.connect(g); o.start(t); o.stop(t + dur + 0.02);
         });
       },
       powerChord: function (rootMidi, t, dur, vol) {
@@ -2446,7 +2533,7 @@
         this.trackLoops = 0;
         this.nextNoteTime = this.ctx.currentTime + 0.06;
         var self = this;
-        this.timer = setInterval(function () { self.schedule(); }, 40);
+        this.timer = setInterval(function () { self.schedule(); }, 50);
         this.schedule();
       },
       stopMusic: function () {
@@ -2456,11 +2543,22 @@
       schedule: function () {
         if (!this.ctx || !this.started) return;
         if (this.ctx.state !== 'running') { this.resume(); return; }
-        this.resync();
+        if (!this.enabled) {
+          /* Som desligado: não cria nenhuma nota (zero custo);
+             ao religar, a música retoma daqui, sem rajada. */
+          this.nextNoteTime = this.ctx.currentTime + 0.08;
+          return;
+        }
+        /* Se o quadro travou, descarta os passos atrasados em vez
+           de tocar todos de uma vez (a rajada era o travamento). */
+        if (this.nextNoteTime < this.ctx.currentTime + 0.02) {
+          this.nextNoteTime = this.ctx.currentTime + 0.04;
+        }
         var tr = this.tracks[this.track];
         var bpm = tr.bpm + Math.min(10, Math.max(0, G.phase - 1) * 1.5);
         var spb = 60 / bpm / 4; /* semicolcheia */
-        while (this.nextNoteTime < this.ctx.currentTime + 0.16) {
+        var guard = 0;
+        while (guard++ < 8 && this.nextNoteTime < this.ctx.currentTime + 0.22) {
           this.playStep(this.step, this.nextNoteTime, spb);
           this.nextNoteTime += spb;
           this.step++;
@@ -2552,6 +2650,8 @@
         mpQueueSfx('collect');
         if (!this.ctx) return;
         var now = performance.now();
+        if (now - (this.lastCollectSfx || 0) < 50) return;
+        this.lastCollectSfx = now;
         this.collectPitch = (now - this.collectAt < 650) ? Math.min(12, this.collectPitch + 1) : 0;
         this.collectAt = now;
         var f = 880 * Math.pow(2, this.collectPitch / 12);
@@ -2602,6 +2702,9 @@
       explosion: function () {
         mpQueueSfx('explosion');
         if (!this.ctx) return;
+        var nowE = performance.now();
+        if (nowE - (this.lastExplosion || 0) < 90) return;
+        this.lastExplosion = nowE;
         this.noise(0.45, 0.34, 0, 700);
         this.tone(120, 0.42, 'sine', 0.34, 0, 36);
       },
@@ -3771,7 +3874,7 @@
         /* Ultimate: enche DEVAGAR, só com as cristais verdes de energia.
            São necessárias muitas cristais para liberar um ultimate. */
         ult: 0, ultMax: 100,
-        ultActive: null,   /* ultimate em andamento: efeito duradouro (6s+) */
+        ultActive: null,   /* ultimate em andamento: efeito duradouro (10s) */
         invincT: 0,        /* invencibilidade do caixote: segundos restantes */
         shieldHp: 0, shieldMaxHp: 0,   /* escudo do baú, com vida própria */
         stats: {
@@ -3783,7 +3886,7 @@
           repeatVolleys: 0, chainBoomChance: 0, chainBoomLvl: 0,
           freezeChance: 0, freezeLvl: 0, burnChance: 0, burnLvl: 0,
           poisonChance: 0, poisonLvl: 0, critExplodeLvl: 0, furyLvl: 0,
-          knockMul: 1, durationMul: 1, reviveCharges: 0,
+          knockMul: 1, durationMul: 1, reviveCharges: 0, reviveUsed: 0,
           laserLvl: 0, mineLvl: 0, turretLvl: 0, cloneLvl: 0,
           collectR: 34
         },
@@ -4257,7 +4360,7 @@
       else if (lvl === 4) angles = [-1.15, -0.16, 0, 0.16, 1.15];
       else angles = [-0.30, -0.15, 0, 0.15, 0.30];
       if (G.stats.extraProj > 0) {
-        angles = angles.concat([-0.48, 0.48, -0.66].slice(0, G.stats.extraProj));
+        angles = angles.concat([-0.48, 0.48, -0.66, 0.66, -0.84].slice(0, G.stats.extraProj));
       }
       var dmgBase = [19, 16, 17, 17, 19][lvl - 1] || 19;
       var dmg = dmgBase * G.stats.dmgMul * volleyMul();
@@ -4386,7 +4489,7 @@
         if (lvl >= 3) {
           var waves = lvl >= 5 ? [-0.24, 0, 0.24] : [0];
           if (G.stats.extraProj > 0) {
-            waves = waves.concat([-0.42, 0.42, -0.60].slice(0, G.stats.extraProj));
+            waves = waves.concat([-0.42, 0.42, -0.60, 0.60, -0.78].slice(0, G.stats.extraProj));
           }
           waves.forEach(function (off) {
             var wa = aimAngle + off, wspd = 720 * G.stats.projSpeedMul;
@@ -4430,7 +4533,7 @@
 
     /* ----- Ultimate AUTOMÁTICA: carrega com as cristais verdes e,
        ao chegar a 100%, ativa sozinha (sem botão). O efeito dura
-       6 segundos ou mais e é a solução no aperto: limpa os tiros
+       10 segundos e é a solução no aperto: limpa os tiros
        vermelhos próximos, empurra a horda e dá um respiro de
        invulnerabilidade curta ao ativar.
 
@@ -4439,7 +4542,7 @@
        de forma sublinear (raiz da escala), então limpa bem a área
        em qualquer fase, mas os brutos, elites e chefes das fases
        altas sobrevivem a ela — respiro, não botão de vitória. */
-    var ULT_DURATION = 6;
+    var ULT_DURATION = 10;
     /* FORÇA PRÓPRIA DA ULTIMATE: nenhum poder (PWR) incide nela —
        nem Força Brutal, nem Ritmo, nem crítico, nem nível da arma
        principal, nem arsenal. Ela só acompanha a FASE, e de forma
@@ -5268,28 +5371,53 @@
       AudioSys.hurt();
       if (p.hp <= 0) {
         var hero = G._ctx;
-        if (G.stats.reviveCharges > 0) {
-          G.stats.reviveCharges--;
-          p.hp = Math.round(p.maxHp * 0.45);
-          G.invincT = Math.max(G.invincT, 3);
-          p.invuln = Math.max(p.invuln, 1);
+        /* Reviver: as cargas valem pelo nível do powerup menos as
+           já usadas. Recalcula aqui para nunca falhar: se o nível
+           foi escolhido, a ressurreição acontece. */
+        var reviveLvl = (G.powerLvls && G.powerLvls.revive) || 0;
+        var reviveLeft = Math.max(G.stats.reviveCharges || 0,
+          reviveLvl - (G.stats.reviveUsed || 0));
+        if (reviveLeft > 0) {
+          G.stats.reviveUsed = (G.stats.reviveUsed || 0) + 1;
+          G.stats.reviveCharges = Math.max(0, reviveLeft - 1);
+          p.hp = Math.round(p.maxHp * 0.5);
+          p.hurtFlash = 0;
+          /* Volta INVENCÍVEL e com a ULTIMATE ativada na hora. */
+          G.invincT = Math.max(G.invincT, 5);
+          p.invuln = Math.max(p.invuln, 2);
           G.ebullets.length = 0;
           for (var ei = 0; ei < G.enemies.length; ei++) {
             var e = G.enemies[ei];
             var ed = Math.hypot(e.x - p.x, e.y - p.y) || 1;
-            if (ed < 380 + e.r && !e.boss) {
-              e.kx += ((e.x - p.x) / ed) * 620;
-              e.ky += ((e.y - p.y) / ed) * 620;
-              e.slowT = Math.max(e.slowT, 0.8);
+            if (ed < 520 + e.r && !e.boss) {
+              e.kx += ((e.x - p.x) / ed) * 760;
+              e.ky += ((e.y - p.y) / ed) * 760;
+              e.slowT = Math.max(e.slowT, 1);
               e.slowFactor = 0.5;
             }
           }
-          floatText(p.x, p.y - 52, 'REVIVEU!', '#9fe8b0', true);
-          showBanner('REVIVEU!', 'O powerup Reviver salvou ' +
-            charById(hero.charId).name + '.', false);
-          burst(p.x, p.y, '#9fe8b0', 44, 340);
-          G.rings.push({ x: p.x, y: p.y, r: 20, maxR: 300, life: 0.55, color: '#9fe8b0' });
+          G.shake = Math.max(G.shake, 12);
+          floatText(p.x, p.y - 64, 'REVIVEU!', '#9fe8b0', true);
+          floatText(p.x, p.y - 38, 'INVENCÍVEL + ULTIMATE!', '#fff3b0', true);
+          showBanner('VOCÊ MORREU... MAS REVIVEU!',
+            'O Reviver ressuscitou ' + charById(hero.charId).name +
+            ': invencível e com a ultimate ativada!' +
+            (G.stats.reviveCharges > 0
+              ? ' Restam ' + G.stats.reviveCharges + ' reviver(es).' : ''),
+            false);
+          G.bannerT = 3.6;
+          burst(p.x, p.y, '#9fe8b0', 70, 420);
+          burst(p.x, p.y, '#fff3b0', 44, 320);
+          G.rings.push({ x: p.x, y: p.y, r: 20, maxR: 420, life: 0.7, color: '#9fe8b0' });
+          G.rings.push({ x: p.x, y: p.y, r: 12, maxR: 280, life: 0.55, color: '#fff3b0' });
+          /* Ultimate cheia e ativada já (ou renovada, se já estava). */
+          G.ult = G.ultMax;
+          if (G.ultActive) { G.ultActive.t = ULT_DURATION; G.ultActive.dur = ULT_DURATION; }
+          else activateUltimate();
+          G.invincT = Math.max(G.invincT, 5);
+          AudioSys.explosion();
           AudioSys.phaseUp();
+          AudioSys.heal();
         } else {
           p.hp = 0;
           G.invincT = 0;
@@ -5409,11 +5537,12 @@
           G.stats.projSizeMul *= 1.05;
           G.stats.areaMul *= 1.10;
         }),
-      powerDef('proj', 'Projéteis', 3, '#ffd166', 'proj',
+      powerDef('proj', 'Projéteis', 5, '#ffd166', 'proj',
         ['+1 projétil no ataque básico.', '+1 projétil no ataque básico.',
-         '+1 projétil no ataque básico.'],
+         '+1 projétil no ataque básico.', '+1 projétil no ataque básico.',
+         '★ +1 projétil no ataque básico.'],
         function (lvl) { G.stats.extraProj = lvl; }),
-      powerDef('pierce', 'Perfuração', 4, '#8fc3d8', 'pierce',
+      powerDef('pierce', 'Perfuração', 5, '#8fc3d8', 'pierce',
         'Projéteis básicos atravessam +1 inimigo.',
         function (lvl) { G.stats.pierceBonus = lvl; }),
       powerDef('magnet', 'Ímã', 5, '#d9a441', 'magnet',
@@ -5439,11 +5568,14 @@
       powerDef('xp', 'Experiência', 5, '#b8f2c2', 'xp',
         'Cristais rendem mais EXP.',
         function (lvl) { G.stats.xpMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; }),
-      powerDef('double', 'Tiro duplo/triplo', 2, '#ffd166', 'double',
+      powerDef('double', 'Tiro duplo/triplo', 5, '#ffd166', 'double',
         ['Repete o ataque básico com 55% do dano.',
-         'Repete mais uma vez, com 45% do dano.'],
+         'Repete mais uma vez, com 45% do dano.',
+         'Repete mais uma vez, com 38% do dano.',
+         'Repete mais uma vez, com 32% do dano.',
+         '★ Repete mais uma vez, com 28% do dano.'],
         function (lvl) { G.stats.repeatVolleys = lvl; }),
-      powerDef('ricochet', 'Ricochete', 4, '#7fd8ff', 'ricochet',
+      powerDef('ricochet', 'Ricochete', 5, '#7fd8ff', 'ricochet',
         'Projéteis básicos ricocheteiam +1 vez.',
         function (lvl) { G.stats.ricochet = lvl; }),
       powerDef('sentinel', 'Sentinela', 5, '#57c46a', 'drone',
@@ -5494,9 +5626,12 @@
       powerDef('thorns', 'Espinhos', 5, '#57c46a', 'thorns',
         'Quem fere você sofre dano de volta.',
         function () { G.stats.thorns += 7; }),
-      powerDef('revive', 'Reviver', 2, '#9fe8b0', 'revive',
-        ['Ao cair, revive com 45% da vida.',
-         'Mais uma chance de reviver ao cair.'],
+      powerDef('revive', 'Reviver', 5, '#9fe8b0', 'revive',
+        ['Ao morrer, revive invencível e com a ultimate ativada.',
+         'Mais uma chance de reviver ao morrer.',
+         'Mais uma chance de reviver ao morrer.',
+         'Mais uma chance de reviver ao morrer.',
+         '★ Mais uma chance de reviver ao morrer.'],
         function () { G.stats.reviveCharges += 1; }),
       powerDef('regenshield', 'Escudo regenerativo', 5, '#63c7d6', 'regenshield',
         'Escudo que volta sozinho com o tempo.',
@@ -5523,7 +5658,7 @@
       powerDef('critexplode', 'Crítico explosivo', 5, '#ffd166', 'critexplode',
         'Críticos do ataque básico explodem em área.',
         function (lvl) { G.stats.critExplodeLvl = lvl; }),
-      powerDef('clone', 'Clone temporário', 3, '#b79ae0', 'clone',
+      powerDef('clone', 'Clone temporário', 5, '#b79ae0', 'clone',
         'Um clone surge e ataca junto por alguns segundos.',
         function (lvl) {
           G.stats.cloneLvl = lvl;
@@ -5862,6 +5997,13 @@
       b.classList.toggle('boss', !!isBoss);
       b.classList.add('show');
       G.bannerT = 2.4;
+      if (String(big).indexOf('REVIVEU') >= 0) {
+        var flash = $('reviveFlash');
+        if (flash) {
+          flash.classList.add('show');
+          setTimeout(function () { flash.classList.remove('show'); }, 950);
+        }
+      }
     }
 
     var PHASE_LINES = [
@@ -5938,9 +6080,9 @@
         b.life *= G.stats.rangeMul;
       }
       if (scheduleRepeats && G.stats.repeatVolleys > 0) {
-        G.repeatShots.push({ t: 0.16, mul: 0.55 });
-        if (G.stats.repeatVolleys >= 2) {
-          G.repeatShots.push({ t: 0.32, mul: 0.45 });
+        var repeatMuls = [0.55, 0.45, 0.38, 0.32, 0.28];
+        for (var rvi = 0; rvi < Math.min(5, G.stats.repeatVolleys); rvi++) {
+          G.repeatShots.push({ t: 0.16 * (rvi + 1), mul: repeatMuls[rvi] });
         }
       }
     }
@@ -6094,7 +6236,7 @@
     /* ---------------- Atualização do jogo ---------------- */
     /* Um herói por vez: movimento (teclado/joystick do anfitrião
        ou vetor recebido do convidado), mira e tiro automáticos,
-       ultimate de 6 segundos, armas secundárias e orbes. Tudo no
+       ultimate de 10 segundos, armas secundárias e orbes. Tudo no
        contexto do herói, então vida/escudo/poderes são os dele.
        Projéteis e meteoros criados ganham o dono, para o dano, o
        crítico e as recompensas creditarem ao herói certo. */
@@ -6151,7 +6293,7 @@
         }
         p.aim = aimAngle;
 
-        /* Ultimate ativo: efeito duradouro de 6 segundos */
+        /* Ultimate ativo: efeito duradouro de 10 segundos */
         updateUltimate(dt);
 
         var hero = charById(G.charId);
@@ -7405,7 +7547,7 @@
       ctx.fillText(invTxt, p.x, p.y + 66);
       ctx.restore();
     }
-    /* Ultimate ativo (6 segundos) de um herói: aura, tempo
+    /* Ultimate ativo (10 segundos) de um herói: aura, tempo
        restante, feixe da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
@@ -8770,7 +8912,7 @@
     function setOverTitle() {
       var title = $('overTitle'), lead = $('overLead');
       title.textContent = 'FIM DE JOGO';
-      lead.textContent = 'O senhor caiu na fase ' + G.phase +
+      lead.textContent = 'O senhor chegou até a fase ' + G.phase +
         '. Salve o seu nome no ranking!';
       lead.classList.add('show');
     }
@@ -11234,7 +11376,7 @@
     function rankShareCaption(name, position) {
       var p = rankState.pending;
       return 'NEON FIGHTERS — ' + rankUpperName(name) +
-        ' caiu na fase ' + p.phase +
+        ' chegou até a fase ' + p.phase +
         (position ? ' em ' + position + 'º lugar' : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
     }
@@ -11443,7 +11585,7 @@
       var stats = [
         { icon: 'star', label: 'PONTOS', value: fmtNum(p.score) },
         { icon: 'clock', label: 'TEMPO', value: fmtTime(p.time) },
-        { icon: 'flag', label: 'FASE · NÍVEL', value: p.phase + ' · ' + p.level },
+        { icon: 'flag', label: 'CHEGOU ATÉ A FASE', value: p.phase + ' · Nv ' + p.level },
         { icon: 'swords', label: 'ABATES', value: fmtNum(p.kills) }
       ];
       var cellW = 442, cellH = 138, gap = 24, gridX = 84, gridY = 856;
