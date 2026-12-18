@@ -4440,12 +4440,16 @@
       }
       if (c.weaponType === 'katana') {
         /* MABELLY — 1: chute em arco · 2: arco + chute para trás ·
-           3: + onda de chute à frente · 4: giro de 360° que apaga
-           projéteis inimigos perto dela · 5: forma dourada com
-           arco, giro e três ondas de chute. */
+           3: + onda de chute à frente · 4: giro de 360° que fere e
+           empurra ao redor · 5: forma dourada com arco, giro e três
+           ondas de chute. REGRA DO JOEY: o ataque básico dela, em
+           NENHUM nível (1 a 5), defende/apaga/bloqueia projéteis
+           inimigos — só a ultimate (CHUTE TORNADO) apaga projéteis.
+           Sem esse escudo, o dano do chute sobe um pouco nos níveis
+           4 e 5 para ela não ficar fraca perto dos outros. */
         var range = [150, 165, 180, 195, 225][lvl - 1] *
           G.stats.rangeMul * (0.82 + 0.18 * G.stats.areaMul);
-        var kickDmg = [34, 37, 41, 46, 52][lvl - 1] * G.stats.dmgMul * volleyMul();
+        var kickDmg = [34, 38, 42, 48, 55][lvl - 1] * G.stats.dmgMul * volleyMul();
         function kickArc(angle, arcRange, dmg, color, full) {
           G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
             life: full ? 0.3 : 0.2, color: color, full: !!full });
@@ -4475,16 +4479,10 @@
           kickArc(aimAngle + Math.PI, range * 0.82, kickDmg * 0.65, '#ff8fa0', false);
         }
         if (lvl >= 4) {
-          kickArc(aimAngle, range * 0.88, kickDmg * 0.68,
+          /* Giro de 360°: só dano e empurrão nos inimigos.
+             Projéteis inimigos atravessam o giro normalmente. */
+          kickArc(aimAngle, range * 0.88, kickDmg * 0.72,
             lvl >= 5 ? '#d9a441' : '#ff8fa0', true);
-          /* O giro corta os projéteis inimigos ao redor dela */
-          for (var bi = G.ebullets.length - 1; bi >= 0; bi--) {
-            if (dist2(p.x, p.y, G.ebullets[bi].x, G.ebullets[bi].y) <
-                range * range) {
-              burst(G.ebullets[bi].x, G.ebullets[bi].y, '#ffd166', 3, 120);
-              G.ebullets.splice(bi, 1);
-            }
-          }
         }
         if (lvl >= 3) {
           var waves = lvl >= 5 ? [-0.24, 0, 0.24] : [0];
@@ -5371,15 +5369,16 @@
       AudioSys.hurt();
       if (p.hp <= 0) {
         var hero = G._ctx;
-        /* Reviver: as cargas valem pelo nível do powerup menos as
-           já usadas. Recalcula aqui para nunca falhar: se o nível
-           foi escolhido, a ressurreição acontece. */
-        var reviveLvl = (G.powerLvls && G.powerLvls.revive) || 0;
-        var reviveLeft = Math.max(G.stats.reviveCharges || 0,
-          reviveLvl - (G.stats.reviveUsed || 0));
+        /* Reviver: nível ÚNICO e só 1 vez por jogo. Recalcula aqui
+           para nunca falhar se foi escolhido — e trava em 1 mesmo
+           se alguma carga/nível antigo vier de outra versão. Depois
+           de usado, nunca revive de novo nesta partida. */
+        var reviveLvl = Math.min(1, (G.powerLvls && G.powerLvls.revive) || 0);
+        var reviveLeft = (G.stats.reviveUsed || 0) > 0 ? 0 :
+          Math.min(1, Math.max(G.stats.reviveCharges || 0, reviveLvl));
         if (reviveLeft > 0) {
-          G.stats.reviveUsed = (G.stats.reviveUsed || 0) + 1;
-          G.stats.reviveCharges = Math.max(0, reviveLeft - 1);
+          G.stats.reviveUsed = 1;
+          G.stats.reviveCharges = 0;
           p.hp = Math.round(p.maxHp * 0.5);
           p.hurtFlash = 0;
           /* Volta INVENCÍVEL e com a ULTIMATE ativada na hora. */
@@ -5401,9 +5400,8 @@
           floatText(p.x, p.y - 38, 'INVENCÍVEL + ULTIMATE!', '#fff3b0', true);
           showBanner('VOCÊ MORREU... MAS REVIVEU!',
             'O Reviver ressuscitou ' + charById(hero.charId).name +
-            ': invencível e com a ultimate ativada!' +
-            (G.stats.reviveCharges > 0
-              ? ' Restam ' + G.stats.reviveCharges + ' reviver(es).' : ''),
+            ': invencível e com a ultimate ativada! ' +
+            'Era o único reviver desta partida.',
             false);
           G.bannerT = 3.6;
           burst(p.x, p.y, '#9fe8b0', 70, 420);
@@ -5466,7 +5464,8 @@
        escolhe 2. São 40 powerups; a evolução do ataque básico
        (níveis 1 a 5) é separada e entra no mesmo sorteio uniforme.
        Nenhum powerup altera dano/efeito da ultimate — Carga de
-       ultimate só acelera o enchimento da barra. */
+       ultimate só acelera o enchimento da barra. Exceção: o
+       Reviver tem nível único e só revive 1 vez por jogo. */
     var MAIN_EVO_TEXT = {
       blaster: ['Nível 2: dois arcos paralelos das muletas.',
         'Nível 3: leque de três arcos que perfuram.',
@@ -5478,7 +5477,7 @@
         '★ Nível 5: tempestade de garras que atravessa a horda!'],
       katana: ['Nível 2: chute em arco também para trás.',
         'Nível 3: onda de chute voa à frente dela.',
-        'Nível 4: giro de 360° que apaga projéteis inimigos.',
+        'Nível 4: giro de 360° que fere e empurra ao redor.',
         '★ Nível 5: forma dourada — arco, giro e três ondas!'],
       sniper: ['Nível 2: dois kettlebells paralelos.',
         'Nível 3: os kettlebells explodem ao acertar.',
@@ -5626,13 +5625,13 @@
       powerDef('thorns', 'Espinhos', 5, '#57c46a', 'thorns',
         'Quem fere você sofre dano de volta.',
         function () { G.stats.thorns += 7; }),
-      powerDef('revive', 'Reviver', 5, '#9fe8b0', 'revive',
-        ['Ao morrer, revive invencível e com a ultimate ativada.',
-         'Mais uma chance de reviver ao morrer.',
-         'Mais uma chance de reviver ao morrer.',
-         'Mais uma chance de reviver ao morrer.',
-         '★ Mais uma chance de reviver ao morrer.'],
-        function () { G.stats.reviveCharges += 1; }),
+      /* Reviver é a EXCEÇÃO: nível único (max 1), sem evolução.
+         Escolhido uma vez, sai do sorteio e só revive 1x por jogo. */
+      powerDef('revive', 'Reviver', 1, '#9fe8b0', 'revive',
+        'Nível único: ao morrer, revive 1 única vez por jogo, invencível e com a ultimate ativada.',
+        function () {
+          G.stats.reviveCharges = (G.stats.reviveUsed || 0) > 0 ? 0 : 1;
+        }),
       powerDef('regenshield', 'Escudo regenerativo', 5, '#63c7d6', 'regenshield',
         'Escudo que volta sozinho com o tempo.',
         function (lvl) {
@@ -5704,7 +5703,7 @@
       var n = w.blaster >= 5 ? 1 : 0;
       Object.keys(pl).forEach(function (k) {
         var def = POWERUPS_BY_ID[k];
-        if (def && pl[k] >= def.max) n++;
+        if (def && def.max > 1 && pl[k] >= def.max) n++;
       });
       return n;
     }
@@ -5738,7 +5737,7 @@
             var next = Math.min(def.max, (G.powerLvls[def.id] || 0) + 1);
             G.powerLvls[def.id] = next;
             def.apply(next);
-            if (next >= def.max) announceMaxPower(def.name, def.color);
+            if (def.max > 1 && next >= def.max) announceMaxPower(def.name, def.color);
           }
         });
       });
@@ -5810,7 +5809,7 @@
         var desc = String(up.desc || '').slice(0, 140);
         var btn = document.createElement('button');
         btn.type = 'button';
-        var isMaxEvo = maxLvl > 0 && lvl + 1 === maxLvl;
+        var isMaxEvo = maxLvl > 1 && lvl + 1 === maxLvl;
         btn.className = 'choice' + (isMaxEvo ? ' max-evo' : '');
         btn.style.setProperty('--power', color);
         btn.setAttribute('aria-pressed', 'false');
@@ -5824,7 +5823,8 @@
         body.className = 'body';
         var kindEl = document.createElement('span');
         kindEl.className = 'kind';
-        kindEl.textContent = kind + lvlTxt + (isMaxEvo ? ' · ★ MÁXIMO' : '');
+        kindEl.textContent = kind + lvlTxt +
+          (isMaxEvo ? ' · ★ MÁXIMO' : (maxLvl === 1 ? ' · ÚNICO' : ''));
         var nameEl = document.createElement('span');
         nameEl.className = 'name';
         nameEl.textContent = name;
@@ -11096,10 +11096,28 @@
        ============================================================ */
     var RANK_PATHS = ['/ranking', '/api/ranking'];
     var RANK_LIMIT = 100;
+    /* ============================================================
+       RANKING PERPÉTUO — REGRA DO JOEY (17/12/2026): o ranking
+       NUNCA pode ser apagado, nem em atualização do jogo nem em
+       deploy. Só pode ser apagado/zerado se o próprio Joey pedir
+       expressamente. O servidor gratuito reinicia e perde o
+       arquivo local dele, então a base permanente vive AQUI, no
+       código do jogo (RANK_SEED): ela é mesclada com a lista do
+       servidor em toda leitura (sem duplicar) e o jogo restaura
+       no servidor qualquer resultado permanente que faltar lá.
+       Em toda atualização futura do jogo: buscar o ranking atual
+       do servidor e ACRESCENTAR os resultados novos a esta lista
+       (união, nunca substituição) antes do deploy.
+       ============================================================ */
+    var RANK_SEED = [
+      { name: 'JOEY', score: 1026922, kills: 5502, phase: 21,
+        level: 0, time: 0, character: 'MABELLY',
+        date: '2026-12-18T01:47:25.934Z' }
+    ];
     var rankState = {
       returnTo: 'menu', loading: false, loadPromise: null,
       saving: false, pending: null, saved: false, savedKey: '',
-      entries: null,
+      entries: null, seedRestoreTried: {},
       shareFile: null, shareBlob: null, shareUrl: '',
       shareName: '', sharePosition: 0, shareUsed: false,
       shareGen: 0, sharing: false
@@ -11206,6 +11224,54 @@
         return String(a.date).localeCompare(String(b.date));
       }).slice(0, RANK_LIMIT);
     }
+    function rankSignature(entry) {
+      return rankUpperName(entry.name) + '|' + entry.score + '|' +
+        entry.kills + '|' + entry.phase + '|' +
+        String(entry.character || '').toUpperCase();
+    }
+    /* Mescla a base permanente (RANK_SEED) com a lista do
+       servidor: o que já foi salvo um dia nunca some da tela,
+       mesmo se o servidor reiniciar e voltar vazio. */
+    function rankMergePermanent(serverEntries) {
+      var merged = (serverEntries || []).slice();
+      var seen = {};
+      merged.forEach(function (e) { seen[rankSignature(e)] = true; });
+      RANK_SEED.forEach(function (raw) {
+        var entry = rankNormalizeEntry(raw);
+        if (entry && !seen[rankSignature(entry)]) {
+          seen[rankSignature(entry)] = true;
+          merged.push(entry);
+        }
+      });
+      return rankSort(merged);
+    }
+    /* Se o servidor perdeu resultados permanentes (reinício ou
+       deploy), o jogo os devolve para lá uma vez por sessão,
+       para o ranking online voltar a ficar completo sozinho. */
+    function rankRestorePermanent(serverEntries) {
+      var present = {};
+      (serverEntries || []).forEach(function (e) {
+        present[rankSignature(e)] = true;
+      });
+      var missing = RANK_SEED.filter(function (raw) {
+        var entry = rankNormalizeEntry(raw);
+        return entry && !present[rankSignature(entry)] &&
+          !rankState.seedRestoreTried[rankSignature(entry)];
+      });
+      missing.forEach(function (raw) {
+        var entry = rankNormalizeEntry(raw);
+        rankState.seedRestoreTried[rankSignature(entry)] = true;
+        rankRequest('POST', {
+          name: entry.name, nickname: entry.name,
+          score: entry.score, points: entry.score,
+          kills: entry.kills, phase: entry.phase,
+          character: entry.character, mode: 'solo',
+          time: entry.time, tempo: entry.time,
+          level: entry.level, nivel: entry.level,
+          date: entry.date, createdAt: entry.date
+        }).catch(function () { /* tenta de novo na próxima abertura */ });
+      });
+    }
     function rankFormatDate(value) {
       if (!value) return 'sem data';
       var d = new Date(value);
@@ -11301,7 +11367,8 @@
       rankState.loadPromise = rankRequest('GET').then(function (data) {
         var entries = rankEntriesFrom(data);
         if (!entries) throw new Error('resposta inesperada do servidor');
-        entries = rankSort(entries);
+        rankRestorePermanent(entries);
+        entries = rankMergePermanent(entries);
         rankState.entries = entries;
         if (!silent || $('rankOverlay').classList.contains('show')) {
           if (!entries.length) {
@@ -11320,15 +11387,25 @@
         }
         return entries;
       }).catch(function () {
+        /* Servidor indisponível: o ranking permanente embutido no
+           jogo continua visível — nunca aparece apagado. */
+        var seedEntries = rankMergePermanent([]);
         if (!silent || $('rankOverlay').classList.contains('show')) {
-          rankSetStatus('rankStatus',
-            'Não foi possível carregar o ranking agora. Verifique a conexão e toque em ATUALIZAR.',
-            'err', false);
-          rankRenderState(
-            'Erro de conexão com o servidor do ranking. Toque em ATUALIZAR para tentar novamente.',
-            'err', false);
+          if (seedEntries.length) {
+            rankSetStatus('rankStatus',
+              'Servidor indisponível agora; mostrando o ranking permanente salvo no jogo.',
+              'wait', false);
+            rankRender(seedEntries);
+          } else {
+            rankSetStatus('rankStatus',
+              'Não foi possível carregar o ranking agora. Verifique a conexão e toque em ATUALIZAR.',
+              'err', false);
+            rankRenderState(
+              'Erro de conexão com o servidor do ranking. Toque em ATUALIZAR para tentar novamente.',
+              'err', false);
+          }
         }
-        return null;
+        return seedEntries.length ? seedEntries : null;
       }).then(function (entries) {
         if (slowTimer) clearTimeout(slowTimer);
         rankState.loading = false;
@@ -11791,7 +11868,8 @@
         var entries = rankEntriesFrom(data);
         var position = rankNum(data && (data.rank != null ? data.rank : data.position));
         if (entries) {
-          entries = rankSort(entries);
+          rankRestorePermanent(entries);
+          entries = rankMergePermanent(entries);
           rankState.entries = entries;
           /* A colocação exibida segue a pontuação: se o resultado
              está na lista ordenada, a posição dela prevalece. */
