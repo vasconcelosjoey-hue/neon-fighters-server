@@ -2151,16 +2151,6 @@
     }
     function fmtNum(n) { return Math.floor(n).toLocaleString('pt-BR'); }
 
-    /* Versão branca de um sprite (flash ao sofrer dano). */
-    function whiteVersion(src) {
-      var c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
-      var g = c.getContext('2d');
-      g.drawImage(src, 0, 0);
-      g.globalCompositeOperation = 'source-in';
-      g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-      return c;
-    }
-
     /* ============================================================
        Áudio: BGM chiptune + efeitos, gerados com Web Audio
        ============================================================ */
@@ -3858,7 +3848,6 @@
         drawEnemyArt(cv.getContext('2d'), type, frame);
         return cv;
       });
-      ART.enemies[type + 'W'] = ART.enemies[type].map(whiteVersion);
     });
     /* Retrato do herói na ficha de seleção (mesma arte do jogo). */
     function charPortrait(c) {
@@ -4868,7 +4857,7 @@
     }
     function damageCrate(cr, dmg) {
       if (cr.hp <= 0) return;
-      cr.hp -= dmg; cr.flash = 0.1;
+      cr.hp -= dmg;
       burst(cr.x, cr.y, '#c98a4b', 4, 150);
       if (cr.hp > 0) return;
       var idx = G.crates.indexOf(cr);
@@ -5314,7 +5303,6 @@
         Math.random() < G.stats.critChance;
       if (crit) { dmg *= G.stats.critMul; color = '#ffffff'; }
       e.hp -= dmg;
-      e.flash = 0.09;
       if (!e.boss) {
         var knock = isBasic ? G.stats.knockMul : 1;
         e.kx += (kx || 0) * 0.55 * knock;
@@ -7590,7 +7578,9 @@
     }
     /* Inimigos chibi detalhados, com rostos malvados. O desenho é
        o sprite pré-renderizado do tipo, virado para o jogador,
-       com dois quadros de animação e flash branco ao sofrer dano. */
+       com dois quadros de animação. Sem piscar em branco ao
+       sofrer dano e sem círculo/alvo ao redor: um desenho a
+       menos por inimigo, jogo mais leve. */
     var ENEMY_VIS = { slime: 112, bat: 128, spitter: 114, bomber: 114, brute: 156, boss: 248 };
     function drawEnemySmooth(e, now) {
       var p = G.player;
@@ -7612,7 +7602,7 @@
         ctx.beginPath(); ctx.arc(e.x, e.y - 8, aura, now * 0.0004, now * 0.0004 + Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
-      var img = (e.flash > 0 ? ART.enemies[e.type + 'W'] : ART.enemies[e.type])[frame];
+      var img = ART.enemies[e.type][frame];
       ctx.save();
       ctx.translate(e.x, e.y + bob - 6);
       ctx.scale(flip, 1);
@@ -7645,15 +7635,6 @@
         ctx.lineTo(size * 0.26, -size * 0.20);
         ctx.stroke();
         ctx.restore();
-      }
-      if (e.burnT > 0 || e.poisonT > 0 || e.slowT > 0 || e.frozenT > 0) {
-        ctx.strokeStyle = e.frozenT > 0 ? 'rgba(200,242,255,.95)'
-          : (e.burnT > 0 ? 'rgba(255,107,53,.9)'
-          : (e.poisonT > 0 ? 'rgba(87,196,106,.9)' : 'rgba(159,232,255,.9)'));
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y + 12, e.r + 8 + Math.sin(now * 0.015) * 2, 0, Math.PI * 2);
-        ctx.stroke();
       }
       if (e.type === 'bomber') {
         /* Faísca viva no pavio do barril */
@@ -8488,14 +8469,13 @@
         ctx.beginPath(); ctx.arc(cr.x, cr.y, 48, 0, Math.PI * 2); ctx.fill();
         ctx.save();
         ctx.translate(cr.x, cr.y);
-        var flash = cr.flash > 0;
         /* Corpo do baú */
-        ctx.fillStyle = flash ? '#ffffff' : orbGrad(0, 6, 46, '#8a5a34', '#4a2c18');
+        ctx.fillStyle = orbGrad(0, 6, 46, '#8a5a34', '#4a2c18');
         rr(-29, -8, 58, 36, 6); ctx.fill();
         ctx.strokeStyle = '#241610'; ctx.lineWidth = 4;
         rr(-29, -8, 58, 36, 6); ctx.stroke();
         /* Tampa arqueada */
-        ctx.fillStyle = flash ? '#ffffff' : orbGrad(0, -18, 42, '#a06a42', '#54301a');
+        ctx.fillStyle = orbGrad(0, -18, 42, '#a06a42', '#54301a');
         ctx.beginPath();
         ctx.moveTo(-29, -6);
         ctx.quadraticCurveTo(-27, -30, 0, -32);
@@ -8511,7 +8491,7 @@
         ctx.moveTo(14, -28); ctx.lineTo(14, 28);
         ctx.stroke();
         /* Cintas de ferro e cantoneiras */
-        ctx.fillStyle = flash ? '#ffffff' : '#39445c';
+        ctx.fillStyle = '#39445c';
         ctx.fillRect(-29, -10, 58, 7);
         ctx.fillRect(-29, 21, 58, 7);
         ctx.fillRect(-29, -30, 8, 58);
@@ -8520,7 +8500,7 @@
         ctx.strokeRect(-29, -10, 58, 7);
         ctx.strokeRect(-29, 21, 58, 7);
         /* Fechadura de latão */
-        ctx.fillStyle = flash ? '#ffffff' : '#c9a35c';
+        ctx.fillStyle = '#c9a35c';
         rr(-9, -14, 18, 22, 5); ctx.fill();
         ctx.strokeStyle = '#5c4214'; ctx.lineWidth = 3;
         rr(-9, -14, 18, 22, 5); ctx.stroke();
@@ -8621,16 +8601,9 @@
         }
         drawEnemySmooth(e, now);
         if (e.elite) {
-          /* Elite: círculo rúnico dourado e coroa de espinhos */
+          /* Elite: só a coroa de espinhos (sem círculo/alvo
+             amarelo ao redor do boneco — jogo mais leve) */
           var evis = e._vis || 100;
-          ctx.strokeStyle = 'rgba(217,164,65,.95)';
-          ctx.lineWidth = 4; ctx.lineCap = 'round';
-          for (var eli = 0; eli < 3; eli++) {
-            var ela = now * 0.004 + eli * Math.PI * 2 / 3;
-            ctx.beginPath();
-            ctx.arc(e.x, e.y - 4, evis * 0.52, ela, ela + 1.5);
-            ctx.stroke();
-          }
           var crownY = e.y - evis * 0.5;
           ctx.fillStyle = '#d9a441';
           ctx.beginPath();
