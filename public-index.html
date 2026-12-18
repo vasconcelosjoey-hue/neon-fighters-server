@@ -89,7 +89,7 @@
          decorativa pode cobrir o jogo de branco/preto nem custar
          quadros no notebook ou no celular. */
 
-      #bossbar{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:8;
+      #bossbar{position:absolute; top:88px; left:50%; transform:translateX(-50%); z-index:8;
         width:min(480px,54vw); display:none; text-align:center; pointer-events:none}
       #bossbar.show{display:block}
       #bossbar .bname{font-family:"Press Start 2P",monospace; font-size:11px; color:#ffb3cd;
@@ -97,14 +97,23 @@
       #bossbar .bar{height:16px; border-color:#7a1040}
       #bossbar .bar > i{background:repeating-linear-gradient(90deg, rgba(255,255,255,.25) 0 8px, transparent 8px 16px), linear-gradient(180deg,#d98a97,#e0115f 55%,#7a0030)}
 
-      #banner{position:absolute; inset:0; z-index:9; display:grid; place-items:center; pointer-events:none;
-        opacity:0; transition:opacity .25s ease; text-align:center; padding:20px}
-      #banner.show{opacity:1}
-      #banner .big{font-family:"Press Start 2P",monospace; font-size:clamp(22px,6vmin,50px); line-height:1.25;
-        color:var(--yellow); text-shadow:4px 4px 0 #b3125f, 8px 8px 0 rgba(0,0,0,.6)}
-      #banner .sub{margin-top:12px; font-size:clamp(14px,2.6vmin,20px); font-weight:700; color:var(--ink);
-        text-shadow:2px 2px 0 #000}
-      #banner.boss .big{color:#d96a7c; text-shadow:4px 4px 0 #4d001f, 8px 8px 0 rgba(0,0,0,.6)}
+      /* Avisos: frase compacta logo abaixo da barra de EXP,
+         nunca no meio da tela — não polui a arena nem atrapalha
+         a leitura do combate. */
+      #banner{position:absolute; top:8px; left:50%; z-index:9;
+        width:min(94vw,640px); pointer-events:none;
+        opacity:0; transform:translate(-50%,-6px);
+        transition:opacity .25s ease, transform .25s ease; text-align:center}
+      #banner.show{opacity:1; transform:translate(-50%,0)}
+      #banner > div{background:rgba(10,17,32,.88);
+        border:2px solid rgba(201,163,92,.85); border-radius:10px;
+        padding:7px 16px 8px; box-shadow:0 4px 0 rgba(0,0,0,.55)}
+      #banner.boss > div{border-color:rgba(217,106,124,.95)}
+      #banner .big{font-family:"Press Start 2P",monospace; font-size:clamp(16px,3.2vmin,23px); line-height:1.2;
+        color:var(--yellow); text-shadow:2px 2px 0 #b3125f, 3px 3px 0 rgba(0,0,0,.6)}
+      #banner .sub{margin-top:2px; font-size:clamp(13px,2.4vmin,16px); line-height:1.3; font-weight:700; color:var(--ink);
+        text-shadow:1px 1px 0 #000}
+      #banner.boss .big{color:#d96a7c; text-shadow:2px 2px 0 #4d001f, 3px 3px 0 rgba(0,0,0,.6)}
 
       /* ---------- Joystick MOVER flutuante, proporcional à tela ----------
          Sem posição fixa: fica invisível e só aparece centrado onde
@@ -1069,7 +1078,7 @@
         box-shadow:0 3px 0 rgba(0,0,0,.55);
       }
       #mpHud.show{display:block}
-      body.mp-on #bossbar{top:68px}
+      body.mp-on #bossbar{top:88px}
       #mpHud .dot{display:inline-block; width:9px; height:9px; border-radius:50%;
         background:#57c46a; margin-right:6px; box-shadow:0 0 8px rgba(87,196,106,.9)}
       #mpHud.off .dot{background:#d64550; box-shadow:0 0 8px rgba(214,69,80,.9)}
@@ -4065,6 +4074,7 @@
         xp: base.xp, score: base.score,
         flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6), orbCd: 0,
         slowT: 0, slowFactor: 0.62, frostCd: 0,
+        frozenT: 0, freezeImmuneT: 0, poisonSpreadCd: 0,
         burnT: 0, burnDps: 0, burnOwner: null, burnTick: 0,
         poisonT: 0, poisonDps: 0, poisonStacks: 0, poisonOwner: null, poisonTick: 0,
         wob: Math.random() * Math.PI * 2, kx: 0, ky: 0,
@@ -4447,12 +4457,23 @@
            inimigos — só a ultimate (CHUTE TORNADO) apaga projéteis.
            Sem esse escudo, o dano do chute sobe um pouco nos níveis
            4 e 5 para ela não ficar fraca perto dos outros. */
+        /* Powerups incidem no corpo a corpo igual ao tiro:
+           Alcance, Área e Velocidade de projétil alongam o chute;
+           Perfuração alarga o arco; Projéteis viram arcos extras;
+           Ricochete vira cadeia de chutes saltando entre inimigos;
+           e dano/crítico/congelamento/queimadura/veneno/vampirismo/
+           fúria/empurrão já passam por damageEnemy como ataque
+           básico. Nada disso toca a ultimate. */
         var range = [150, 165, 180, 195, 225][lvl - 1] *
-          G.stats.rangeMul * (0.82 + 0.18 * G.stats.areaMul);
+          G.stats.rangeMul * (0.68 + 0.32 * G.stats.areaMul) *
+          (0.88 + 0.12 * G.stats.projSpeedMul) *
+          (1 + G.stats.pierceBonus * 0.04);
         var kickDmg = [34, 38, 42, 48, 55][lvl - 1] * G.stats.dmgMul * volleyMul();
-        function kickArc(angle, arcRange, dmg, color, full) {
+        var kickHalf = Math.min(1.85, 1.15 + G.stats.pierceBonus * 0.13);
+        function kickArc(angle, arcRange, dmg, color, full, allowRicochet) {
           G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
             life: full ? 0.3 : 0.2, color: color, full: !!full });
+          var hitList = [];
           for (var ei = G.enemies.length - 1; ei >= 0; ei--) {
             var e = G.enemies[ei];
             var d = Math.hypot(e.x - p.x, e.y - p.y);
@@ -4460,7 +4481,8 @@
             var da = Math.atan2(e.y - p.y, e.x - p.x) - angle;
             while (da > Math.PI) da -= Math.PI * 2;
             while (da < -Math.PI) da += Math.PI * 2;
-            if (full || Math.abs(da) < 1.15 || d < 62) {
+            if (full || Math.abs(da) < kickHalf || d < 62) {
+              hitList.push(e);
               damageEnemy(e, dmg, (e.x - p.x) * 2.8, (e.y - p.y) * 2.8, color);
             }
           }
@@ -4470,11 +4492,49 @@
               var cda = Math.atan2(cr.y - p.y, cr.x - p.x) - angle;
               while (cda > Math.PI) cda -= Math.PI * 2;
               while (cda < -Math.PI) cda += Math.PI * 2;
-              if (full || Math.abs(cda) < 1.15) damageCrate(cr, dmg);
+              if (full || Math.abs(cda) < kickHalf) damageCrate(cr, dmg);
+            }
+          }
+          /* Ricochete corpo a corpo: a força do chute salta do
+             inimigo atingido para o próximo mais perto, uma vez
+             por nível de Ricochete, perdendo força a cada salto —
+             o equivalente do projétil que ricocheteia. */
+          if (allowRicochet && G.stats.ricochet > 0 && hitList.length) {
+            var visited = hitList.slice();
+            var from = hitList[0], bestD = Infinity;
+            hitList.forEach(function (he) {
+              var hd = dist2(p.x, p.y, he.x, he.y);
+              if (hd < bestD) { bestD = hd; from = he; }
+            });
+            for (var rs = 0; rs < G.stats.ricochet; rs++) {
+              var next = null, nd = 370 * 370;
+              for (var rj = 0; rj < G.enemies.length; rj++) {
+                var re = G.enemies[rj];
+                if (re.dead || re.hp <= 0 || visited.indexOf(re) >= 0) continue;
+                var rd = dist2(from.x, from.y, re.x, re.y);
+                if (rd < nd) { nd = rd; next = re; }
+              }
+              if (!next) break;
+              G.bolts.push({ x1: from.x, y1: from.y - 12,
+                x2: next.x, y2: next.y - 12, life: 0.2, color: '#7fd8ff' });
+              burst(next.x, next.y, '#7fd8ff', 7, 170);
+              damageEnemy(next, dmg * 0.62 * Math.pow(0.85, rs),
+                (next.x - from.x) * 2.4, (next.y - from.y) * 2.4, '#7fd8ff');
+              visited.push(next);
+              from = next;
             }
           }
         }
-        kickArc(aimAngle, range, kickDmg, lvl >= 5 ? '#ffd166' : c.accent, false);
+        kickArc(aimAngle, range, kickDmg, lvl >= 5 ? '#ffd166' : c.accent, false, true);
+        /* Projéteis extras no corpo a corpo: arcos laterais de
+           chute, um por nível do powerup, em qualquer nível dela. */
+        if (G.stats.extraProj > 0) {
+          [0.62, -0.62, 1.24, -1.24, 2.5]
+            .slice(0, G.stats.extraProj).forEach(function (off) {
+              kickArc(aimAngle + off, range * 0.92, kickDmg * 0.5,
+                '#ffb3c2', false, false);
+            });
+        }
         if (lvl === 2 || lvl === 3) {
           kickArc(aimAngle + Math.PI, range * 0.82, kickDmg * 0.65, '#ff8fa0', false);
         }
@@ -5160,6 +5220,44 @@
     }
 
     /* ---------------- Dano, morte, experiência ---------------- */
+    function applyPoison(e, stacks, dur, dps, owner) {
+      if (!e || e.hp <= 0 || e.dead) return false;
+      e.poisonT = Math.max(e.poisonT || 0, dur);
+      e.poisonStacks = Math.min(5, (e.poisonStacks || 0) + stacks);
+      e.poisonDps = Math.max(e.poisonDps || 0, dps);
+      e.poisonOwner = owner || e.poisonOwner || G._ctx;
+      return true;
+    }
+    /* Veneno contagioso: com a chance do nível, o veneno salta
+       do inimigo atingido (ou abatido) para os inimigos próximos,
+       com 1 acúmulo cada. Não causa dano direto nem se realimenta:
+       só aplica o veneno, então nunca vira cadeia infinita. */
+    function spreadPoisonFrom(source, lvl, dps, owner, chance, maxTargets) {
+      if (!source || lvl <= 0 || Math.random() >= chance) return 0;
+      var radius = 150 + lvl * 18;
+      var near = [];
+      for (var i = 0; i < G.enemies.length; i++) {
+        var e = G.enemies[i];
+        if (e === source || e.dead || e.hp <= 0) continue;
+        var d2 = dist2(source.x, source.y, e.x, e.y);
+        if (d2 < radius * radius) near.push({ e: e, d2: d2 });
+      }
+      if (!near.length) return 0;
+      near.sort(function (a, b) { return a.d2 - b.d2; });
+      var hit = 0;
+      for (var j = 0; j < Math.min(maxTargets, near.length); j++) {
+        var t = near[j].e;
+        if (!applyPoison(t, 1, 3.6 * G.stats.durationMul, dps * 0.85, owner)) continue;
+        G.bolts.push({ x1: source.x, y1: source.y - 10,
+          x2: t.x, y2: t.y - 10, life: 0.22, color: '#57c46a' });
+        burst(t.x, t.y, '#57c46a', 6, 140);
+        hit++;
+      }
+      if (hit > 0) {
+        floatText(source.x, source.y - 44, 'VENENO ESPALHOU!', '#7fe89a', true);
+      }
+      return hit;
+    }
     function damageEnemy(e, dmg, kx, ky, color) {
       if (e.hp <= 0) return;
       var isUlt = !!G._ultDamage;
@@ -5196,6 +5294,23 @@
             (e.boss ? 0.45 : 1.15) * G.stats.durationMul);
           e.slowFactor = e.boss ? 0.72 : 0.42;
           burst(e.x, e.y, '#9fe8ff', 5, 130);
+          /* E, além da lentidão, uma chance de CONGELAR por
+             inteiro: o inimigo para de andar, atirar e encostar
+             por um instante. Depois de descongelar, fica imune
+             por alguns segundos — nunca congela para sempre,
+             nem com leque de projéteis ou chute em área. */
+          if (e.hp > 0 && !(e.frozenT > 0) && !(e.freezeImmuneT > 0) &&
+              Math.random() < 0.03 * G.stats.freezeLvl) {
+            e.frozenT = Math.min(1.6,
+              (e.boss ? 0.35 : (e.elite ? 0.8 : 1.15)) *
+                G.stats.durationMul);
+            e.freezeImmuneT = e.frozenT + (e.boss ? 4.5 : 3.2);
+            e.kx = 0; e.ky = 0;
+            floatText(e.x, e.y - e.r - 18, 'CONGELADO!', '#c8f2ff', true);
+            burst(e.x, e.y, '#c8f2ff', 14, 190);
+            G.rings.push({ x: e.x, y: e.y, r: 12,
+              maxR: e.r + 34, life: 0.35, color: '#9fe8ff' });
+          }
         }
         if (G.stats.burnChance > 0 && Math.random() < G.stats.burnChance) {
           e.burnT = Math.max(e.burnT, 2.6 * G.stats.durationMul);
@@ -5205,10 +5320,20 @@
         }
         if (G.stats.poisonChance > 0 &&
             Math.random() < G.stats.poisonChance) {
-          e.poisonT = Math.max(e.poisonT, 4.2 * G.stats.durationMul);
-          e.poisonStacks = Math.min(5, (e.poisonStacks || 0) + 1);
-          e.poisonDps = (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul;
-          e.poisonOwner = G._ctx;
+          var poisonDpsNow = (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul;
+          applyPoison(e, 1, 4.2 * G.stats.durationMul,
+            poisonDpsNow, G._ctx);
+          burst(e.x, e.y, '#57c46a', 5, 130);
+          /* Chance de o veneno ESPALHAR para os inimigos
+             próximos (com respiro por inimigo, para o leque de
+             projéteis não transformar tudo em veneno na hora). */
+          if (e.hp > 0 && !(e.poisonSpreadCd > 0)) {
+            var spreadHit = spreadPoisonFrom(e, G.stats.poisonLvl,
+              poisonDpsNow, G._ctx,
+              0.18 + G.stats.poisonLvl * 0.07,
+              2 + Math.floor(G.stats.poisonLvl / 2));
+            if (spreadHit > 0) e.poisonSpreadCd = 1.4;
+          }
         }
         if (crit && G.stats.critExplodeLvl > 0 && !G._critBoom) {
           G._critBoom = true;
@@ -5230,6 +5355,13 @@
     function killEnemy(e) {
       e.dead = true;
       G.kills++;
+      /* Inimigo abatido envenenado pode espalhar o veneno
+         para quem estiver perto dele ao cair. */
+      if (e.poisonT > 0 && G.stats.poisonLvl > 0) {
+        spreadPoisonFrom(e, G.stats.poisonLvl,
+          e.poisonDps || (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul,
+          e.poisonOwner || G._ctx, 0.45, 3);
+      }
       /* Pontos valem mais nas fases altas: sobreviver fundo no
          endless é o que separa o ranking entre amigos. */
       var scorePh = Math.max(0, G.phase - 1);
@@ -5537,12 +5669,12 @@
           G.stats.areaMul *= 1.10;
         }),
       powerDef('proj', 'Projéteis', 5, '#ffd166', 'proj',
-        ['+1 projétil no ataque básico.', '+1 projétil no ataque básico.',
-         '+1 projétil no ataque básico.', '+1 projétil no ataque básico.',
-         '★ +1 projétil no ataque básico.'],
+        ['+1 projétil ou arco no ataque básico.', '+1 projétil ou arco no ataque básico.',
+         '+1 projétil ou arco no ataque básico.', '+1 projétil ou arco no ataque básico.',
+         '★ +1 projétil ou arco no ataque básico.'],
         function (lvl) { G.stats.extraProj = lvl; }),
       powerDef('pierce', 'Perfuração', 5, '#8fc3d8', 'pierce',
-        'Projéteis básicos atravessam +1 inimigo.',
+        'Ataque básico atravessa +1 inimigo; no chute, o arco fica maior.',
         function (lvl) { G.stats.pierceBonus = lvl; }),
       powerDef('magnet', 'Ímã', 5, '#d9a441', 'magnet',
         'Puxa cristais de EXP de mais longe.',
@@ -5575,7 +5707,7 @@
          '★ Repete mais uma vez, com 28% do dano.'],
         function (lvl) { G.stats.repeatVolleys = lvl; }),
       powerDef('ricochet', 'Ricochete', 5, '#7fd8ff', 'ricochet',
-        'Projéteis básicos ricocheteiam +1 vez.',
+        'Ataque básico ricocheteia +1 vez: projétil, engrenagem, bolha, kettlebell ou chute em cadeia.',
         function (lvl) { G.stats.ricochet = lvl; }),
       powerDef('sentinel', 'Sentinela', 5, '#57c46a', 'drone',
         'Sentinela voadora atira sozinha.',
@@ -5587,7 +5719,7 @@
           G.stats.chainBoomChance = 0.07 * lvl;
         }),
       powerDef('freeze', 'Congelamento', 5, '#9fe8ff', 'freeze',
-        'Ataque básico pode desacelerar inimigos.',
+        'Ataque básico desacelera e tem chance de congelar o inimigo por inteiro.',
         function (lvl) {
           G.stats.freezeLvl = lvl;
           G.stats.freezeChance = 0.07 * lvl;
@@ -5658,7 +5790,7 @@
         'Críticos do ataque básico explodem em área.',
         function (lvl) { G.stats.critExplodeLvl = lvl; }),
       powerDef('clone', 'Clone temporário', 5, '#b79ae0', 'clone',
-        'Um clone surge e ataca junto por alguns segundos.',
+        'Surge 1 clone por nível (Nv 5 = 5 clones), cada um usando o mesmo ataque básico do personagem.',
         function (lvl) {
           G.stats.cloneLvl = lvl;
           G.powerTimers.clone = Math.min(G.powerTimers.clone, 0.8);
@@ -5673,7 +5805,7 @@
           G.stats.burnChance = 0.08 * lvl;
         }),
       powerDef('poison', 'Veneno', 5, '#57c46a', 'poison',
-        'Ataque básico pode envenenar e acumular.',
+        'Ataque básico envenena, acumula e tem chance de espalhar o veneno aos inimigos próximos.',
         function (lvl) {
           G.stats.poisonLvl = lvl;
           G.stats.poisonChance = 0.08 * lvl;
@@ -6072,8 +6204,7 @@
         b.basic = true;
         b.ricochet = G.stats.ricochet;
         if (b.pierce > 0 && b.pierce < 900) b.pierce += G.stats.pierceBonus;
-        else if (!b.pierce && G.stats.pierceBonus > 0 &&
-                 b.kind !== 'bubble') {
+        else if (!b.pierce && G.stats.pierceBonus > 0) {
           b.pierce = G.stats.pierceBonus;
           if (!b.hitSet) b.hitSet = [];
         }
@@ -6131,15 +6262,35 @@
         owner: G._ctx, lvl: lvl, t: dur, maxT: dur, shootCd: 0.35, angle: p.aim });
       burst(p.x, p.y, '#a8b6cc', 14, 180);
     }
-    function spawnClone() {
-      var p = G.player, lvl = G.stats.cloneLvl;
-      var dur = (6 + lvl * 1.6) * G.stats.durationMul;
-      G.clones.push({ x: clamp(p.x - 72, 40, ARENA - 40),
-        y: clamp(p.y + 42, 40, ARENA - 40), r: 17,
-        owner: G._ctx, charId: G.charId, lvl: lvl, t: dur, maxT: dur,
-        shootCd: 0.4, face: p.face, aim: p.aim, walkT: 0, moving: false });
-      burst(p.x - 72, p.y + 42, '#b79ae0', 18, 200);
-      floatText(p.x, p.y - 48, 'CLONE!', '#d8c8ff', true);
+    /* Clone temporário: 1 clone por nível — nível 5 são 5 clones
+       ao mesmo tempo na tela. O grupo novo substitui o anterior
+       do mesmo herói, então nunca passa do nível na tela. Cada
+       clone usa o MESMO ataque básico do personagem principal
+       (mesma arma, mesmo nível dela e mesmos powerups), com
+       metade do dano e ritmo um pouco mais espaçado, para o
+       grupo ajudar sem apagar a horda sozinho. */
+    function spawnClones() {
+      var p = G.player, lvl = clamp(G.stats.cloneLvl, 1, 5);
+      var owner = G._ctx;
+      for (var i = G.clones.length - 1; i >= 0; i--) {
+        if (G.clones[i].owner === owner) G.clones.splice(i, 1);
+      }
+      var dur = (7 + lvl * 1.2) * G.stats.durationMul;
+      for (var slot = 0; slot < lvl; slot++) {
+        var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
+        var cxp = clamp(p.x + Math.cos(a) * 96, 40, ARENA - 40);
+        var cyp = clamp(p.y + Math.sin(a) * 70, 40, ARENA - 40);
+        G.clones.push({ x: cxp, y: cyp, r: 17,
+          owner: owner, charId: G.charId, lvl: lvl,
+          slot: slot, count: lvl, t: dur, maxT: dur,
+          shootCd: 0.25 + slot * 0.15,
+          face: p.face, aim: p.aim, walkT: 0, moving: false });
+        burst(cxp, cyp, '#b79ae0', 14, 190);
+      }
+      G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 130,
+        life: 0.4, color: '#b79ae0' });
+      floatText(p.x, p.y - 52,
+        lvl > 1 ? lvl + ' CLONES!' : 'CLONE!', '#d8c8ff', true);
     }
     function updatePowerEntities(dt) {
       var i, e;
@@ -6197,38 +6348,62 @@
           G.clones.splice(i, 1); continue;
         }
         var op = cl.owner.player;
-        var slotA = G.time * 0.7 + i * 2.4;
-        var tx = op.x + Math.cos(slotA) * 86;
-        var ty = op.y + Math.sin(slotA) * 62;
+        /* Formação ao redor do dono: cada clone no seu lugar do
+           anel, girando devagar — 5 clones cercam o personagem. */
+        var slotA = G.time * 0.55 +
+          ((cl.slot || 0) / Math.max(1, cl.count || 1)) * Math.PI * 2 -
+          Math.PI / 2;
+        var tx = op.x + Math.cos(slotA) * 96;
+        var ty = op.y + Math.sin(slotA) * 70;
         var dx = tx - cl.x, dy = ty - cl.y;
         var dd = Math.hypot(dx, dy) || 1;
-        cl.moving = dd > 18;
+        cl.moving = dd > 16;
         if (cl.moving) {
-          var step = Math.min(dd, 360 * dt);
+          var step = Math.min(dd, 430 * dt);
           cl.x += (dx / dd) * step; cl.y += (dy / dd) * step;
           cl.walkT += dt * 11;
         }
         cl.x = clamp(cl.x, 34, ARENA - 34);
         cl.y = clamp(cl.y, 34, ARENA - 34);
-        var ct = nearestEnemy(cl.x, cl.y, 760);
+        /* Mira natural do clone: alvo mais próximo dele, igual
+           ao personagem principal (inimigo ou baú). */
+        var ownerStats = cl.owner.stats;
+        var ct = nearestAutoTarget(cl.x, cl.y,
+          950 * ownerStats.rangeMul);
         if (ct) {
           cl.aim = Math.atan2(ct.y - cl.y, ct.x - cl.x);
           cl.face = Math.cos(cl.aim) >= 0 ? 1 : -1;
+        } else {
+          cl.aim = op.aim; cl.face = op.face;
         }
-        if (ct && cl.shootCd <= 0) {
-          cl.shootCd = Math.max(0.38, 0.78 - cl.lvl * 0.09);
+        var cloneHero = charById(cl.charId);
+        var cloneRange = (cloneHero.weaponType === 'shotgun' ? 440
+          : (cloneHero.weaponType === 'katana'
+            ? 230 + cl.owner.weapons.blaster * 15 : 950)) *
+          ownerStats.rangeMul;
+        var ctDist = ct ? Math.hypot(ct.x - cl.x, ct.y - cl.y) : Infinity;
+        if (ct && ctDist <= cloneRange && cl.shootCd <= 0) {
+          cl.shootCd = Math.max(0.55,
+            cloneHero.rate *
+              (1 - (cl.owner.weapons.blaster - 1) * 0.045) /
+              ownerStats.rateMul * 1.55);
           withHero(cl.owner, function () {
-            var spd2 = 680 * G.stats.projSpeedMul;
-            G.bullets.push({ x: cl.x + Math.cos(cl.aim) * 24,
-              y: cl.y + Math.sin(cl.aim) * 24,
-              vx: Math.cos(cl.aim) * spd2, vy: Math.sin(cl.aim) * spd2,
-              r: 6 * G.stats.projSizeMul,
-              dmg: (17 + cl.lvl * 10) * G.stats.dmgMul,
-              pierce: cl.lvl >= 3 ? 1 : 0, life: 1.05, kind: 'energy',
-              color: charById(cl.charId).accent,
-              hitSet: cl.lvl >= 3 ? [] : null, owner: cl.owner });
+            /* O clone ataca da posição dele com o ataque básico
+               inteiro do dono: troca só a posição/mira do herói
+               durante o disparo e devolve tudo em seguida. */
+            var pp = G.player;
+            var sx = pp.x, sy = pp.y, saim = pp.aim, sface = pp.face;
+            pp.x = cl.x; pp.y = cl.y; pp.aim = cl.aim; pp.face = cl.face;
+            var bulletsBefore = G.bullets.length;
+            try { fireBasicVolley(cl.aim, 0.5, false); }
+            finally {
+              pp.x = sx; pp.y = sy; pp.aim = saim; pp.face = sface;
+            }
+            for (var bi = bulletsBefore; bi < G.bullets.length; bi++) {
+              if (!G.bullets[bi].owner) G.bullets[bi].owner = cl.owner;
+              G.bullets[bi].cloneHome = cl;
+            }
           });
-          AudioSys.shoot('bolt');
         }
       }
     }
@@ -6352,8 +6527,8 @@
         if (G.stats.cloneLvl > 0) {
           G.powerTimers.clone -= dt;
           if (G.powerTimers.clone <= 0) {
-            spawnClone();
-            G.powerTimers.clone = Math.max(9, 19 - G.stats.cloneLvl * 2.2);
+            spawnClones();
+            G.powerTimers.clone = Math.max(16, 24 - G.stats.cloneLvl * 1.6);
           }
         }
 
@@ -6590,6 +6765,10 @@
         if (e.orbCd > 0) e.orbCd -= dt;
         if (e.slowT > 0) e.slowT -= dt;
         if (e.frostCd > 0) e.frostCd -= dt;
+        if (e.frozenT > 0) e.frozenT -= dt;
+        if (e.freezeImmuneT > 0) e.freezeImmuneT -= dt;
+        if (e.poisonSpreadCd > 0) e.poisonSpreadCd -= dt;
+        var frozen = e.frozenT > 0;
         /* Queimadura e veneno: dano contínuo creditado ao dono */
         if (e.burnT > 0) {
           e.burnT -= dt; e.burnTick -= dt;
@@ -6618,7 +6797,7 @@
           }
           if (e.poisonT <= 0) e.poisonStacks = 0;
         }
-        e.wob += dt * 7;
+        if (!frozen) e.wob += dt * 7; /* congelado: nem a animação anda */
 
         /* Cada inimigo persegue o herói vivo mais próximo dele. */
         var targetHero = nearestHero(e.x, e.y);
@@ -6644,12 +6823,14 @@
             if (e.dead) { G.enemies.splice(i, 1); continue; }
           }
         }
-        var speedMul = e.slowT > 0
+        var speedMul = frozen ? 0 : (e.slowT > 0
           ? Math.min(e.slowFactor || 0.62,
-              Math.max(0.42, 1 - (0.24 + frostLvl * 0.07))) : 1;
+              Math.max(0.42, 1 - (0.24 + frostLvl * 0.07))) : 1);
         var vx = (dx / d) * e.speed * speedMul, vy = (dy / d) * e.speed * speedMul;
 
-        if (e.type === 'bat') {
+        if (frozen) {
+          /* bloco de gelo: sem movimento próprio nem ações */
+        } else if (e.type === 'bat') {
           var sway = Math.sin(e.wob * 1.7) * 70;
           vx += (-dy / d) * sway; vy += (dx / d) * sway;
         } else if (e.type === 'spitter') {
@@ -6723,6 +6904,7 @@
         }
 
         e.vx = vx + e.kx; e.vy = vy + e.ky;
+        if (frozen) { e.vx = 0; e.vy = 0; }
         e.x += e.vx * dt;
         e.y += e.vy * dt;
         e.kx *= Math.pow(0.0018, dt); e.ky *= Math.pow(0.0018, dt);
@@ -6730,7 +6912,7 @@
         e.y = clamp(e.y, 26, ARENA - 26);
 
         /* Contato com o herói perseguido */
-        if (!targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
+        if (!frozen && !targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
           e.touchCd = 0.75;
           withHero(targetHero, function () { hurtPlayer(e.dmg); });
           e.kx -= (dx / d) * 130; e.ky -= (dy / d) * 130;
@@ -6763,8 +6945,8 @@
               var dd = ddx * ddx + ddy * ddy;
               if (dd > 0.01 && dd < sepR * sepR) {
                 var dist = Math.sqrt(dd), push = (sepR - dist) / dist * 0.32;
-                if (!a.boss) { a.x -= ddx * push; a.y -= ddy * push; }
-                if (!b.boss) { b.x += ddx * push; b.y += ddy * push; }
+                if (!a.boss && !(a.frozenT > 0)) { a.x -= ddx * push; a.y -= ddy * push; }
+                if (!b.boss && !(b.frozenT > 0)) { b.x += ddx * push; b.y += ddy * push; }
               }
             }
           }
@@ -6786,6 +6968,21 @@
           kind: 'pellet', color: '#d9a441', hitSet: [], owner: b.owner || null
         });
       }
+    }
+    /* Próximo inimigo do ricochete: o mais perto que este
+       projétil ainda não acertou. Vale para arco, garra, onda de
+       chute, engrenagem, kettlebell e bolha — curto ou longo
+       alcance, o powerup acontece igual. */
+    function findRicochetTarget(b, maxDist) {
+      var best = null, bd = (maxDist || 390) * (maxDist || 390);
+      for (var i = 0; i < G.enemies.length; i++) {
+        var e = G.enemies[i];
+        if (e.dead || e.hp <= 0) continue;
+        if (b.hitSet && b.hitSet.indexOf(e) >= 0) continue;
+        var d = dist2(b.x, b.y, e.x, e.y);
+        if (d < bd) { bd = d; best = e; }
+      }
+      return best;
     }
     function updateBullets(dt) {
       var i, j;
@@ -6815,7 +7012,8 @@
           b.spin += dt * 22;
           if (b.age > 0.55) {
             if (!b.returning) { b.returning = true; b.hitSet = []; }
-            var bp = G.player;
+            var bp = (b.cloneHome && b.cloneHome.t > 0 &&
+              G.clones.indexOf(b.cloneHome) >= 0) ? b.cloneHome : G.player;
             var bd2 = Math.hypot(bp.x - b.x, bp.y - b.y) || 1;
             var bspd = (b.fastReturn ? 850 : 660) * G.stats.projSpeedMul;
             b.vx = ((bp.x - b.x) / bd2) * bspd;
@@ -6873,7 +7071,11 @@
                 explodeAt(b.x, b.y, b.splash, b.dmg, false,
                   b.kind === 'bubble' ? b.color : null);
                 if (b.cluster) spawnCluster(b);
-                remove = true;
+                if (b.kind === 'bubble' && b.basic && b.pierce > 0) {
+                  b.pierce--; b.dmg *= 0.85;
+                  if (!b.hitSet) b.hitSet = [];
+                  b.hitSet.push(crate);
+                } else remove = true;
               } else {
                 damageCrate(crate, b.dmg);
                 burst(b.x, b.y, '#c98a4b', 4, 150);
@@ -6912,7 +7114,16 @@
                 if (!b.hitSet) b.hitSet = [];
                 b.hitSet.push(e);
                 explodeAt(b.x, b.y, b.splash, b.dmg * 0.55, false, '#39d0d8');
-                if (b.pierce > 0 && b.pierce < 900) b.pierce--;
+                var kNext = (b.basic && b.ricochet > 0)
+                  ? findRicochetTarget(b, 420) : null;
+                if (kNext) {
+                  b.ricochet--; b.dmg *= 0.85;
+                  b.life = Math.max(b.life, 0.85);
+                  var kAng = Math.atan2(kNext.y - b.y, kNext.x - b.x);
+                  var kSpd = Math.max(780, Math.hypot(b.vx, b.vy));
+                  b.vx = Math.cos(kAng) * kSpd;
+                  b.vy = Math.sin(kAng) * kSpd;
+                } else if (b.pierce > 0 && b.pierce < 900) b.pierce--;
                 else if (b.pierce <= 0) remove = true;
                 break;
               }
@@ -6921,6 +7132,26 @@
                   b.kind === 'bubble' ? b.color : null);
                 if (b.cluster) spawnCluster(b);
                 remove = true;
+                if (b.kind === 'bubble' && b.basic &&
+                    (b.ricochet > 0 || b.pierce > 0)) {
+                  if (!b.hitSet) b.hitSet = [];
+                  if (b.hitSet.indexOf(e) < 0) b.hitSet.push(e);
+                  var bNext = b.ricochet > 0
+                    ? findRicochetTarget(b, 420) : null;
+                  if (bNext) {
+                    b.ricochet--; b.dmg *= 0.85;
+                    b.life = Math.max(b.life, 0.9);
+                    var bAng = Math.atan2(bNext.y - b.y, bNext.x - b.x);
+                    var bSpd = Math.max(460, Math.hypot(b.vx, b.vy));
+                    b.vx = Math.cos(bAng) * bSpd;
+                    b.vy = Math.sin(bAng) * bSpd;
+                    remove = false;
+                  } else if (b.pierce > 0) {
+                    b.pierce--; b.dmg *= 0.85;
+                    b.life = Math.max(b.life, 0.7);
+                    remove = false;
+                  }
+                }
               } else {
                 var bl = Math.hypot(b.vx, b.vy) || 1;
                 damageEnemy(e, b.dmg,
@@ -6928,25 +7159,21 @@
                   (b.vy / bl) * 150 * (b.knockMul || 1), b.color);
                 burst(b.x, b.y, b.color, 4, 150);
                 var ricocheted = false;
-                if (b.basic && b.ricochet > 0 && b.kind !== 'gear') {
+                if (b.basic && b.ricochet > 0) {
                   if (!b.hitSet) b.hitSet = [];
                   if (b.hitSet.indexOf(e) < 0) b.hitSet.push(e);
-                  var rNext = null, rBd = 390 * 390;
-                  for (var rj = 0; rj < G.enemies.length; rj++) {
-                    var rne = G.enemies[rj];
-                    if (rne.dead || rne.hp <= 0 ||
-                        b.hitSet.indexOf(rne) >= 0) continue;
-                    var rd = dist2(b.x, b.y, rne.x, rne.y);
-                    if (rd < rBd) { rBd = rd; rNext = rne; }
-                  }
+                  var rNext = findRicochetTarget(b, 390);
                   if (rNext) {
                     b.ricochet--;
                     b.dmg *= 0.85;
-                    b.life = Math.max(b.life, 0.75);
+                    b.life = Math.max(b.life, b.kind === 'gear' ? 1.3 : 0.75);
                     var rAng = Math.atan2(rNext.y - b.y, rNext.x - b.x);
                     var rSpd = Math.max(520, bl);
                     b.vx = Math.cos(rAng) * rSpd;
                     b.vy = Math.sin(rAng) * rSpd;
+                    /* Engrenagem ricocheteada volta a voar para
+                       fora antes de retornar ao dono/clone. */
+                    if (b.kind === 'gear') { b.age = 0; b.returning = false; }
                     ricocheted = true;
                   }
                 }
@@ -7258,9 +7485,38 @@
       ctx.scale(flip, 1);
       ctx.drawImage(img, -size / 2, -size / 2, size, size);
       ctx.restore();
-      if (e.burnT > 0 || e.poisonT > 0 || e.slowT > 0) {
-        ctx.strokeStyle = e.burnT > 0 ? 'rgba(255,107,53,.9)'
-          : (e.poisonT > 0 ? 'rgba(87,196,106,.9)' : 'rgba(159,232,255,.9)');
+      if (e.frozenT > 0) {
+        /* Bloco de gelo por cima do inimigo congelado */
+        ctx.save();
+        ctx.translate(e.x, e.y - 6);
+        ctx.fillStyle = 'rgba(159,232,255,.36)';
+        rr(-size * 0.35, -size * 0.44, size * 0.70, size * 0.80, 14);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(223,246,255,.95)'; ctx.lineWidth = 3;
+        rr(-size * 0.35, -size * 0.44, size * 0.70, size * 0.80, 14);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(200,242,255,.85)';
+        [-0.22, 0, 0.22].forEach(function (fx) {
+          ctx.beginPath();
+          ctx.moveTo(size * fx - 7, -size * 0.44);
+          ctx.lineTo(size * fx, -size * (0.58 + Math.abs(fx) * 0.2));
+          ctx.lineTo(size * fx + 7, -size * 0.44);
+          ctx.closePath(); ctx.fill();
+        });
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.24, size * 0.24);
+        ctx.lineTo(-size * 0.05, -size * 0.34);
+        ctx.moveTo(size * 0.10, size * 0.28);
+        ctx.lineTo(size * 0.26, -size * 0.20);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (e.burnT > 0 || e.poisonT > 0 || e.slowT > 0 || e.frozenT > 0) {
+        ctx.strokeStyle = e.frozenT > 0 ? 'rgba(200,242,255,.95)'
+          : (e.burnT > 0 ? 'rgba(255,107,53,.9)'
+          : (e.poisonT > 0 ? 'rgba(87,196,106,.9)' : 'rgba(159,232,255,.9)'));
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.arc(e.x, e.y + 12, e.r + 8 + Math.sin(now * 0.015) * 2, 0, Math.PI * 2);
@@ -7283,6 +7539,108 @@
         ctx.beginPath(); ctx.arc(vx, vy, vp + 6, 0, Math.PI * 2); ctx.fill();
       }
     }
+    /* Ultimate ativa: TODO personagem se transforma — aura de
+       ki dourada ao redor do corpo, como a do Super Saiyajin,
+       tremulando e subindo. Quando a ultimate termina, some e
+       o personagem volta ao normal. Um único caminho de desenho
+       por herói, sem partículas novas: leve para os frames. */
+    function drawSaiyanAura(p, now, size) {
+      var sc = size / 130;
+      var flick = Math.sin(now * 0.030) * 4 + Math.sin(now * 0.047 + 1.3) * 3;
+      ctx.save();
+      ctx.translate(p.x, p.y + 36 * sc);
+      ctx.scale(sc, sc);
+      function flame(scaleF, fill, stroke) {
+        ctx.save();
+        ctx.scale(scaleF, scaleF);
+        ctx.beginPath();
+        ctx.moveTo(-46, 2);
+        ctx.quadraticCurveTo(-54, -34, -44, -58);
+        ctx.lineTo(-34, -82 - flick);
+        ctx.lineTo(-29, -54);
+        ctx.lineTo(-17, -100 - flick * 1.2);
+        ctx.lineTo(-10, -62);
+        ctx.lineTo(0, -116 - flick * 1.5);
+        ctx.lineTo(9, -62);
+        ctx.lineTo(18, -102 - flick);
+        ctx.lineTo(27, -56);
+        ctx.lineTo(38, -84 - flick * 0.8);
+        ctx.lineTo(44, -52);
+        ctx.quadraticCurveTo(54, -28, 45, 2);
+        ctx.quadraticCurveTo(22, 14, 0, 13);
+        ctx.quadraticCurveTo(-24, 14, -46, 2);
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke; ctx.lineWidth = 3;
+          ctx.lineJoin = 'round'; ctx.stroke();
+        }
+        ctx.restore();
+      }
+      flame(1, 'rgba(255,205,40,.26)', 'rgba(255,240,170,.70)');
+      flame(0.74, 'rgba(255,232,140,.30)', null);
+      /* Fagulhas de ki subindo, em ciclo determinístico */
+      ctx.strokeStyle = 'rgba(255,243,176,.85)';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (var i = 0; i < 5; i++) {
+        var phase = ((now * 0.14 + i * 41) % 84) / 84;
+        var fx = -34 + i * 17 + Math.sin(now * 0.01 + i * 2.1) * 4;
+        var fy = -6 - phase * 104;
+        ctx.globalAlpha = 0.85 * (1 - phase);
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + Math.sin(now * 0.02 + i) * 3, fy - 13);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    /* Cabelo Super Saiyajin: espetado e dourado por cima do
+       cabelo normal, em qualquer vista (frente, lado, costas). */
+    function drawSaiyanHair(p, now, size, view, walkBob) {
+      var sc = size / 130;
+      var hx = p.x + (view === 'side' ? p.face * 4 : 0);
+      var hy = p.y - 30 + walkBob;
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(p.face * sc, sc);
+      var grad = ctx.createLinearGradient(0, -50, 0, 16);
+      grad.addColorStop(0, '#fff3b0');
+      grad.addColorStop(0.55, '#ffd23f');
+      grad.addColorStop(1, '#e89b00');
+      ctx.beginPath();
+      ctx.moveTo(-24, 8);
+      ctx.lineTo(-29, -16); ctx.lineTo(-18, -9);
+      ctx.lineTo(-23, -36); ctx.lineTo(-11, -17);
+      ctx.lineTo(-8, -46); ctx.lineTo(-1, -21);
+      ctx.lineTo(6, -50); ctx.lineTo(10, -19);
+      ctx.lineTo(21, -40); ctx.lineTo(18, -13);
+      ctx.lineTo(29, -26); ctx.lineTo(24, 6);
+      ctx.lineTo(14, -4); ctx.lineTo(6, 5);
+      ctx.lineTo(-2, -6); ctx.lineTo(-12, 3);
+      ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 2.6;
+      ctx.lineJoin = 'round'; ctx.stroke();
+      /* Mechas laterais douradas descendo ao lado do rosto */
+      [-1, 1].forEach(function (sd) {
+        ctx.beginPath();
+        ctx.moveTo(sd * 24, -2);
+        ctx.lineTo(sd * 19, 18);
+        ctx.lineTo(sd * 13, -3);
+        ctx.closePath();
+        ctx.fillStyle = grad; ctx.fill(); ctx.stroke();
+      });
+      /* Brilho nas pontas */
+      ctx.strokeStyle = 'rgba(255,255,255,.8)';
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-7, -40); ctx.lineTo(-4, -24);
+      ctx.moveTo(6, -44); ctx.lineTo(8, -26);
+      ctx.moveTo(19, -34); ctx.lineTo(17, -20);
+      ctx.stroke();
+      ctx.restore();
+    }
     /* Herói chibi detalhado: vista frontal, lateral ou de costas
        conforme a direção da mira, dois quadros de caminhada e a
        arma própria apontada para o alvo da mira automática. */
@@ -7293,11 +7651,14 @@
       var view = aimSin < -0.55 ? 'back' : (aimSin > 0.38 ? 'front' : 'side');
       var frame = p.moving ? (Math.floor(p.walkT / 2.6) % 2) : 0;
       var size = c.id === 'nova9' ? 112 : (c.id === 'brutus' ? 136 : 130);
+      var ultOn = !!(h && h.ultActive && !h.dead && G.mode !== 'over');
+      if (ultOn) drawSaiyanAura(p, now, size);
       ctx.save();
       ctx.translate(p.x, p.y - 6 + walkBob);
       ctx.scale(p.face < 0 ? -1 : 1, 1);
       ctx.drawImage(ART.heroes[c.id][view][frame], -size / 2, -size / 2, size, size);
       ctx.restore();
+      if (ultOn) drawSaiyanHair(p, now, size, view, walkBob);
       /* Arma na mão direita, apontada na mira */
       var handX = p.x + p.face * 23, handY = p.y + 10 + walkBob;
       drawWeaponArt(ctx, c, handX, handY, p.aim, 0.64, now);
@@ -7515,13 +7876,18 @@
       ctx.arc(p.x, p.y - 4, 58, -Math.PI / 2, -Math.PI / 2 + shFrac * Math.PI * 2);
       ctx.stroke();
     }
-    /* Invencibilidade do caixote: anel dourado ao redor do herói,
-       arco com a fração dos 10 segundos que ainda falta e os
-       segundos restantes embaixo do personagem. */
+    /* Invencibilidade: barra AMARELA acima do personagem, com a
+       palavra INVENCÍVEL e os segundos, esvaziando ao longo dos
+       10 segundos (ou do tempo que a fonte deu, ex.: reviver).
+       O anel dourado ao redor continua como reforço visual. */
     function drawInvincAura(h, now) {
-      if (!(h.invincT > 0) || h.dead || G.mode === 'over') return;
+      if (!(h.invincT > 0) || h.dead || G.mode === 'over') {
+        h._invincMax = 0;
+        return;
+      }
       var p = h.player;
-      var frac = clamp(h.invincT / 10, 0, 1);
+      if (h.invincT > (h._invincMax || 0)) h._invincMax = h.invincT;
+      var frac = clamp(h.invincT / (h._invincMax || 10), 0, 1);
       var pulse = 62 + Math.sin(now * 0.012) * 4;
       ctx.save();
       ctx.globalAlpha = 0.13;
@@ -7538,37 +7904,42 @@
       ctx.arc(p.x, p.y - 4, pulse + 9, -Math.PI / 2,
         -Math.PI / 2 + frac * Math.PI * 2);
       ctx.stroke();
-      ctx.font = '800 17px "Cinzel", serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-      var invTxt = '★ ' + Math.ceil(h.invincT) + 's';
-      ctx.strokeText(invTxt, p.x, p.y + 66);
-      ctx.fillStyle = '#fff3b0';
-      ctx.fillText(invTxt, p.x, p.y + 66);
       ctx.restore();
+      /* Barra amarela acima da cabeça, acima das barras de
+         vida/escudo (e do nome, no multiplayer). */
+      var topY = p.y - 106;
+      if (h.shieldHp > 0) topY -= 14;
+      if (MP.active) topY -= 20;
+      var barW = 126, barX = p.x - barW / 2, barY = topY - 25;
+      ctx.font = '800 14px "Cinzel", serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
+      var invTxt = '★ INVENCÍVEL ' + Math.ceil(h.invincT) + 's';
+      ctx.strokeText(invTxt, p.x, barY - 5);
+      ctx.fillStyle = '#ffe98a';
+      ctx.fillText(invTxt, p.x, barY - 5);
+      ctx.fillStyle = 'rgba(5,8,15,.82)';
+      rr(barX - 2, barY - 2, barW + 4, 15, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,227,140,.9)'; ctx.lineWidth = 1.8;
+      rr(barX - 2, barY - 2, barW + 4, 15, 7); ctx.stroke();
+      if (frac > 0) {
+        ctx.fillStyle = '#ffd23f';
+        rr(barX, barY, Math.max(5, barW * frac), 11, 5); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.55)';
+        rr(barX + 3, barY + 2, Math.max(3, barW * frac - 6), 3, 1.5);
+        ctx.fill();
+      }
     }
     /* Ultimate ativo (10 segundos) de um herói: aura, tempo
        restante, feixe da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
       var p = h.player, ua = h.ultActive;
-      var uAccent = charById(h.charId).accent;
       var uPulse = 56 + Math.sin(now * 0.014) * 6;
+      /* A aura visual é a de ki Super Saiyajin (drawSaiyanAura,
+         atrás do sprite, com o cabelo dourado); aqui fica só o
+         arco dourado com o tempo restante da ultimate. */
       ctx.save();
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = uAccent;
-      ctx.beginPath(); ctx.arc(p.x, p.y - 4, uPulse + 16, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.85;
-      ctx.strokeStyle = uAccent; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(p.x, p.y - 4, uPulse, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = uAccent; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      for (var uti = 0; uti < 12; uti++) {
-        var uta = now * 0.002 + uti * Math.PI / 6;
-        ctx.beginPath();
-        ctx.moveTo(p.x + Math.cos(uta) * (uPulse - 7), p.y - 4 + Math.sin(uta) * (uPulse - 7));
-        ctx.lineTo(p.x + Math.cos(uta) * (uPulse + 7), p.y - 4 + Math.sin(uta) * (uPulse + 7));
-        ctx.stroke();
-      }
       ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 6; ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(p.x, p.y - 4, uPulse + 11, -Math.PI / 2,
@@ -8168,29 +8539,9 @@
         ctx.beginPath(); ctx.arc(fh.player.x, fh.player.y, frostR, 0, Math.PI * 2); ctx.stroke();
       });
 
-      /* Marcador no alvo mais próximo da mira automática: losango
-         de latão no inimigo ou no baú, girando devagar. */
-      if (G.mode === 'playing' && G.autoTarget && !G.autoTarget.dead &&
-          G.autoTarget.hp > 0) {
-        var at = G.autoTarget;
-        var retR = (at.isCrate ? 46 : Math.max(46, (at._vis || 100) * 0.54)) +
-          Math.sin(now * 0.012) * 3;
-        ctx.save();
-        ctx.translate(at.x, at.y - 4);
-        ctx.rotate(now * 0.0016);
-        ctx.strokeStyle = at.isCrate ? 'rgba(217,164,65,.98)' : 'rgba(240,201,168,.95)';
-        ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-        for (var ci = 0; ci < 4; ci++) {
-          var ca = ci * Math.PI / 2;
-          var px1 = Math.cos(ca) * retR, py1 = Math.sin(ca) * retR;
-          var px2 = Math.cos(ca + 0.5) * retR * 0.82, py2 = Math.sin(ca + 0.5) * retR * 0.82;
-          var px3 = Math.cos(ca - 0.5) * retR * 0.82, py3 = Math.sin(ca - 0.5) * retR * 0.82;
-          ctx.beginPath();
-          ctx.moveTo(px3, py3); ctx.lineTo(px1, py1); ctx.lineTo(px2, py2);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
+      /* Sem marcador de alvo: a mira automática é natural —
+         o personagem simplesmente ataca quem chega perto.
+         Um sprite a menos na tela, jogo mais leve. */
 
       drawPowerEntities(now);
       drawDrones(G.localHero, now);
@@ -10443,7 +10794,8 @@
             Math.round(e.x), Math.round(e.y),
             Math.round(e.vx || 0), Math.round(e.vy || 0),
             Math.round(e.hp), Math.round(e.maxHp),
-            e.elite ? 1 : 0, e.flash > 0 ? 1 : 0, mpRound(e.wob, 2)];
+            e.elite ? 1 : 0, e.flash > 0 ? 1 : 0, mpRound(e.wob, 2),
+            e.frozenT > 0 ? 1 : 0];
         });
         var bullets = byDist(G.bullets.filter(function (b) {
           return near(b.x, b.y, 1550);
@@ -10506,7 +10858,7 @@
                 mpRound(t.angle || 0, 3), mpRound(t.t, 2), mpRound(t.maxT || 1, 2)];
             }),
           clones: (G.clones || []).filter(function (c) { return near(c.x, c.y, 1550); })
-            .slice(0, 8).map(function (c) {
+            .slice(0, 12).map(function (c) {
               return [Math.round(c.x), Math.round(c.y), c.charId,
                 c.face, mpRound(c.aim, 3), c.moving ? 1 : 0];
             }),
@@ -10685,6 +11037,7 @@
         e.hp = a[6]; e.maxHp = a[7]; e.elite = !!a[8];
         e.flash = a[9] ? 0.09 : 0;
         if (e.wob === undefined) e.wob = a[10];
+        e.frozenT = a[11] ? 0.5 : 0;
         e.boss = type === 'boss'; e.dead = false;
         e.kx = 0; e.ky = 0;
         return e;
@@ -10904,7 +11257,7 @@
             e.x += (e._tx - e.x) * ek;
             e.y += (e._ty - e.y) * ek;
           }
-          e.wob += dt * 7;
+          if (!(e.frozenT > 0)) e.wob += dt * 7;
           if (e.flash > 0) e.flash -= dt;
         });
         var bk = 1 - Math.exp(-dt * 24);
