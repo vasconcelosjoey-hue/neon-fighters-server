@@ -4911,6 +4911,20 @@
       }
     }
 
+    /* Ajudantes que atacam sozinhos (sentinela, torreta, orbes,
+       míssil, laser, minas, onda de choque, raio em cadeia e
+       explosão em cadeia) acompanham a força do personagem: além
+       do Dano (dmgMul), crescem com o nível da arma principal e
+       com Projéteis/Ricochete/Tiro repetido — os mesmos avanços
+       que deixavam o ataque básico muito à frente deles. Sem
+       esses avanços o fator é 1. O Clone NÃO entra aqui: ele já
+       usa o ataque básico inteiro do personagem. */
+    function auxPowerMul() {
+      return 1 + (G.weapons.blaster - 1) * 0.14 +
+        G.stats.extraProj * 0.06 + G.stats.ricochet * 0.035 +
+        G.stats.repeatVolleys * 0.045;
+    }
+
     function fireMissiles() {
       var p = G.player, lvl = G.weapons.missiles;
       var maxed = lvl >= 5;
@@ -4921,11 +4935,11 @@
           x: p.x, y: p.y - 14,
           vx: Math.cos(a) * 240, vy: Math.sin(a) * 240,
           r: maxed ? 8.5 : 7,
-          dmg: (30 + (lvl - 1) * 13) * (maxed ? 1.2 : 1) * G.stats.dmgMul,
+          dmg: (37 + (lvl - 1) * 16) * (maxed ? 1.2 : 1) * G.stats.dmgMul * auxPowerMul(),
           pierce: 0, life: 3.2, kind: 'missile',
           color: maxed ? '#d9a441' : '#ff8a3d',
           target: null, cluster: maxed, turn: maxed ? 7.6 : 5.2,
-          splash: (68 + lvl * 9 + (maxed ? 24 : 0)) * G.stats.splashMul,
+          splash: (74 + lvl * 10 + (maxed ? 24 : 0)) * G.stats.splashMul,
           hitSet: null
         });
       }
@@ -4959,7 +4973,7 @@
         }
         return struck;
       }
-      var dmg = (28 + (lvl - 1) * 15) * (maxed ? 1.25 : 1) * G.stats.dmgMul;
+      var dmg = (35 + (lvl - 1) * 18) * (maxed ? 1.25 : 1) * G.stats.dmgMul * auxPowerMul();
       var struck = chain(dmg, maxed ? 9 : 2 + lvl, null, maxed);
       /* Evolução máxima: um segundo raio dourado logo em seguida */
       if (maxed && struck > 0) chain(dmg * 0.65, 7, '#d9a441', true);
@@ -5115,36 +5129,48 @@
       AudioSys.shoot('missile');
     }
 
+    /* Sentinela segue o caminho da Torreta e do Clone: 1 por
+       nível — nível 5 são 5 sentinelas voando em anel ao redor
+       do dono, cada uma no seu lugar do anel. */
     function droneCount(h) {
       var w = h ? h.weapons : G.weapons;
-      return w.drone >= 5 ? 3 : (w.drone >= 4 ? 2 : 1);
+      return clamp(w.drone || 0, 0, 5);
     }
     function dronePos(i, h) {
       var p = h ? h.player : G.player;
-      var w = h ? h.weapons : G.weapons;
+      var count = Math.max(1, droneCount(h));
       var ang = h ? h.orbAngle : G.orbAngle;
-      var a = ang * 0.55 + i * Math.PI * 2 / droneCount(h);
-      var rad = w.drone >= 5 ? 68 : 58;
-      return { x: p.x + Math.cos(a) * rad, y: p.y - 34 + Math.sin(a * 1.7) * 10 };
+      var a = ang * 0.55 + i * Math.PI * 2 / count - Math.PI / 2;
+      var rad = 60 + count * 5;
+      return { x: p.x + Math.cos(a) * rad,
+        y: p.y - 26 + Math.sin(a) * rad * 0.58 };
     }
     function fireDrone() {
       var lvl = G.weapons.drone;
       var maxed = lvl >= 5;
       var count = droneCount();
+      /* Cada sentinela bate um pouco menos conforme o bando
+         cresce (fator (1 + 1/nível) / 2, igual à torreta): o
+         conjunto vai de 1x no Nv 1 a 3x no Nv 5, sem apagar a
+         horda sozinho. */
+      var dmgFactor = (1 + 1 / lvl) / 2;
       var fired = false;
       for (var i = 0; i < count; i++) {
         var pos = dronePos(i);
-        var target = maxed ? nearestAutoTarget(pos.x, pos.y, 900)
-                           : nearestEnemy(pos.x, pos.y, 820);
+        var target = lvl >= 4 ? nearestAutoTarget(pos.x, pos.y, 920)
+                              : nearestEnemy(pos.x, pos.y, 860);
         if (!target) continue;
         var a = Math.atan2(target.y - pos.y, target.x - pos.x);
-        var spd = 640 * G.stats.projSpeedMul;
+        var spd = 700 * G.stats.projSpeedMul;
+        var pierce = maxed ? 2 : (lvl >= 3 ? 1 : 0);
         G.bullets.push({
           x: pos.x, y: pos.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: (maxed ? 6.5 : 5) * G.stats.projSizeMul,
-          dmg: (12 + (lvl - 1) * 7) * (maxed ? 1.3 : 1) * G.stats.dmgMul,
-          pierce: maxed ? 1 : 0, life: 1.2, kind: 'bolt',
-          color: maxed ? '#d9a441' : '#57c46a', hitSet: maxed ? [] : null
+          r: (maxed ? 7 : 5.8) * G.stats.projSizeMul,
+          dmg: (16 + (lvl - 1) * 9) * dmgFactor * (maxed ? 1.25 : 1) *
+            G.stats.dmgMul * auxPowerMul(),
+          pierce: pierce, life: 1.25, kind: 'bolt',
+          color: maxed ? '#d9a441' : '#57c46a',
+          hitSet: pierce > 0 ? [] : null
         });
         fired = true;
       }
@@ -5154,8 +5180,8 @@
     function fireShockwave() {
       var p = G.player, lvl = G.weapons.shockwave;
       var maxed = lvl >= 5;
-      var radius = (140 + lvl * 26 + (maxed ? 42 : 0)) * G.stats.areaMul;
-      var dmg = (24 + (lvl - 1) * 14) * (maxed ? 1.35 : 1) * G.stats.dmgMul;
+      var radius = (148 + lvl * 27 + (maxed ? 42 : 0)) * G.stats.areaMul;
+      var dmg = (30 + (lvl - 1) * 17) * (maxed ? 1.35 : 1) * G.stats.dmgMul * auxPowerMul();
       G.rings.push({ x: p.x, y: p.y, r: 18, maxR: radius, life: 0.38,
         color: maxed ? '#d9a441' : '#8fc3d8' });
       if (maxed) {
@@ -5415,7 +5441,7 @@
         G._basicDamage = false;
         try {
           explodeAt(e.x, e.y, 96 + G.stats.chainBoomLvl * 12,
-            (24 + G.stats.chainBoomLvl * 14 + G.phase * 2) * G.stats.dmgMul,
+            (30 + G.stats.chainBoomLvl * 17 + G.phase * 2) * G.stats.dmgMul * auxPowerMul(),
             false, '#ff8a3d', e);
         } finally {
           G._basicDamage = wasBasic2;
@@ -5725,7 +5751,7 @@
         'Ataque básico ricocheteia +1 vez: projétil, engrenagem, bolha, kettlebell ou chute em cadeia.',
         function (lvl) { G.stats.ricochet = lvl; }),
       powerDef('sentinel', 'Sentinela', 5, '#57c46a', 'drone',
-        'Sentinela voadora atira sozinha.',
+        'Surge 1 sentinela voadora por nível (Nv 5 = 5 sentinelas), atirando sozinhas e acompanhando a força do personagem.',
         function (lvl) { G.weapons.drone = lvl; }),
       powerDef('chainboom', 'Explosão em cadeia', 5, '#ff8a3d', 'chainboom',
         'Inimigos abatidos podem explodir.',
@@ -5761,7 +5787,7 @@
           G.powerTimers.mine = Math.min(G.powerTimers.mine, 0.5);
         }),
       powerDef('turret', 'Torreta temporária', 5, '#a8b6cc', 'turret',
-        'Surge 1 torreta por nível no chão (Nv 5 = 5 torretas), atirando nos inimigos próximos por alguns segundos.',
+        'Surge 1 torreta por nível no chão (Nv 5 = 5 torretas), atirando nos inimigos próximos e acompanhando a força do personagem.',
         function (lvl) {
           G.stats.turretLvl = lvl;
           G.powerTimers.turret = Math.min(G.powerTimers.turret, 0.6);
@@ -6250,8 +6276,8 @@
       if (!target) return false;
       var a = Math.atan2(target.y - p.y, target.x - p.x);
       var len = 820 + lvl * 45;
-      var half = (24 + lvl * 4) * G.stats.areaMul;
-      var dmg = (36 + lvl * 18) * G.stats.dmgMul;
+      var half = (26 + lvl * 4) * G.stats.areaMul;
+      var dmg = (45 + lvl * 22) * G.stats.dmgMul * auxPowerMul();
       var cosA = Math.cos(a), sinA = Math.sin(a);
       G.beams.push({ x1: p.x, y1: p.y - 8,
         x2: p.x + cosA * len, y2: p.y - 8 + sinA * len,
@@ -6358,8 +6384,9 @@
           if (triggered) {
             withHero(mine.owner || G.localHero, function () {
               explodeAt(mine.x, mine.y,
-                (104 + mine.lvl * 10) * G.stats.areaMul,
-                (46 + mine.lvl * 22) * G.stats.dmgMul, false, '#ffb03d');
+                (110 + mine.lvl * 11) * G.stats.areaMul,
+                (58 + mine.lvl * 27) * G.stats.dmgMul * auxPowerMul(),
+                false, '#ffb03d');
             });
           }
         }
@@ -6370,19 +6397,21 @@
         if (tur.t <= 0 || !tur.owner || tur.owner.dead) {
           G.turrets.splice(i, 1); continue;
         }
-        var tt = nearestEnemy(tur.x, tur.y, 720);
+        var tt = nearestEnemy(tur.x, tur.y, 780);
         if (tt) tur.angle = Math.atan2(tt.y - tur.y, tt.x - tur.x);
         if (tt && tur.shootCd <= 0) {
-          tur.shootCd = Math.max(0.30, 0.62 - tur.lvl * 0.055);
+          tur.shootCd = Math.max(0.27, 0.57 - tur.lvl * 0.05);
           withHero(tur.owner, function () {
-            var spd = 720 * G.stats.projSpeedMul;
+            var spd = 760 * G.stats.projSpeedMul;
+            var turPierce = tur.lvl >= 5 ? 2 : (tur.lvl >= 3 ? 1 : 0);
             G.bullets.push({ x: tur.x + Math.cos(tur.angle) * 26,
               y: tur.y - 12 + Math.sin(tur.angle) * 26,
               vx: Math.cos(tur.angle) * spd, vy: Math.sin(tur.angle) * spd,
-              r: 5.5 * G.stats.projSizeMul,
-              dmg: (15 + tur.lvl * 8) * (tur.dmgFactor || 1) * G.stats.dmgMul,
-              pierce: tur.lvl >= 4 ? 1 : 0, life: 1.15, kind: 'bolt',
-              color: '#d8e2f2', hitSet: tur.lvl >= 4 ? [] : null,
+              r: 6.2 * G.stats.projSizeMul,
+              dmg: (20 + tur.lvl * 10) * (tur.dmgFactor || 1) *
+                G.stats.dmgMul * auxPowerMul(),
+              pierce: turPierce, life: 1.2, kind: 'bolt',
+              color: '#d8e2f2', hitSet: turPierce > 0 ? [] : null,
               owner: tur.owner });
           });
           AudioSys.shoot('bolt');
@@ -6633,7 +6662,7 @@
           G.timers.drone -= dt;
           if (G.timers.drone <= 0 && G.enemies.length > 0) {
             fireDrone();
-            G.timers.drone = Math.max(0.24, (0.88 - G.weapons.drone * 0.1 - (G.weapons.drone >= 5 ? 0.18 : 0)) / G.stats.rateMul);
+            G.timers.drone = Math.max(0.22, (0.84 - G.weapons.drone * 0.09 - (G.weapons.drone >= 5 ? 0.16 : 0)) / G.stats.rateMul);
           }
         }
         if (G.weapons.shockwave > 0) {
@@ -6649,8 +6678,8 @@
           var orbMax = G.weapons.orbs >= 5;
           var orbCount = G.weapons.orbs + 1 + (orbMax ? 1 : 0);
           var orbR = (74 + G.weapons.orbs * 7 + (orbMax ? 12 : 0)) * G.stats.areaMul;
-          var orbDmg = (15 + (G.weapons.orbs - 1) * 10) *
-            (orbMax ? 1.35 : 1) * G.stats.dmgMul;
+          var orbDmg = (19 + (G.weapons.orbs - 1) * 12) *
+            (orbMax ? 1.35 : 1) * G.stats.dmgMul * auxPowerMul();
           for (var oi = 0; oi < orbCount; oi++) {
             var oa = G.orbAngle + (oi / orbCount) * Math.PI * 2;
             var ox = p.x + Math.cos(oa) * orbR, oy = p.y + Math.sin(oa) * orbR;
