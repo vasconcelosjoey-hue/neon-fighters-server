@@ -2838,7 +2838,7 @@
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
       { id:'brutus', name:'JOEY', role:'Energia Neon', weapon:'Garra Energética', range:'Curto alcance',
         trait:'Garra verde neon que perfura a fila e puxa a horda para dentro do leque.',
-        ultName:'CHUVA ÁCIDA DE ENERGÉTICO', ultDesc:'Levita sob uma chuva ácida que corrói e deixa a horda lenta ao redor.',
+        ultName:'CHUVA ÁCIDA DE ENERGÉTICO', ultDesc:'Chuva ácida maior que corrói por proximidade, envenena por muito tempo e deixa gás venenoso no chão.',
         weaponType:'shotgun', icon:'can', ultIcon:'ultAcidRain', hp:168, speed:216, dmgMul:1, crit:0.05, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
@@ -2862,7 +2862,7 @@
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens que cortam na ida, giram como serra e voltam ainda mais fortes.',
-        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes e slashes perfurantes em área.',
+        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes frequentes imunes a projéteis e slashes largos perfurantes em área.',
         weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.09, rate:0.84,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
@@ -3973,6 +3973,7 @@
         mines: [], turrets: [], clones: [],
         texts: [], bolts: [], rings: [], meteors: [], slashes: [], beams: [],
         spawnT: 0.4, boss: null, shake: 0, hazards: [],
+        acidPools: [], acidTickT: 0,
         sanitizeT: 0,
         bannerT: 0, hudT: 0, autoTarget: null
       };
@@ -4065,7 +4066,7 @@
         xp: base.xp, score: base.score,
         flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6), orbCd: 0,
         slowT: 0, slowFactor: 0.62, frostCd: 0,
-        frozenT: 0, freezeImmuneT: 0, poisonSpreadCd: 0,
+        frozenT: 0, freezeImmuneT: 0, poisonSpreadCd: 0, acidStackCd: 0,
         burnT: 0, burnDps: 0, burnOwner: null, burnTick: 0,
         poisonT: 0, poisonDps: 0, poisonStacks: 0, poisonOwner: null, poisonTick: 0,
         wob: Math.random() * Math.PI * 2, kx: 0, ky: 0,
@@ -4626,6 +4627,80 @@
       return (charId === 'rex' && ultActive &&
         ultActive.type === 'blades') ? 1.55 : 1;
     }
+    /* JOEY — CHUVA ÁCIDA: área maior, veneno de longa duração
+       (continua corroendo bem depois dos 10 segundos da ultimate)
+       e gás venenoso que fica no chão por onde ele passa. */
+    var ACID_RAIN_R = 405;
+    var ACID_POISON_DUR = 7.5;
+    var ACID_POOL_R = 165;
+    var ACID_POOL_LIFE = 7;
+    function spawnAcidPool(x, y, pw, owner) {
+      if (!G.acidPools) G.acidPools = [];
+      /* Perto de uma poça existente, ela só é renovada (e cresce
+         um pouco): nada de empilhar entidades no mesmo lugar. */
+      for (var i = 0; i < G.acidPools.length; i++) {
+        var pool = G.acidPools[i];
+        if (dist2(x, y, pool.x, pool.y) < 85 * 85) {
+          pool.t = ACID_POOL_LIFE; pool.maxT = ACID_POOL_LIFE;
+          pool.r = Math.min(195, pool.r + 6);
+          pool.dps = Math.max(pool.dps, 13 * pw.dmg);
+          pool.owner = owner || pool.owner;
+          return;
+        }
+      }
+      G.acidPools.push({ x: x, y: y, r: ACID_POOL_R,
+        t: ACID_POOL_LIFE, maxT: ACID_POOL_LIFE,
+        dps: 13 * pw.dmg, owner: owner || null,
+        seed: Math.random() * Math.PI * 2 });
+      if (G.acidPools.length > 30) G.acidPools.shift();
+    }
+    /* Gás venenoso no chão: quem pisa nele fica lento e o ácido
+       continua corroendo (veneno de longa duração), mesmo depois
+       de a ultimate acabar e de sair da poça. Vale também para
+       quem só encosta na borda do gás. */
+    function updateAcidPools(dt) {
+      if (!G.acidPools || !G.acidPools.length) return;
+      for (var i = G.acidPools.length - 1; i >= 0; i--) {
+        G.acidPools[i].t -= dt;
+        if (G.acidPools[i].t <= 0) G.acidPools.splice(i, 1);
+      }
+      if (!G.acidPools.length) return;
+      G.acidTickT = (G.acidTickT || 0) - dt;
+      if (G.acidTickT > 0) return;
+      G.acidTickT = 0.5;
+      for (var ei = 0; ei < G.enemies.length; ei++) {
+        var e = G.enemies[ei];
+        if (e.dead || e.hp <= 0) continue;
+        var best = null;
+        for (var pi = 0; pi < G.acidPools.length; pi++) {
+          var pool = G.acidPools[pi];
+          var rr = pool.r + e.r * 0.6;
+          if (dist2(e.x, e.y, pool.x, pool.y) < rr * rr &&
+              (!best || pool.dps > best.dps)) best = pool;
+        }
+        if (!best) continue;
+        e.slowT = Math.max(e.slowT, e.boss ? 0.55 : 0.95);
+        e.slowFactor = Math.min(e.slowFactor || 1, e.boss ? 0.72 : 0.5);
+        /* Acúmulo novo no máximo a cada 0,9s por inimigo: o gás
+           corrói forte sem derreter a horda de uma vez. */
+        var stacks = e.acidStackCd > 0 ? 0 : 1;
+        if (stacks) e.acidStackCd = 0.9;
+        applyPoison(e, stacks, ACID_POISON_DUR, best.dps, best.owner);
+        e.poisonUlt = true;
+        if (Math.random() < 0.3) burst(e.x, e.y + 6, '#57ff6a', 3, 110);
+      }
+      for (var ci = G.crates.length - 1; ci >= 0; ci--) {
+        var cr = G.crates[ci], crBest = 0;
+        for (var pj = 0; pj < G.acidPools.length; pj++) {
+          var cpool = G.acidPools[pj];
+          var crr = cpool.r + cr.r;
+          if (dist2(cr.x, cr.y, cpool.x, cpool.y) < crr * crr) {
+            crBest = Math.max(crBest, cpool.dps);
+          }
+        }
+        if (crBest > 0) damageCrate(cr, crBest * 0.55);
+      }
+    }
     function gainUlt(v) {
       if (G.ultActive) return; /* não recarrega durante o efeito */
       if (G.ult >= G.ultMax) return;
@@ -4646,7 +4721,8 @@
       G.ultActive = { type: c.weaponType,
         t: ULT_DURATION, dur: ULT_DURATION,
         tickT: 0, angle: p.aim, spin: 0, pulses: 0,
-        dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, slashSide: 1 };
+        dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, slashSide: 1,
+        dashGraceT: 0 };
       /* Solução no aperto: respiro, tiros vermelhos próximos
          apagados e a horda empurrada para longe ao ativar. */
       p.invuln = Math.max(p.invuln,
@@ -4697,24 +4773,45 @@
         }
         AudioSys.shoot('bolt');
       } else if (u.type === 'shotgun') {
-        /* JOEY — CHUVA ÁCIDA DE ENERGÉTICO: ele levita (desenho) e
-           a chuva cai ao redor dele, acompanhando por onde anda.
-           Quem fica debaixo dela leva dano direto, fica LENTO e o
-           ácido continua corroendo como o veneno (acúmulos), mesmo
-           depois de sair da chuva. Força própria da ultimate. */
-        var acidR = 348;
+        /* JOEY — CHUVA ÁCIDA DE ENERGÉTICO: ele NÃO levita; anda
+           no chão sob uma chuva ácida de área maior, que o
+           acompanha por onde passa. Quem está debaixo dela leva
+           dano direto, fica LENTO e o ácido corrói por
+           PROXIMIDADE: quanto mais perto do Joey, mais forte a
+           corrosão — e até quem está só perto da borda, fora da
+           chuva, já começa a corroer. O veneno dura muito tempo,
+           continuando bem depois de os 10 segundos acabarem, e a
+           chuva deixa GÁS VENENOSO no chão (updateAcidPools).
+           Força própria da ultimate. */
+        var acidR = ACID_RAIN_R;
+        var acidBand = 150; /* faixa de proximidade fora da chuva */
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var ae = G.enemies[i];
           if (ae.dead || ae.hp <= 0) continue;
           var ad = Math.hypot(ae.x - p.x, ae.y - p.y) || 1;
           if (ad < acidR + ae.r) {
+            var prox = clamp(1 - ad / acidR, 0, 1);
             ae.slowT = Math.max(ae.slowT, ae.boss ? 0.55 : 0.95);
             ae.slowFactor = Math.min(ae.slowFactor || 1,
               ae.boss ? 0.72 : 0.45);
-            applyPoison(ae, 1, 3.4, 11.5 * pw.dmg, G._ctx);
+            applyPoison(ae, 1, ACID_POISON_DUR,
+              11.5 * pw.dmg * (0.8 + prox * 0.55), G._ctx);
             ae.poisonUlt = true;
-            damageEnemy(ae, 30 * pw.dmg,
+            damageEnemy(ae, 30 * pw.dmg * (0.85 + prox * 0.4),
               ((ae.x - p.x) / ad) * 120, ((ae.y - p.y) / ad) * 120,
+              '#57ff6a');
+          } else if (ad < acidR + acidBand + ae.r) {
+            /* Só a proximidade já corrói: veneno e lentidão
+               proporcionais à distância da borda da chuva. */
+            var bandProx = clamp(1 - (ad - acidR) / acidBand, 0, 1);
+            ae.slowT = Math.max(ae.slowT, ae.boss ? 0.4 : 0.7);
+            ae.slowFactor = Math.min(ae.slowFactor || 1,
+              ae.boss ? 0.8 : 0.62);
+            applyPoison(ae, 1, ACID_POISON_DUR,
+              11.5 * pw.dmg * (0.35 + bandProx * 0.45), G._ctx);
+            ae.poisonUlt = true;
+            damageEnemy(ae, 12 * pw.dmg * bandProx,
+              ((ae.x - p.x) / ad) * 60, ((ae.y - p.y) / ad) * 60,
               '#57ff6a');
           }
         }
@@ -4725,8 +4822,11 @@
             damageCrate(acr, 30 * pw.dmg);
           }
         }
+        /* O ácido fica no chão: gás venenoso onde ele está,
+           formando uma trilha por onde ele anda. */
+        spawnAcidPool(p.x, p.y, pw, G._ctx);
         /* Respingos no chão ao redor, sem criar entidades novas */
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 5; i++) {
           a = Math.random() * Math.PI * 2;
           var splashD = Math.sqrt(Math.random()) * acidR;
           burst(clamp(p.x + Math.cos(a) * splashD, 30, ARENA - 30),
@@ -4847,10 +4947,15 @@
           var segX = destX - p.x, segY = destY - p.y;
           var segLen2 = segX * segX + segY * segY;
           u.dashT = 0.17;
-          u.dashCd = 0.78;
+          /* Metade do tempo entre um dash e outro (era 0,78). */
+          u.dashCd = 0.39;
           u.dashVx = segX / u.dashT;
           u.dashVy = segY / u.dashT;
-          p.invuln = Math.max(p.invuln, 0.30);
+          /* Imune aos projéteis vermelhos durante todo o dash
+             (e um respiro logo depois): dashGraceT é conferido
+             na colisão dos tiros inimigos, em updateBullets. */
+          u.dashGraceT = 0.36;
+          p.invuln = Math.max(p.invuln, 0.36);
           p.face = Math.cos(dashA) >= 0 ? 1 : -1;
           G.slashes.push({ x: p.x, y: p.y, a: dashA, r: 235,
             life: 0.30, color: '#b388ff', full: false });
@@ -4906,20 +5011,20 @@
             G.bullets.push({
               x: p.x + Math.cos(sa) * 42, y: p.y + Math.sin(sa) * 42,
               vx: Math.cos(sa) * 960, vy: Math.sin(sa) * 960,
-              r: 25, dmg: 62 * pw.dmg, pierce: 999, life: 0.92,
-              kind: 'evSlash', splash: 108,
+              r: 30, dmg: 68 * pw.dmg, pierce: 999, life: 0.92,
+              kind: 'evSlash', splash: 138,
               color: idx === 1 ? '#ff8a3d' : '#b388ff',
               hitSet: [], splashSet: [] });
           });
           G.slashes.push({ x: p.x, y: p.y,
-            a: slashA + u.slashSide * 0.35, r: 190,
+            a: slashA + u.slashSide * 0.35, r: 225,
             life: 0.26, color: '#b388ff', full: false });
           AudioSys.noise(0.11, 0.16, 0, 8400);
         }
       }
     }
     var ULT_TICK = { blaster: 0.42, shotgun: 0.50, katana: 0.5,
-      sniper: 0.30, plasma: 0.70, blades: 0.36 };
+      sniper: 0.30, plasma: 0.70, blades: 0.27 };
     function updateUltimate(dt) {
       var u = G.ultActive;
       if (!u) return;
@@ -4930,6 +5035,7 @@
         /* Robô Evangelion: respiro entre dashes e o deslocamento
            do dash em si (rastro de energia enquanto atravessa). */
         if (u.dashCd > 0) u.dashCd -= dt;
+        if (u.dashGraceT > 0) u.dashGraceT -= dt;
         if (u.dashT > 0) {
           var dashStep = Math.min(dt, u.dashT);
           u.dashT -= dt;
@@ -6979,6 +7085,7 @@
 
       updateCrates(dt);
       updateHazards(dt);
+      updateAcidPools(dt);
       updateEnemies(dt);
       if (G.mode !== 'playing') return;
       updateBullets(dt);
@@ -7019,6 +7126,7 @@
         if (e.frozenT > 0) e.frozenT -= dt;
         if (e.freezeImmuneT > 0) e.freezeImmuneT -= dt;
         if (e.poisonSpreadCd > 0) e.poisonSpreadCd -= dt;
+        if (e.acidStackCd > 0) e.acidStackCd -= dt;
         var frozen = e.frozenT > 0;
         /* Queimadura e veneno: dano contínuo creditado ao dono */
         if (e.burnT > 0) {
@@ -7246,20 +7354,20 @@
         var e = G.enemies[i];
         if (e === exclude || e.dead || e.hp <= 0) continue;
         if (b.splashSet.indexOf(e) >= 0) continue;
-        var rr2 = (b.splash || 108) + e.r;
+        var rr2 = (b.splash || 138) + e.r;
         var d2 = dist2(b.x, b.y, e.x, e.y);
         if (d2 < rr2 * rr2) near.push({ e: e, d2: d2 });
       }
       near.sort(function (x, y) { return x.d2 - y.d2; });
-      for (var j = 0; j < Math.min(8, near.length); j++) {
+      for (var j = 0; j < Math.min(10, near.length); j++) {
         var t = near[j].e;
         b.splashSet.push(t);
         var d = Math.hypot(t.x - b.x, t.y - b.y) || 1;
-        damageEnemy(t, b.dmg * 0.45,
+        damageEnemy(t, b.dmg * 0.50,
           ((t.x - b.x) / d) * 420, ((t.y - b.y) / d) * 420, '#d8c8ff');
       }
       if (near.length) {
-        G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 108,
+        G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 138,
           life: 0.28, color: '#b388ff' });
       }
     }
@@ -7620,7 +7728,16 @@
           }
         }
         if (hitHero) {
-          withHero(hitHero, function () { hurtPlayer(eb.dmg); });
+          if (hitHero.charId === 'rex' && hitHero.ultActive &&
+              (hitHero.ultActive.dashT > 0 ||
+               hitHero.ultActive.dashGraceT > 0)) {
+            /* Robô Evangelion em dash: imune aos projéteis
+               inimigos — o tiro vermelho se desfaz nele. */
+            burst(eb.x, eb.y, '#b388ff', 5, 170);
+            burst(eb.x, eb.y, '#ff8a3d', 3, 130);
+          } else {
+            withHero(hitHero, function () { hurtPlayer(eb.dmg); });
+          }
           G.ebullets.splice(i, 1);
         } else if (eb.life <= 0 || eb.x < 0 || eb.x > ARENA || eb.y < 0 || eb.y > ARENA) {
           G.ebullets.splice(i, 1);
@@ -7747,6 +7864,9 @@
           hz.t -= dt;
           if (hz.kind === 'ring') hz.r += (hz.speed || 270) * dt;
         });
+      }
+      if (MP.active && !MP.isHost && G.acidPools) {
+        G.acidPools.forEach(function (pool) { pool.t -= dt; });
       }
       for (i = G.particles.length - 1; i >= 0; i--) {
         var pt = G.particles[i];
@@ -8166,9 +8286,9 @@
       var size = c.id === 'nova9' ? 112 : (c.id === 'brutus' ? 136 : 130);
       var ultOn = !!(h && h.ultActive && !h.dead && G.mode !== 'over');
       var robotForm = ultOn && c.id === 'rex';
-      /* JOEY na ultimate: levita acima do chão, balançando leve */
-      var levY = (ultOn && c.id === 'brutus')
-        ? -25 + Math.sin(now * 0.006) * 5 : 0;
+      /* JOEY na ultimate fica NO CHÃO, andando sob a chuva
+         ácida (sem levitar). */
+      var levY = 0;
       if (robotForm) {
         /* Robô Evangelion no lugar do humano (sem cabelo Super
            Saiyajin nem engrenagem: as lâminas são os braços).
@@ -8469,6 +8589,64 @@
         ctx.fill();
       }
     }
+    /* Gás venenoso da chuva ácida, parado no chão: poça verde
+       borbulhando com vapores subindo, desvanecendo no fim da
+       vida. Determinístico pelo relógio e pela semente da poça. */
+    function drawAcidPools(now) {
+      if (!G.acidPools || !G.acidPools.length || G.mode === 'over') return;
+      var visL2 = cam.x - view.vw / 2 - 260, visR2 = cam.x + view.vw / 2 + 260;
+      var visT2 = cam.y - view.vh / 2 - 260, visB2 = cam.y + view.vh / 2 + 260;
+      for (var i = 0; i < G.acidPools.length; i++) {
+        var pool = G.acidPools[i];
+        if (pool.x < visL2 || pool.x > visR2 ||
+            pool.y < visT2 || pool.y > visB2) continue;
+        var age = (pool.maxT || ACID_POOL_LIFE) - pool.t;
+        var alpha = clamp(pool.t / 1.6, 0, 1) * clamp(age / 0.35, 0, 1);
+        if (alpha <= 0.01) continue;
+        var rx = pool.r, ry = pool.r * 0.82, gy = pool.y + 10;
+        ctx.save();
+        ctx.fillStyle = 'rgba(64,220,90,' + (0.13 * alpha) + ')';
+        ctx.beginPath(); ctx.ellipse(pool.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(87,255,106,' + (0.15 * alpha) + ')';
+        ctx.beginPath(); ctx.ellipse(pool.x, gy, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(140,255,160,' + (0.45 * alpha) + ')';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([18, 14]);
+        ctx.lineDashOffset = -now * 0.03 + pool.seed * 40;
+        ctx.beginPath(); ctx.ellipse(pool.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        /* Bolhas estourando na superfície do ácido */
+        for (var bi = 0; bi < 6; bi++) {
+          var bAng = pool.seed + bi * 2.399;
+          var bRad = rx * (0.25 + ((bi * 0.37 + pool.seed) % 1) * 0.6);
+          var bx = pool.x + Math.cos(bAng) * bRad;
+          var by = gy + Math.sin(bAng) * bRad * 0.82;
+          var bPhase = (now * 0.0011 + bi * 0.29 + pool.seed) % 1;
+          ctx.strokeStyle = 'rgba(190,255,205,' +
+            (0.55 * alpha * (1 - bPhase)) + ')';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(bx, by, 4 + bPhase * 13, 2 + bPhase * 6,
+            0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        /* Vapores do gás subindo da poça */
+        for (var wi = 0; wi < 6; wi++) {
+          var wAng = pool.seed * 1.7 + wi * 2.1;
+          var wRad = rx * (0.2 + ((wi * 0.43 + pool.seed) % 1) * 0.55);
+          var wx = pool.x + Math.cos(wAng) * wRad;
+          var wPhase = (now * 0.00042 + wi * 0.37 + pool.seed) % 1;
+          var wy = gy - 6 - wPhase * 58;
+          ctx.fillStyle = 'rgba(120,255,150,' +
+            (0.16 * alpha * (1 - wPhase)) + ')';
+          ctx.beginPath();
+          ctx.ellipse(wx + Math.sin(now * 0.002 + wi * 2.3) * 7, wy,
+            11 + wPhase * 20, 7 + wPhase * 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
     /* Ultimate ativo (10 segundos) de um herói: aura, tempo
        restante, feixe da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
@@ -8515,7 +8693,7 @@
            poça corrosiva no chão, fios de chuva verde, respingos
            e latinhas caindo e girando. Tudo determinístico pelo
            relógio, sem entidades novas — leve para os frames. */
-        var acidR = 348;
+        var acidR = ACID_RAIN_R;
         ctx.save();
         ctx.fillStyle = 'rgba(87,255,106,.09)';
         ctx.beginPath();
@@ -8530,7 +8708,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.lineCap = 'round';
-        for (var dri = 0; dri < 42; dri++) {
+        for (var dri = 0; dri < 50; dri++) {
           var seed = dri * 137.508;
           var dAng = seed * 0.01745;
           var dRad = Math.sqrt((seed * 0.371) % 1) * (acidR - 18);
@@ -8558,7 +8736,7 @@
         for (var cani = 0; cani < 5; cani++) {
           var cSeed = cani * 97.31 + 41;
           var cAng = cSeed * 0.01745;
-          var cRad = 70 + ((cSeed * 0.53) % 1) * 235;
+          var cRad = 70 + ((cSeed * 0.53) % 1) * 290;
           var cgx = p.x + Math.cos(cAng) * cRad;
           var cgy = p.y + 14 + Math.sin(cAng) * cRad * 0.90;
           var cPhase = (now * 0.00085 + cani * 0.37) % 1;
@@ -8907,6 +9085,9 @@
           ctx.restore();
         }
       });
+
+      /* Gás venenoso da chuva ácida, no chão sob a horda */
+      drawAcidPools(now);
 
       /* Avisos dos chefes no chão: linha do avanço, círculos de
          impacto/teleporte e anel de choque — sempre visíveis
@@ -9335,15 +9516,16 @@
           /* Slash do robô Evangelion: crescente larga de energia */
           ctx.save();
           ctx.translate(b.x, b.y); ctx.rotate(ang);
+          var evS = (b.r || 30) / 25; /* crescente maior */
           ctx.globalAlpha = 0.38;
           ctx.strokeStyle = b.color; ctx.lineCap = 'round';
-          ctx.lineWidth = 30;
-          ctx.beginPath(); ctx.arc(-24, 0, 52, -1.08, 1.08); ctx.stroke();
+          ctx.lineWidth = 30 * evS;
+          ctx.beginPath(); ctx.arc(-24 * evS, 0, 52 * evS, -1.08, 1.08); ctx.stroke();
           ctx.globalAlpha = 1;
-          ctx.lineWidth = 17;
-          ctx.beginPath(); ctx.arc(-18, 0, 54, -1.12, 1.12); ctx.stroke();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.arc(-14, 0, 56, -1.08, 1.08); ctx.stroke();
+          ctx.lineWidth = 17 * evS;
+          ctx.beginPath(); ctx.arc(-18 * evS, 0, 54 * evS, -1.12, 1.12); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * evS;
+          ctx.beginPath(); ctx.arc(-14 * evS, 0, 56 * evS, -1.08, 1.08); ctx.stroke();
           ctx.restore();
         } else if (b.kind === 'crutch' || b.kind === 'energy' || b.kind === 'kickwave') {
           /* PÂMELLA: arco luminoso; JOEY: garra verde neon */
@@ -11381,7 +11563,9 @@
         ua: h.ultActive
           ? [h.ultActive.type, mpRound(h.ultActive.t, 2),
              mpRound(h.ultActive.angle, 3), mpRound(h.ultActive.spin, 2),
-             mpRound(h.ultActive.dur || ULT_DURATION, 2)]
+             mpRound(h.ultActive.dur || ULT_DURATION, 2),
+             mpRound(Math.max(h.ultActive.dashT || 0,
+               h.ultActive.dashGraceT || 0), 2)]
           : null,
         iv: mpRound(h.invincT || 0, 2),
         dead: h.dead ? 1 : 0, rv: mpRound(h.reviveT, 1),
@@ -11497,6 +11681,14 @@
               mpRound(hz.dy || 0, 3), Math.round(hz.len || 0),
               Math.round(hz.w || 0), Math.round(hz.maxR || 0)];
           }),
+          acidPools: (G.acidPools || []).filter(function (pool) {
+            return near(pool.x, pool.y, 1650);
+          }).slice(0, 30).map(function (pool) {
+            return [Math.round(pool.x), Math.round(pool.y),
+              Math.round(pool.r), mpRound(pool.t, 2),
+              mpRound(pool.maxT || ACID_POOL_LIFE, 2),
+              mpRound(pool.seed || 0, 3)];
+          }),
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
                (G.boss.bossName || 'CHEFE') + ' — FASE ' + G.phase]
@@ -11564,7 +11756,8 @@
       h.ult = d.ult;
       h.ultActive = d.ua
         ? { type: d.ua[0], t: d.ua[1], angle: d.ua[2], spin: d.ua[3],
-            dur: d.ua[4] || ULT_DURATION, tickT: 0, pulses: 0 }
+            dur: d.ua[4] || ULT_DURATION, tickT: 0, pulses: 0,
+            dashT: d.ua[5] || 0, dashGraceT: d.ua[5] || 0 }
         : null;
       h.invincT = d.iv || 0;
       h.dead = !!d.dead;
@@ -11734,6 +11927,10 @@
           x: a[1], y: a[2], r: a[3], t: a[4], maxT: a[5],
           dx: a[6], dy: a[7], len: a[8], w: a[9], maxR: a[10],
           speed: 270, hitIds: [] };
+      });
+      G.acidPools = (d.acidPools || []).map(function (a) {
+        return { x: a[0], y: a[1], r: a[2], t: a[3], maxT: a[4],
+          seed: a[5] || 0, dps: 0, owner: null };
       });
       if (d.boss) {
         $('bossName').textContent = d.boss[2];
@@ -13058,7 +13255,7 @@
       if (!isFinite(G.shake)) G.shake = 0;
       ['enemies', 'bullets', 'ebullets', 'gems', 'particles', 'texts',
        'rings', 'meteors', 'slashes', 'crates', 'hazards',
-       'mines', 'turrets', 'clones'].forEach(function (k) {
+       'mines', 'turrets', 'clones', 'acidPools'].forEach(function (k) {
         if (G[k]) G[k] = G[k].filter(function (o) {
           return o && isFinite(o.x) && isFinite(o.y);
         });
@@ -13067,9 +13264,10 @@
       if (!G.mines) G.mines = [];
       if (!G.turrets) G.turrets = [];
       if (!G.clones) G.clones = [];
+      if (!G.acidPools) G.acidPools = [];
       var caps2 = { particles: IS_COARSE ? 210 : 340, texts: 32,
         rings: 40, slashes: 40, meteors: 40, hazards: 20,
-        mines: 40, turrets: 12, clones: 12,
+        mines: 40, turrets: 12, clones: 12, acidPools: 32,
         ebullets: 220, bullets: IS_COARSE ? 430 : 600 };
       Object.keys(caps2).forEach(function (k) {
         if (G[k] && G[k].length > caps2[k]) {
