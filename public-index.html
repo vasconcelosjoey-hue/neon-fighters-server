@@ -1541,11 +1541,6 @@
       #expText{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
         font-size:12.5px; font-weight:800; letter-spacing:1.2px; color:#fff; white-space:nowrap;
         text-shadow:0 1px 2px #000, 0 0 7px rgba(0,0,0,.85)}
-      #invincChip{flex:none; display:none; white-space:nowrap;
-        font-family:"Cinzel",serif; font-weight:800; font-size:12px; color:#2a1c00;
-        background:linear-gradient(180deg,#fff3b0,#d9a441); border:2px solid #fff3b0;
-        border-radius:6px; padding:2px 8px; box-shadow:0 0 14px rgba(255,220,110,.55)}
-      #invincChip.show{display:block}
       /* Ultimate: só indicador compacto (anel + %), sem botão tocável */
       #ultHud{pointer-events:none; width:clamp(64px,15vmin,82px); height:clamp(64px,15vmin,82px);
         flex-direction:column; align-items:center; justify-content:center; gap:0;
@@ -1684,7 +1679,6 @@
         #expbar{gap:6px; padding:4px 7px}
         #expLevel{min-width:42px; font-size:12px; padding:2px 5px}
         #expText{font-size:11.5px; letter-spacing:.6px}
-        #invincChip{font-size:11px; padding:2px 6px}
         #ultHud{right:12px}
       }
 
@@ -1952,6 +1946,84 @@
         #overOverlay .rank-share-preview{height:min(30vw,24dvh,110px); min-height:40px}
         .arcade-item{min-height:clamp(34px,8dvh,44px)}
       }
+
+      /* ============================================================
+         CABEÇALHO DO CHEFE ENXUTO (celular)
+         Um único aviso curto no topo da arena: selo ⚠ CHEFE, nome
+         numa linha só (cortado com reticências se não couber) e
+         barra de vida fina. A dica de como fugir aparece só nos
+         primeiros segundos, dentro do mesmo cartão, pulsando —
+         sem o aviso gigante cobrindo a arena e sem repetir o nome
+         do chefe em duas linhas. O botão de sair da tela cheia
+         vira só o ícone no celular, então nada fica atrás dele.
+         ============================================================ */
+      #bossbar{
+        top:6px; left:8px; right:54px; width:auto; max-width:430px;
+        margin:0 auto; transform:none; text-align:left;
+        background:rgba(10,17,32,.88);
+        border:1.5px solid rgba(217,106,124,.85); border-radius:9px;
+        padding:4px 10px 6px; box-shadow:0 3px 0 rgba(0,0,0,.55);
+      }
+      body.mp-on #bossbar{top:54px}
+      #bossbar .boss-row{display:flex; align-items:baseline; gap:7px; min-width:0}
+      #bossbar .boss-tag{
+        flex:none; font-family:"Cinzel",serif; font-weight:800;
+        font-size:10px; letter-spacing:1.6px; color:#ff8fa0;
+      }
+      #bossbar .bname{
+        flex:1 1 auto; min-width:0; margin:0;
+        font-size:12.5px; letter-spacing:1px; line-height:1.25;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+        text-shadow:0 1px 0 #2a050c;
+      }
+      #bossbar .bar{height:8px; margin-top:3px; border-width:1.5px; border-radius:4px}
+      #bossbar .boss-hint{
+        display:none; margin-top:3px;
+        font-size:11.5px; font-weight:700; line-height:1.3; color:#d8dfec;
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      #bossbar.alert{border-color:#ff4757; animation:bossAlertPulse .45s ease-in-out 6 alternate}
+      #bossbar.alert .boss-hint{display:block}
+      #bossbar.alert .boss-hint:empty{display:none}
+      @keyframes bossAlertPulse{
+        from{box-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 0 rgba(255,71,87,0)}
+        to{box-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 16px rgba(255,71,87,.75)}
+      }
+      @media (prefers-reduced-motion:reduce){ #bossbar.alert{animation:none} }
+
+      /* Avisos de fase/derrota/reviver: faixa curta, sem cobrir a
+         arena. Com o chefe na tela, descem para baixo da barra dele. */
+      /* Largura deixando livre o canto do botão de tela cheia:
+         o aviso nunca passa atrás dele. */
+      #banner{top:6px; width:min(520px,calc(100vw - 320px))}
+      @media (max-width:700px){
+        #banner{width:calc(100vw - 108px)}
+      }
+      #banner > div{padding:5px 14px 6px; border-width:1.5px; border-radius:9px}
+      #banner .big{font-size:clamp(13px,4.2vw,18px); letter-spacing:2px; line-height:1.25}
+      #banner .sub{margin-top:1px; font-size:12.5px; line-height:1.3}
+      #bossbar.show ~ #banner{top:52px}
+      #bossbar.alert ~ #banner{top:76px}
+      body.mp-on #bossbar.show ~ #banner{top:100px}
+      body.mp-on #bossbar.alert ~ #banner{top:124px}
+      #bossbar.show ~ #mpToast{top:104px}
+
+      /* Sair da tela cheia: compacto; no celular, só o ícone */
+      #fsExit{top:6px; right:6px; padding:4px 9px; min-height:34px; font-size:11px}
+      @media (max-width:700px){
+        #fsExit{width:40px; height:40px; min-height:40px; padding:0; font-size:17px}
+        #fsExit .fs-label{display:none}
+        #bossbar{right:52px}
+        #bossbar .bname{font-size:12px}
+      }
+      @media (max-height:560px){
+        #bossbar{top:5px; padding:3px 9px 5px}
+        body.mp-on #bossbar{top:50px}
+        #bossbar .bname{font-size:11.5px}
+        #bossbar .bar{height:7px}
+        #banner .big{font-size:13px}
+        #banner .sub{font-size:11.5px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -1979,21 +2051,27 @@
       </div>
     </header>
 
-    <!-- Barra de experiência: nível, progresso e EXP até o próximo nível -->
+    <!-- Barra de experiência: nível, progresso e EXP até o próximo
+         nível. A invencibilidade aparece num lugar só: a barra
+         amarela acima da cabeça do personagem. -->
     <div id="expbar" aria-label="Barra de experiência">
       <span id="expLevel">Nv 1</span>
       <div class="exp-track"><i id="expFill"></i><span id="expText">EXP 0 / 8</span></div>
-      <span id="invincChip" aria-live="polite"></span>
     </div>
 
     <main id="stage">
       <canvas id="game" aria-label="Área do jogo NEON FIGHTERS"></canvas>
 
-      <button id="fsExit" type="button" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button>
+      <button id="fsExit" type="button" aria-label="Sair da tela cheia" title="Sair da tela cheia">⛶<span class="fs-label"> Sair da tela cheia</span></button>
 
-      <div id="bossbar">
-        <div class="bname" id="bossName">SENHOR DA HORDA</div>
+      <!-- Chefe: aviso curto e barra fina num cartão só -->
+      <div id="bossbar" aria-live="polite">
+        <div class="boss-row">
+          <span class="boss-tag">⚠ CHEFE</span>
+          <span class="bname" id="bossName">SENHOR DA HORDA</span>
+        </div>
         <div class="bar"><i id="bossFill"></i></div>
+        <div class="boss-hint" id="bossHint"></div>
       </div>
 
       <div id="banner" aria-live="polite">
@@ -2273,6 +2351,27 @@
 
     var IS_COARSE = !!(window.matchMedia &&
       window.matchMedia('(pointer:coarse)').matches);
+    /* Nível de efeitos conforme a carga da tela: 0 = completo,
+       1 = ocupado (sem brilhos/gradientes, menos partículas e
+       números), 2 = horda pesada (desenho simples de projéteis,
+       cristais e partículas). Recalculado a cada quadro no
+       render(); os tiros vermelhos inimigos mantêm sempre o
+       núcleo vermelho, o contorno escuro e o rastro, para a
+       leitura do perigo nunca piorar. */
+    var fxLevel = 0;
+    var dmgTextN = 0;
+    function computeFxLevel() {
+      if (!G || !G.enemies) { fxLevel = 0; return fxLevel; }
+      var load = G.enemies.length * 2 + G.bullets.length +
+        G.ebullets.length * 1.5 + G.particles.length * 0.4 +
+        G.gems.length * 0.35 + G.texts.length;
+      var busy = IS_COARSE ? 150 : 230;
+      var heavy = IS_COARSE ? 240 : 360;
+      fxLevel = load >= heavy ? 2 : (load >= busy ? 1 : 0);
+      if ((view.quality || 1) <= 0.72) fxLevel = 2;
+      else if ((view.quality || 1) < 1 && fxLevel < 1) fxLevel = 1;
+      return fxLevel;
+    }
     var needsRender = true;
     /* Reajusta canvas, câmera e escala a partir do tamanho REAL da
        área do jogo. Chamado no arranque, em todo resize/rotação/
@@ -2298,8 +2397,8 @@
       /* Teto mais conservador no celular: canvas grande demais em
          partida longa era uma via de perda de contexto da GPU —
          a arena ficava só com o fundo azul e o HUD por cima. */
-      var dpr = Math.min(rawDpr, IS_COARSE ? 1.3 : 1.25) * (view.quality || 1);
-      var maxPx = IS_COARSE ? 1700000 : 2600000;
+      var dpr = Math.min(rawDpr, IS_COARSE ? 1.2 : 1.25) * (view.quality || 1);
+      var maxPx = IS_COARSE ? 1500000 : 2600000;
       if (w * h * dpr * dpr > maxPx) {
         dpr = Math.max(0.6, Math.sqrt(maxPx / (w * h)));
       }
@@ -2324,7 +2423,10 @@
       if (canvas.height !== bh) canvas.height = bh;
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'medium';
+      /* No celular, suavização simples: os sprites já vêm
+         pré-reduzidos, então o custo por desenho cai sem
+         borrar a cena. */
+      ctx.imageSmoothingQuality = IS_COARSE ? 'low' : 'medium';
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       /* O padrão do chão é recriado no próximo quadro: um padrão
          criado antes de o canvas mudar de tamanho pode pintar
@@ -4092,15 +4194,43 @@
       }
     }
 
-    var ART = { heroes: {}, enemies: {}, portraits: {} };
+    var ART = { heroes: {}, heroesSmall: {}, enemies: {},
+      enemiesSmall: {}, portraits: {} };
+    /* Versão reduzida de um sprite (metade do tamanho): no
+       celular o desenho na tela tem ~60px, então reduzir a
+       imagem de 280px a cada inimigo, a cada quadro, era um
+       custo grande de GPU. A cópia de 140px continua nítida. */
+    function smallSprite(cv) {
+      var small = artCanvas(140, 140);
+      var sg = small.getContext('2d');
+      sg.imageSmoothingEnabled = true;
+      sg.imageSmoothingQuality = 'high';
+      sg.drawImage(cv, 0, 0, 140, 140);
+      return small;
+    }
+    /* Sprite espelhado pré-renderizado: virar o inimigo para o
+       jogador sem save/translate/scale a cada desenho. */
+    function flippedSprite(cv) {
+      if (cv._flip) return cv._flip;
+      var flip = artCanvas(cv.width, cv.height);
+      var fg = flip.getContext('2d');
+      fg.translate(cv.width, 0);
+      fg.scale(-1, 1);
+      fg.drawImage(cv, 0, 0);
+      cv._flip = flip;
+      return flip;
+    }
     CHARACTERS.forEach(function (c) {
       ART.heroes[c.id] = {};
+      ART.heroesSmall[c.id] = {};
       ['front', 'side', 'back'].forEach(function (view) {
         ART.heroes[c.id][view] = [0, 1].map(function (frame) {
           var cv = artCanvas(280, 280);
           drawHeroArt(cv.getContext('2d'), c, view, frame, false);
           return cv;
         });
+        ART.heroesSmall[c.id][view] =
+          ART.heroes[c.id][view].map(smallSprite);
       });
       var pc = artCanvas(280, 280);
       drawHeroArt(pc.getContext('2d'), c, 'front', 0, true);
@@ -4115,6 +4245,7 @@
         drawEnemyArt(cv.getContext('2d'), type, frame);
         return cv;
       });
+      ART.enemiesSmall[type] = ART.enemies[type].map(smallSprite);
     });
     /* Retrato do herói na ficha de seleção (mesma arte do jogo). */
     function charPortrait(c) {
@@ -4368,16 +4499,16 @@
        diante: cada retorno escala com a fase, sem teto. */
     var BOSS_KINDS = [
       { kind: 'captain', debut: 3, name: 'CAPITÃO DA HORDA',
-        line: 'Ele dispara em leque e avança em linha reta: saia da linha vermelha!',
+        hint: 'Leque + avanço: saia da linha vermelha!',
         hp: 1500, dmg: 30 },
       { kind: 'herald', debut: 6, name: 'ARAUTO DAS SOMBRAS',
-        line: 'Espiral de tiros e teleporte: fuja do círculo roxo!',
+        hint: 'Espiral + teleporte: fuja do círculo roxo!',
         hp: 3400, dmg: 38 },
       { kind: 'devourer', debut: 9, name: 'DEVORADOR DA LAGOA',
-        line: 'Zonas de impacto e anel de choque: não fique no círculo!',
+        hint: 'Impactos + anel: saia dos círculos!',
         hp: 5600, dmg: 46 },
       { kind: 'supreme', debut: 12, name: 'SENHOR SUPREMO DA HORDA',
-        line: 'Ele combina todas as habilidades e enfurece no fim!',
+        hint: 'Todas as habilidades; enfurece no fim!',
         hp: 9200, dmg: 54 }
     ];
     function bossDefForPhase(phase) {
@@ -4391,6 +4522,34 @@
         while (n >= table[i][0]) { out += table[i][1]; n -= table[i][0]; }
       }
       return out;
+    }
+    /* Cartão enxuto do chefe: nome numa linha, barra fina e,
+       só por alguns segundos, a dica curta pulsando como alerta.
+       Sem aviso gigante cobrindo o topo da arena. */
+    var bossAlertTimer = 0;
+    function bossAlert(hint) {
+      var bb = $('bossbar');
+      $('bossHint').textContent = hint || '';
+      bb.classList.add('show');
+      bb.classList.add('alert');
+      if (bossAlertTimer) clearTimeout(bossAlertTimer);
+      bossAlertTimer = setTimeout(function () {
+        bb.classList.remove('alert');
+        $('bossHint').textContent = '';
+      }, 2800);
+    }
+    function showBossBar(name, hint) {
+      $('bossName').textContent = name;
+      $('bossbar').classList.add('show');
+      if (hint) bossAlert(hint);
+    }
+    function hideBossBar() {
+      var bb = $('bossbar');
+      bb.classList.remove('show');
+      bb.classList.remove('alert');
+      bb.removeAttribute('data-enraged');
+      $('bossHint').textContent = '';
+      if (bossAlertTimer) { clearTimeout(bossAlertTimer); bossAlertTimer = 0; }
     }
     function spawnBoss() {
       var def = bossDefForPhase(G.phase) || BOSS_KINDS[0];
@@ -4415,12 +4574,9 @@
       boss.r = (def.kind === 'supreme' ? 62 : 54) + Math.min(10, cycle * 2);
       boss.xp = 60 + cycle * 15;
       boss.abilityCd = 2.6;
+      boss.bossHint = (cycle > 0 ? 'Voltou mais forte! ' : '') + def.hint;
       G.boss = boss;
-      $('bossName').textContent = displayName + ' — FASE ' + G.phase;
-      $('bossbar').classList.add('show');
-      showBanner('⚠ CHEFE ⚠',
-        displayName + ' surgiu! ' +
-        (cycle > 0 ? 'Ele voltou mais forte. ' : '') + def.line, true);
+      showBossBar(displayName + ' · FASE ' + G.phase, boss.bossHint);
       AudioSys.bossAlarm();
       G.shake = Math.max(G.shake, 7);
     }
@@ -4557,11 +4713,16 @@
 
     /* ---------------- Partículas e textos ---------------- */
     function burst(x, y, color, n, speed) {
-      if (MP.active && MP.isHost && MP.started && MP.burstQueue.length < 14) {
+      if (MP.active && MP.isHost && MP.started && MP.burstQueue.length < 10) {
         MP.burstQueue.push([Math.round(x), Math.round(y), color, n, Math.round(speed)]);
       }
+      /* Com a tela cheia, a explosão encolhe: o retorno visual
+         continua, mas sem encher o celular de partículas. */
+      if (fxLevel >= 2) n = Math.max(2, Math.ceil(n * 0.35));
+      else if (fxLevel === 1 || IS_COARSE) n = Math.max(2, Math.ceil(n * 0.6));
+      var cap = IS_COARSE ? 120 : 220;
       for (var i = 0; i < n; i++) {
-        if (G.particles.length > (IS_COARSE ? 210 : 340)) return;
+        if (G.particles.length >= cap) return;
         var a = Math.random() * Math.PI * 2, s = rand(speed * 0.3, speed);
         G.particles.push({
           x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
@@ -4570,10 +4731,19 @@
       }
     }
     function floatText(x, y, str, color, big) {
-      if (MP.active && MP.isHost && MP.started && MP.textQueue.length < 16) {
+      /* Números de dano pequenos são amostrados com a tela cheia:
+         críticos e avisos (big) sempre aparecem; os demais
+         aparecem de tempos em tempos, sem virar uma parede de
+         números nem pesar no desenho de texto. */
+      if (!big && fxLevel > 0 && /^\d/.test(str)) {
+        dmgTextN++;
+        if (fxLevel >= 2 ? (dmgTextN % 5 !== 0) : (dmgTextN % 3 !== 0)) return;
+      }
+      if (MP.active && MP.isHost && MP.started && MP.textQueue.length < 10) {
         MP.textQueue.push([Math.round(x), Math.round(y), str, color || '#ffffff', big ? 1 : 0]);
       }
-      if (G.texts.length > 30) {
+      var textCap = IS_COARSE ? 18 : 26;
+      if (G.texts.length >= textCap) {
         if (!big) return; /* números pequenos cedem lugar aos avisos */
         G.texts.shift();
       }
@@ -5308,7 +5478,7 @@
           p.y = clamp(p.y + (u.dashVy || 0) * dashStep, 34, ARENA - 34);
           p.moving = true;
           p.walkT += dt * 18;
-          if (G.particles.length < (IS_COARSE ? 190 : 300)) {
+          if (fxLevel < 2 && G.particles.length < (IS_COARSE ? 110 : 200)) {
             G.particles.push({
               x: p.x + rand(-18, 18), y: p.y + rand(-8, 26),
               vx: -(u.dashVx || 0) * 0.08 + rand(-30, 30),
@@ -5991,11 +6161,10 @@
         }
         G.boss = remainingBoss;
         if (remainingBoss) {
-          $('bossName').textContent = (remainingBoss.bossName || 'CHEFE') +
-            ' — FASE ' + G.phase;
-          $('bossbar').classList.add('show');
+          showBossBar((remainingBoss.bossName || 'CHEFE') +
+            ' · FASE ' + G.phase, remainingBoss.bossHint || '');
         } else {
-          $('bossbar').classList.remove('show');
+          hideBossBar();
           G.hazards.length = 0;
         }
         G.shake = Math.max(G.shake, 12);
@@ -6009,8 +6178,7 @@
         if (G._ctx) G.invincT = Math.max(G.invincT, 10);
         AudioSys.phaseUp();
         updateHUD(true);
-        showBanner('CHEFE DERROTADO!',
-          '★ Invencível por 10 segundos! A horda continua vindo…', false);
+        showBanner('CHEFE DERROTADO!', '★ Invencível por 10s!', false);
         burst(e.x, e.y, '#ffd166', 50, 380);
       }
     }
@@ -7337,8 +7505,8 @@
 
       /* --- Surgimento da horda (mais numerosa em dupla) --- */
       G.spawnT -= dt;
-      var cap = Math.min(IS_COARSE ? 72 : 118, 30 + G.phase * 11);
-      if (MP.active) cap = Math.min(IS_COARSE ? 96 : 150, Math.round(cap * 1.45));
+      var cap = Math.min(IS_COARSE ? 64 : 118, 30 + G.phase * 11);
+      if (MP.active) cap = Math.min(IS_COARSE ? 84 : 150, Math.round(cap * 1.45));
       if (G.spawnT <= 0 && G.enemies.length < cap) {
         var batch = Math.min(16, 1 + Math.floor(G.phase / 2) +
           (Math.random() < Math.min(0.85, 0.3 + G.phase * 0.07) ? 1 : 0) +
@@ -7491,8 +7659,7 @@
               (e.bossKind === 'supreme' || G.phase >= 15)) {
             e.enraged = true;
             e.speed *= 1.35;
-            showBanner((e.bossName || 'O CHEFE') + ' ENFURECEU!',
-              'Ele está mais rápido. Aguente firme!', true);
+            bossAlert('ENFURECEU! Mais rápido — aguente firme!');
             AudioSys.bossAlarm();
             G.shake = Math.max(G.shake, 10);
           }
@@ -7578,8 +7745,7 @@
         }
       }
       if (G.boss && !G.boss.dead) {
-        hudEls.bossFill.style.transform =
-          'scaleX(' + clamp(G.boss.hp / G.boss.maxHp, 0, 1) + ')';
+        setBossFill(G.boss.hp / G.boss.maxHp);
       }
     }
 
@@ -7638,11 +7804,14 @@
     }
     function updateBullets(dt) {
       var i, j;
-      var bulletCap = IS_COARSE ? 430 : 600;
+      var bulletCap = IS_COARSE ? 340 : 600;
       if (G.bullets.length > bulletCap) {
         G.bullets.splice(0, G.bullets.length - bulletCap);
       }
-      if (G.ebullets.length > 220) G.ebullets.splice(0, G.ebullets.length - 220);
+      var ebulletCap = IS_COARSE ? 180 : 220;
+      if (G.ebullets.length > ebulletCap) {
+        G.ebullets.splice(0, G.ebullets.length - ebulletCap);
+      }
       /* Grade de inimigos para colisão: projétil só testa quem
          está perto, não a horda inteira a cada quadro. */
       var enemyGrid = {};
@@ -7706,7 +7875,7 @@
             b.vx *= Math.pow(0.0001, dt);
             b.vy *= Math.pow(0.0001, dt);
             b.spin += dt * 26;
-            if (Math.random() < 0.6 && G.particles.length < 420) {
+            if (fxLevel < 2 && Math.random() < 0.35 && G.particles.length < (IS_COARSE ? 110 : 200)) {
               burst(b.x, b.y, '#ffb03d', 1, 130);
             }
           } else if (!b.ricochetTarget && b.age > (b.outTime || 0.55)) {
@@ -7755,7 +7924,7 @@
             var spd = Math.min(560, Math.hypot(b.vx, b.vy) + 620 * dt);
             b.vx = Math.cos(na) * spd; b.vy = Math.sin(na) * spd;
           }
-          if (Math.random() < 0.75 && G.particles.length < 420) {
+          if (fxLevel < 2 && Math.random() < 0.4 && G.particles.length < (IS_COARSE ? 110 : 200)) {
             G.particles.push({
               x: b.x, y: b.y, vx: rand(-24, 24), vy: rand(-24, 24),
               life: 0.32, maxLife: 0.32, color: '#ffb03d', size: 5
@@ -8026,7 +8195,7 @@
       Object.keys(buckets).forEach(function (key) {
         var b = buckets[key], left = b.value;
         while (left > 0) {
-          var v = Math.min(3, left); left -= v;
+          var v = Math.min(IS_COARSE ? 10 : 5, left); left -= v;
           kept.push({ x: b.x + rand(-14, 14), y: b.y + rand(-14, 14),
             vx: 0, vy: 0, value: v, kind: 'xp', t: Math.random() * 6, age: 0,
             magnetized: b.magnetized });
@@ -8035,9 +8204,10 @@
       G.gems = kept;
     }
     function updateGems(dt) {
-      if (G.gems.length > 320) {
+      var gemLimit = IS_COARSE ? 180 : 320;
+      if (G.gems.length > gemLimit) {
         mergeXpGems();
-        if (G.gems.length > 340) {
+        if (G.gems.length > gemLimit + 20) {
           /* Ainda demais: os cristais mais longe voam para o herói
              (nada de XP/ultimate se perde) e a lista encolhe. */
           var lp2 = G.localHero.player;
@@ -8184,10 +8354,10 @@
       ctx.closePath();
     }
     function orbGrad(x, y, r, inner, outer) {
-      /* Em horda grande, gradiente por entidade custa quadros no
-         celular: usa a cor sólida (o brilho continua no desenho). */
-      if ((view.quality || 1) < 1 ||
-          (typeof G !== 'undefined' && G && G.enemies && G.enemies.length > 52)) {
+      /* Gradiente por entidade custa quadros no celular: lá (e
+         com a tela cheia em qualquer aparelho) usa a cor sólida;
+         o brilho continua nos destaques do desenho. */
+      if (IS_COARSE || fxLevel > 0 || (view.quality || 1) < 1) {
         return outer;
       }
       var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
@@ -8254,12 +8424,14 @@
         ctx.beginPath(); ctx.arc(e.x, e.y - 8, aura, now * 0.0004, now * 0.0004 + Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
-      var img = ART.enemies[e.type][frame];
-      ctx.save();
-      ctx.translate(e.x, e.y + bob - 6);
-      ctx.scale(flip, 1);
-      ctx.drawImage(img, -size / 2, -size / 2, size, size);
-      ctx.restore();
+      /* Sprite pré-reduzido no celular/horda pesada e já
+         espelhado quando precisa: desenho direto, sem
+         save/translate/scale por inimigo. */
+      var img = (IS_COARSE || fxLevel > 0)
+        ? ART.enemiesSmall[e.type][frame]
+        : ART.enemies[e.type][frame];
+      if (flip < 0) img = flippedSprite(img);
+      ctx.drawImage(img, e.x - size / 2, e.y + bob - 6 - size / 2, size, size);
       if (e.frozenT > 0) {
         /* Bloco de gelo por cima do inimigo congelado */
         ctx.save();
@@ -8292,8 +8464,10 @@
         /* Faísca viva no pavio do barril */
         var fx = e.x + flip * size * 0.16, fy = e.y + bob - size * 0.42;
         var spark = 4.5 + Math.sin(now * 0.05 + e.wob) * 2.2;
-        ctx.fillStyle = 'rgba(255,176,61,.4)';
-        ctx.beginPath(); ctx.arc(fx, fy, spark + 6, 0, Math.PI * 2); ctx.fill();
+        if (fxLevel === 0) {
+          ctx.fillStyle = 'rgba(255,176,61,.4)';
+          ctx.beginPath(); ctx.arc(fx, fy, spark + 6, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.fillStyle = '#ffe98a';
         ctx.beginPath(); ctx.arc(fx, fy, spark, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff';
@@ -8301,8 +8475,13 @@
       } else if (e.type === 'spitter') {
         var vx = e.x + flip * size * 0.21, vy = e.y + bob - size * 0.39;
         var vp = 6 + Math.sin(now * 0.01 + e.wob) * 1.8;
-        ctx.fillStyle = 'rgba(87,255,138,.30)';
-        ctx.beginPath(); ctx.arc(vx, vy, vp + 6, 0, Math.PI * 2); ctx.fill();
+        if (fxLevel === 0) {
+          ctx.fillStyle = 'rgba(87,255,138,.30)';
+          ctx.beginPath(); ctx.arc(vx, vy, vp + 6, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#57ff8a';
+          ctx.beginPath(); ctx.arc(vx, vy, vp * 0.7, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
     /* Ultimate ativa: TODO personagem se transforma — aura de
@@ -8563,11 +8742,12 @@
         return;
       }
       if (ultOn) drawSaiyanAura(p, now, size, levY * 0.75);
-      ctx.save();
-      ctx.translate(p.x, p.y - 6 + walkBob + levY);
-      ctx.scale(p.face < 0 ? -1 : 1, 1);
-      ctx.drawImage(ART.heroes[c.id][view][frame], -size / 2, -size / 2, size, size);
-      ctx.restore();
+      var heroImg = (IS_COARSE || fxLevel > 0)
+        ? ART.heroesSmall[c.id][view][frame]
+        : ART.heroes[c.id][view][frame];
+      if (p.face < 0) heroImg = flippedSprite(heroImg);
+      ctx.drawImage(heroImg, p.x - size / 2,
+        p.y - 6 + walkBob + levY - size / 2, size, size);
       if (ultOn) drawSaiyanHair(p, now, size, view, walkBob, levY);
       if (ultOn && c.id === 'brutus' && view !== 'back') {
         /* Olhos verdes brilhantes sob a chuva ácida */
@@ -8800,10 +8980,11 @@
       ctx.arc(p.x, p.y - 4, 58, -Math.PI / 2, -Math.PI / 2 + shFrac * Math.PI * 2);
       ctx.stroke();
     }
-    /* Invencibilidade: barra AMARELA acima do personagem, com a
-       palavra INVENCÍVEL e os segundos, esvaziando ao longo dos
-       10 segundos (ou do tempo que a fonte deu, ex.: reviver).
-       O anel dourado ao redor continua como reforço visual. */
+    /* Invencibilidade num lugar só: barra AMARELA acima da
+       cabeça, com a palavra INVENCÍVEL e os segundos, esvaziando
+       ao longo dos 10 segundos (ou do tempo que a fonte deu,
+       ex.: reviver). Nada no cabeçalho; o anel tracejado ao
+       redor é só o reforço visual de que o dano não entra. */
     function drawInvincAura(h, now) {
       if (!(h.invincT > 0) || h.dead || G.mode === 'over') {
         h._invincMax = 0;
@@ -8823,11 +9004,6 @@
       ctx.lineDashOffset = -now * 0.03;
       ctx.beginPath(); ctx.arc(p.x, p.y - 4, pulse, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y - 4, pulse + 9, -Math.PI / 2,
-        -Math.PI / 2 + frac * Math.PI * 2);
-      ctx.stroke();
       ctx.restore();
       /* Barra amarela acima da cabeça, acima das barras de
          vida/escudo (e do nome, no multiplayer). */
@@ -8880,8 +9056,10 @@
         ctx.lineDashOffset = -now * 0.03 + pool.seed * 40;
         ctx.beginPath(); ctx.ellipse(pool.x, gy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
-        /* Bolhas estourando na superfície do ácido */
-        for (var bi = 0; bi < 6; bi++) {
+        /* Bolhas estourando na superfície do ácido (menos com
+           a tela cheia: a poça continua visível no chão) */
+        var bubbleN = fxLevel >= 2 ? 0 : (fxLevel === 1 ? 2 : 6);
+        for (var bi = 0; bi < bubbleN; bi++) {
           var bAng = pool.seed + bi * 2.399;
           var bRad = rx * (0.25 + ((bi * 0.37 + pool.seed) % 1) * 0.6);
           var bx = pool.x + Math.cos(bAng) * bRad;
@@ -8896,7 +9074,8 @@
           ctx.stroke();
         }
         /* Vapores do gás subindo da poça */
-        for (var wi = 0; wi < 6; wi++) {
+        var vaporN = fxLevel >= 2 ? 0 : (fxLevel === 1 ? 2 : 6);
+        for (var wi = 0; wi < vaporN; wi++) {
           var wAng = pool.seed * 1.7 + wi * 2.1;
           var wRad = rx * (0.2 + ((wi * 0.43 + pool.seed) % 1) * 0.55);
           var wx = pool.x + Math.cos(wAng) * wRad;
@@ -9099,6 +9278,7 @@
     }
 
     function render(now) {
+      computeFxLevel();
       /* A câmera e o desenho sempre pelo herói LOCAL, mesmo se o
          contexto de combate terminou no parceiro. */
       if (G.localHero && G._ctx !== G.localHero) {
@@ -9191,30 +9371,39 @@
       var gx0 = Math.floor((visL - 100) / tile) * tile;
       var gy0 = Math.floor((visT - 100) / tile) * tile;
       ctx.fillStyle = '#141f38';
+      /* Todas as lajes alternadas num único caminho e um único
+         preenchimento (antes era um fillRect por laje). */
+      ctx.beginPath();
       for (var gy = gy0; gy < visB + 100; gy += tile) {
         /* Paridade combinada coluna+linha: cada laje fica fixa nas
            coordenadas do mundo, sem inverter ao mover a câmera. */
         var rowAlt = (((gx0 / tile) + (gy / tile)) % 2 === 0);
         for (var gx = gx0 + (rowAlt ? tile : 0); gx < visR + 100; gx += tile * 2) {
-          ctx.fillRect(gx, gy, tile, tile);
+          ctx.rect(gx, gy, tile, tile);
         }
       }
-      /* Juntas entre as lajes, num único caminho */
-      ctx.strokeStyle = 'rgba(8,12,24,.55)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (var jx = gx0; jx < visR + 100; jx += tile) {
-        ctx.moveTo(jx, visT - 100); ctx.lineTo(jx, visB + 100);
+      ctx.fill();
+      /* Juntas entre as lajes, num único caminho (somem só na
+         horda pesada: o xadrez continua legível). */
+      if (fxLevel < 2) {
+        ctx.strokeStyle = 'rgba(8,12,24,.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var jx = gx0; jx < visR + 100; jx += tile) {
+          ctx.moveTo(jx, visT - 100); ctx.lineTo(jx, visB + 100);
+        }
+        for (var jy = gy0; jy < visB + 100; jy += tile) {
+          ctx.moveTo(visL - 100, jy); ctx.lineTo(visR + 100, jy);
+        }
+        ctx.stroke();
       }
-      for (var jy = gy0; jy < visB + 100; jy += tile) {
-        ctx.moveTo(visL - 100, jy); ctx.lineTo(visR + 100, jy);
-      }
-      ctx.stroke();
 
       /* Sem decorações no chão: só os quadrados xadrez do padrão
          acima, para as cristais verdes de energia se destacarem. */
 
-      /* Muralhas da arena: pedra escura, ameias e filete de latão */
+      /* Muralhas da arena: pedra escura, ameias e filete de latão
+         (só desenhadas quando uma borda está perto da tela) */
+      if (visL < 80 || visR > ARENA - 80 || visT < 80 || visB > ARENA - 80) {
       ctx.strokeStyle = '#0d1426';
       ctx.lineWidth = 30;
       ctx.strokeRect(0, 0, ARENA, ARENA);
@@ -9238,11 +9427,48 @@
       ctx.strokeStyle = 'rgba(12,16,29,.9)';
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, ARENA - 48, ARENA - 48);
+      }
 
       /* Cristais de energia VERDES (pedra azul) + recompensas do baú.
-         Os cristais nunca somem com o tempo: só ao serem pegos. */
+         Os cristais nunca somem com o tempo: só ao serem pegos.
+         Com muitos no chão (ou horda pesada), os de experiência
+         viram losangos simples desenhados em lote — sem sombra,
+         brilho nem contorno por cristal; as recompensas do baú
+         (coração, escudo, estrela, runa) mantêm o desenho cheio. */
+      var cheapGems = fxLevel > 0 || G.gems.length > 90;
+      if (cheapGems) {
+        ctx.fillStyle = '#2fae5f';
+        ctx.beginPath();
+        G.gems.forEach(function (g) {
+          if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
+          var cbr = g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5);
+          var cgy = g.y + Math.sin(g.t) * 3;
+          ctx.moveTo(g.x, cgy - cbr * 1.35);
+          ctx.lineTo(g.x + cbr * 0.72, cgy - cbr * 0.25);
+          ctx.lineTo(g.x + cbr * 0.42, cgy + cbr * 1.1);
+          ctx.lineTo(g.x, cgy + cbr * 1.35);
+          ctx.lineTo(g.x - cbr * 0.42, cgy + cbr * 1.1);
+          ctx.lineTo(g.x - cbr * 0.72, cgy - cbr * 0.25);
+          ctx.closePath();
+        });
+        ctx.fill();
+        ctx.fillStyle = 'rgba(180,255,200,.55)';
+        ctx.beginPath();
+        G.gems.forEach(function (g) {
+          if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
+          var cbr2 = g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5);
+          var cgy2 = g.y + Math.sin(g.t) * 3;
+          ctx.moveTo(g.x, cgy2 - cbr2 * 1.35);
+          ctx.lineTo(g.x + cbr2 * 0.72, cgy2 - cbr2 * 0.25);
+          ctx.lineTo(g.x, cgy2 + cbr2 * 0.2);
+          ctx.lineTo(g.x - cbr2 * 0.72, cgy2 - cbr2 * 0.25);
+          ctx.closePath();
+        });
+        ctx.fill();
+      }
       G.gems.forEach(function (g) {
         if (!onScreen(g.x, g.y)) return;
+        if (cheapGems && g.kind === 'xp') return;
         var bob = Math.sin(g.t) * 3;
         var gy = g.y + bob;
         shadow(g.x, g.y + 6, 11);
@@ -9470,6 +9696,7 @@
         ctx.strokeStyle = r.color;
         ctx.lineWidth = 7;
         ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+        if (fxLevel > 0) { ctx.globalAlpha = 1; return; }
         ctx.setLineDash([10, 9]);
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(r.x, r.y, r.r + 9, r.r * 0.02, r.r * 0.02 + Math.PI * 2); ctx.stroke();
@@ -9537,7 +9764,7 @@
       }
       sorted.sort(function (a, b) { return a.y - b.y; });
       sorted.forEach(function (e) {
-        shadow(e.x, e.y + 16, e.r * 1.2);
+        if (fxLevel < 2 || e.boss) shadow(e.x, e.y + 16, e.r * 1.2);
         /* Aviso do explosivo prestes a detonar */
         if (e.type === 'bomber' && dist2(e.x, e.y, p.x, p.y) < 210 * 210) {
           var pulse = 0.5 + Math.sin(now * 0.02) * 0.5;
@@ -9569,12 +9796,22 @@
         if ((e.maxHp >= 90 || e.elite) && e.hp < e.maxHp && !e.boss) {
           var bw = Math.max(52, (e._vis || 100) * 0.62);
           var by = e.y - (e._vis || 100) * 0.56 - 12;
-          ctx.fillStyle = 'rgba(5,8,15,.78)';
-          rr(e.x - bw / 2 - 2, by, bw + 4, 11, 5); ctx.fill();
-          ctx.strokeStyle = 'rgba(201,163,92,.65)'; ctx.lineWidth = 1.5;
-          rr(e.x - bw / 2 - 2, by, bw + 4, 11, 5); ctx.stroke();
-          ctx.fillStyle = '#d64550';
-          rr(e.x - bw / 2, by + 2.5, Math.max(4, bw * clamp(e.hp / e.maxHp, 0, 1)), 6, 3); ctx.fill();
+          if (fxLevel > 0) {
+            /* Barra reta simples: dois retângulos, sem caminho
+               arredondado nem contorno por inimigo. */
+            ctx.fillStyle = 'rgba(5,8,15,.78)';
+            ctx.fillRect(e.x - bw / 2 - 2, by, bw + 4, 11);
+            ctx.fillStyle = '#d64550';
+            ctx.fillRect(e.x - bw / 2, by + 2.5,
+              Math.max(4, bw * clamp(e.hp / e.maxHp, 0, 1)), 6);
+          } else {
+            ctx.fillStyle = 'rgba(5,8,15,.78)';
+            rr(e.x - bw / 2 - 2, by, bw + 4, 11, 5); ctx.fill();
+            ctx.strokeStyle = 'rgba(201,163,92,.65)'; ctx.lineWidth = 1.5;
+            rr(e.x - bw / 2 - 2, by, bw + 4, 11, 5); ctx.stroke();
+            ctx.fillStyle = '#d64550';
+            rr(e.x - bw / 2, by + 2.5, Math.max(4, bw * clamp(e.hp / e.maxHp, 0, 1)), 6, 3); ctx.fill();
+          }
         }
       });
 
@@ -9675,6 +9912,31 @@
       G.bullets.forEach(function (b) {
         if (!onScreen(b.x, b.y)) return;
         var ang = Math.atan2(b.vy, b.vx);
+        if (fxLevel >= 2 && b.kind !== 'evSlash') {
+          /* Horda pesada: projétil vira rastro + losango na cor
+             da arma + núcleo claro. Direção e cor continuam
+             legíveis; some só o desenho detalhado de cada arma. */
+          var ctx3 = Math.cos(ang), sty3 = Math.sin(ang);
+          ctx.strokeStyle = b.color; ctx.lineWidth = Math.max(4, b.r * 0.9);
+          ctx.lineCap = 'round'; ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(b.x - ctx3 * 34, b.y - sty3 * 34);
+          ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.moveTo(b.x + ctx3 * b.r * 1.9, b.y + sty3 * b.r * 1.9);
+          ctx.lineTo(b.x - sty3 * b.r, b.y + ctx3 * b.r);
+          ctx.lineTo(b.x - ctx3 * b.r * 1.3, b.y - sty3 * b.r * 1.3);
+          ctx.lineTo(b.x + sty3 * b.r, b.y - ctx3 * b.r);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(b.x + ctx3 * b.r * 0.3, b.y + sty3 * b.r * 0.3,
+            Math.max(2, b.r * 0.36), 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
         if (b.kind === 'missile') {
           /* Lança espectral guiada */
           ctx.save();
@@ -9698,8 +9960,10 @@
           /* ERIC: engrenagem girando, com rastro laranja */
           ctx.save();
           ctx.translate(b.x, b.y); ctx.rotate(b.spin || 0);
-          ctx.fillStyle = 'rgba(255,176,61,.28)';
-          ctx.beginPath(); ctx.arc(0, 0, b.r * 1.45, 0, Math.PI * 2); ctx.fill();
+          if (fxLevel === 0) {
+            ctx.fillStyle = 'rgba(255,176,61,.28)';
+            ctx.beginPath(); ctx.arc(0, 0, b.r * 1.45, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.fillStyle = '#8fa3bd';
           ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
           for (var gti = 0; gti < 8; gti++) {
@@ -9720,8 +9984,10 @@
         } else if (b.kind === 'blade' || b.kind === 'shuriken') {
           ctx.save();
           ctx.translate(b.x, b.y); ctx.rotate(b.spin || 0);
-          ctx.fillStyle = 'rgba(184,255,210,.30)';
-          ctx.beginPath(); ctx.arc(0, 0, b.r * 1.35, 0, Math.PI * 2); ctx.fill();
+          if (fxLevel === 0) {
+            ctx.fillStyle = 'rgba(184,255,210,.30)';
+            ctx.beginPath(); ctx.arc(0, 0, b.r * 1.35, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.fillStyle = orbGrad(0, 0, b.r, '#ffffff', '#9fb8d8');
           var bs = b.r;
           ctx.beginPath();
@@ -9782,11 +10048,13 @@
           ctx.save();
           ctx.translate(b.x, b.y); ctx.rotate(ang);
           var evS = (b.r || 30) / 25; /* crescente maior */
-          ctx.globalAlpha = 0.38;
           ctx.strokeStyle = b.color; ctx.lineCap = 'round';
-          ctx.lineWidth = 30 * evS;
-          ctx.beginPath(); ctx.arc(-24 * evS, 0, 52 * evS, -1.08, 1.08); ctx.stroke();
-          ctx.globalAlpha = 1;
+          if (fxLevel === 0) {
+            ctx.globalAlpha = 0.38;
+            ctx.lineWidth = 30 * evS;
+            ctx.beginPath(); ctx.arc(-24 * evS, 0, 52 * evS, -1.08, 1.08); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
           ctx.lineWidth = 17 * evS;
           ctx.beginPath(); ctx.arc(-18 * evS, 0, 54 * evS, -1.12, 1.12); ctx.stroke();
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * evS;
@@ -9830,8 +10098,10 @@
           ctx.strokeStyle = 'rgba(224,123,60,.55)';
           ctx.lineWidth = b.r * 1.5; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(ftx, fty); ctx.lineTo(b.x, b.y); ctx.stroke();
-          ctx.fillStyle = 'rgba(224,123,60,.30)';
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 2 * pulse, 0, Math.PI * 2); ctx.fill();
+          if (fxLevel === 0) {
+            ctx.fillStyle = 'rgba(224,123,60,.30)';
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 2 * pulse, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.fillStyle = orbGrad(b.x, b.y, b.r * 1.2, '#fff3cf', '#d94f1e');
           ctx.beginPath(); ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = 'rgba(92,32,8,.8)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -9876,29 +10146,65 @@
         }
       });
       /* Projéteis inimigos: SEMPRE VERMELHOS, redondos, com contorno
-         escuro e núcleo claro — impossíveis de confundir. */
-      G.ebullets.forEach(function (b) {
-        if (!onScreen(b.x, b.y)) return;
-        var eang = Math.atan2(b.vy, b.vx);
-        var etx = b.x - Math.cos(eang) * 30, ety = b.y - Math.sin(eang) * 30;
-        ctx.strokeStyle = 'rgba(255,34,51,.6)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(etx, ety); ctx.lineTo(b.x, b.y); ctx.stroke();
-        var glow = b.r + 7 + Math.sin(now * 0.02 + b.x * 0.05) * 2;
-        ctx.fillStyle = 'rgba(255,34,51,.32)';
-        ctx.beginPath(); ctx.arc(b.x, b.y, glow, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = orbGrad(b.x, b.y, b.r * 1.3, '#ffb3ab', '#d90429');
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+         escuro e núcleo claro — impossíveis de confundir. Desenhados
+         em lote (rastros, núcleos, contornos e destaques em quatro
+         passadas no total, em vez de cinco desenhos por tiro); o
+         brilho ao redor só aparece com a tela tranquila. */
+      if (G.ebullets.length) {
+        ctx.strokeStyle = 'rgba(255,34,51,.6)';
+        ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath();
+        G.ebullets.forEach(function (b) {
+          if (!onScreen(b.x, b.y)) return;
+          var espd = Math.hypot(b.vx, b.vy) || 1;
+          ctx.moveTo(b.x - (b.vx / espd) * 30, b.y - (b.vy / espd) * 30);
+          ctx.lineTo(b.x, b.y);
+        });
+        ctx.stroke();
+        if (fxLevel === 0) {
+          ctx.fillStyle = 'rgba(255,34,51,.32)';
+          ctx.beginPath();
+          G.ebullets.forEach(function (b) {
+            if (!onScreen(b.x, b.y)) return;
+            var glow = b.r + 7 + Math.sin(now * 0.02 + b.x * 0.05) * 2;
+            ctx.moveTo(b.x + glow, b.y);
+            ctx.arc(b.x, b.y, glow, 0, Math.PI * 2);
+          });
+          ctx.fill();
+        }
+        ctx.fillStyle = '#d90429';
+        ctx.beginPath();
+        G.ebullets.forEach(function (b) {
+          if (!onScreen(b.x, b.y)) return;
+          ctx.moveTo(b.x + b.r, b.y);
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        });
+        ctx.fill();
         ctx.strokeStyle = '#2a0006'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        G.ebullets.forEach(function (b) {
+          if (!onScreen(b.x, b.y)) return;
+          ctx.moveTo(b.x + b.r, b.y);
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        });
+        ctx.stroke();
         ctx.fillStyle = '#fff0ee';
-        ctx.beginPath(); ctx.arc(b.x - 2.5, b.y - 2.5, b.r * 0.38, 0, Math.PI * 2); ctx.fill();
-      });
+        ctx.beginPath();
+        G.ebullets.forEach(function (b) {
+          if (!onScreen(b.x, b.y)) return;
+          var hr = b.r * 0.38;
+          ctx.moveTo(b.x - 2.5 + hr, b.y - 2.5);
+          ctx.arc(b.x - 2.5, b.y - 2.5, hr, 0, Math.PI * 2);
+        });
+        ctx.fill();
+      }
 
       /* Raios em cadeia */
       G.bolts.forEach(function (bolt) {
         ctx.globalAlpha = clamp(bolt.life / 0.18, 0, 1);
         var segs = 6;
-        for (var pass = 0; pass < 2; pass++) {
+        var passes = fxLevel > 0 ? 1 : 2;
+        for (var pass = 0; pass < passes; pass++) {
           ctx.strokeStyle = pass === 0 ? (bolt.color || '#8b5cf6') : '#ffffff';
           ctx.lineWidth = pass === 0 ? 6 : 2.5;
           ctx.beginPath();
@@ -9922,25 +10228,34 @@
         ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
         ctx.fillStyle = pt.color;
         var ps = pt.size * 0.72;
-        ctx.beginPath();
-        ctx.moveTo(pt.x, pt.y - ps);
-        ctx.lineTo(pt.x + ps * 0.62, pt.y);
-        ctx.lineTo(pt.x, pt.y + ps);
-        ctx.lineTo(pt.x - ps * 0.62, pt.y);
-        ctx.closePath(); ctx.fill();
+        if (fxLevel > 0) {
+          ctx.fillRect(pt.x - ps * 0.62, pt.y - ps, ps * 1.24, ps * 2);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y - ps);
+          ctx.lineTo(pt.x + ps * 0.62, pt.y);
+          ctx.lineTo(pt.x, pt.y + ps);
+          ctx.lineTo(pt.x - ps * 0.62, pt.y);
+          ctx.closePath(); ctx.fill();
+        }
       });
       ctx.globalAlpha = 1;
 
-      /* Números de dano */
+      /* Números de dano: fonte definida uma vez por tamanho;
+         na horda pesada, os números pequenos vão sem contorno
+         (a cor clara sobre o chão escuro continua legível). */
       ctx.textAlign = 'center';
-      G.texts.forEach(function (t) {
-        if (!onScreen(t.x, t.y)) return;
-        ctx.globalAlpha = clamp(t.life / 0.85, 0, 1);
-        ctx.font = (t.big ? '800 25px' : '800 18px') + ' "Alegreya Sans", sans-serif';
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.9)';
-        ctx.strokeText(t.str, t.x, t.y);
-        ctx.fillStyle = t.color;
-        ctx.fillText(t.str, t.x, t.y);
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.9)';
+      [false, true].forEach(function (bigPass) {
+        ctx.font = (bigPass ? '800 25px' : '800 18px') +
+          ' "Alegreya Sans", sans-serif';
+        G.texts.forEach(function (t) {
+          if (!!t.big !== bigPass || !onScreen(t.x, t.y)) return;
+          ctx.globalAlpha = clamp(t.life / 0.85, 0, 1);
+          if (bigPass || fxLevel < 2) ctx.strokeText(t.str, t.x, t.y);
+          ctx.fillStyle = t.color;
+          ctx.fillText(t.str, t.x, t.y);
+        });
       });
       ctx.globalAlpha = 1;
 
@@ -9994,9 +10309,17 @@
       scoreNum: $('scoreNum'), killNum: $('killNum'), timeNum: $('timeNum'),
       bossFill: $('bossFill'), banner: $('banner'),
       ultHud: $('ultHud'), ultHudPct: $('ultHudPct'),
-      expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText'),
-      invincChip: $('invincChip')
+      expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText')
     };
+    /* Barra do chefe: só escreve o estilo quando a fração muda
+       de verdade (antes era uma escrita por quadro). */
+    function setBossFill(frac) {
+      var f = Math.round(clamp(frac, 0, 1) * 1000) / 1000;
+      if (hudEls.bossFill._lastFrac !== f) {
+        hudEls.bossFill._lastFrac = f;
+        hudEls.bossFill.style.transform = 'scaleX(' + f + ')';
+      }
+    }
     function setText(el, txt) {
       if (el._lastTxt !== txt) { el._lastTxt = txt; el.textContent = txt; }
     }
@@ -10020,14 +10343,8 @@
         hudEls.expFill._lastFrac = expFrac;
         hudEls.expFill.style.transform = 'scaleX(' + expFrac + ')';
       }
-      /* Chip da invencibilidade: só aparece enquanto ela dura */
-      var invLeft = (G._ctx === lh) ? G.invincT : lh.invincT;
-      if (invLeft > 0) {
-        setText(hudEls.invincChip, '★ INVENCÍVEL ' + Math.ceil(invLeft) + 's');
-        hudEls.invincChip.classList.add('show');
-      } else {
-        hudEls.invincChip.classList.remove('show');
-      }
+      /* Invencibilidade: só a barra acima da cabeça do herói
+         (drawInvincAura), nada duplicado no cabeçalho. */
       /* Indicador compacto da ultimate automática (sem botão):
          anel de carga e, durante o efeito, os segundos restantes. */
       var ultActiveLocal = (G._ctx === lh) ? G.ultActive : lh.ultActive;
@@ -10059,7 +10376,7 @@
     function resetGame() {
       G = freshState();
       cam.x = G.player.x; cam.y = G.player.y;
-      $('bossbar').classList.remove('show');
+      hideBossBar();
       $('banner').classList.remove('show');
       updateHUD(true);
     }
@@ -11323,7 +11640,7 @@
       $('menuOverlay').classList.add('show');
       $('mpHud').classList.remove('show');
       $('mpToast').classList.remove('show');
-      $('bossbar').classList.remove('show');
+      hideBossBar();
       hideTransition();
       updateHUD(true);
       scheduleResize();
@@ -11956,7 +12273,8 @@
           }),
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
-               (G.boss.bossName || 'CHEFE') + ' — FASE ' + G.phase]
+               (G.boss.bossName || 'CHEFE') + ' · FASE ' + G.phase,
+               G.boss.bossHint || '', G.boss.enraged ? 1 : 0]
             : null,
           banner: MP.banner,
           texts: MP.textQueue, bursts: MP.burstQueue, sfx: MP.sfxQueue
@@ -12198,12 +12516,22 @@
           seed: a[5] || 0, dps: 0, owner: null };
       });
       if (d.boss) {
-        $('bossName').textContent = d.boss[2];
-        $('bossbar').classList.add('show');
-        hudEls.bossFill.style.transform =
-          'scaleX(' + clamp(d.boss[0] / Math.max(1, d.boss[1]), 0, 1) + ')';
-      } else {
-        $('bossbar').classList.remove('show');
+        var bbGuest = $('bossbar');
+        var bossArrived = !bbGuest.classList.contains('show') ||
+          $('bossName').textContent !== d.boss[2];
+        if (bossArrived) {
+          bbGuest.removeAttribute('data-enraged');
+          showBossBar(d.boss[2], d.boss[3] || '');
+        }
+        if (d.boss[4] && bbGuest.getAttribute('data-enraged') !== '1') {
+          bbGuest.setAttribute('data-enraged', '1');
+          if (!bossArrived) {
+            bossAlert('ENFURECEU! Mais rápido — aguente firme!');
+          }
+        }
+        setBossFill(d.boss[0] / Math.max(1, d.boss[1]));
+      } else if ($('bossbar').classList.contains('show')) {
+        hideBossBar();
       }
       if (d.banner && d.banner.seq > MP.lastBannerSeq) {
         MP.lastBannerSeq = d.banner.seq;
@@ -12213,7 +12541,7 @@
         G.texts.push({ x: a[0], y: a[1], str: a[2], color: a[3],
           life: 0.85, big: !!a[4] });
       });
-      if (G.texts.length > 44) G.texts.splice(0, G.texts.length - 44);
+      if (G.texts.length > 24) G.texts.splice(0, G.texts.length - 24);
       (d.bursts || []).forEach(function (a) {
         burst(a[0], a[1], a[2], Math.min(a[3], 26), a[4]);
       });
@@ -13530,10 +13858,12 @@
       if (!G.turrets) G.turrets = [];
       if (!G.clones) G.clones = [];
       if (!G.acidPools) G.acidPools = [];
-      var caps2 = { particles: IS_COARSE ? 210 : 340, texts: 32,
-        rings: 40, slashes: 40, meteors: 40, hazards: 20,
-        mines: 40, turrets: 12, clones: 12, acidPools: 32,
-        ebullets: 220, bullets: IS_COARSE ? 430 : 600 };
+      var caps2 = { particles: IS_COARSE ? 120 : 220,
+        texts: IS_COARSE ? 18 : 26,
+        rings: 32, slashes: 32, meteors: 32, hazards: 20,
+        mines: 32, turrets: 12, clones: 12, acidPools: 24,
+        ebullets: IS_COARSE ? 180 : 220,
+        bullets: IS_COARSE ? 340 : 600 };
       Object.keys(caps2).forEach(function (k) {
         if (G[k] && G[k].length > caps2[k]) {
           G[k].splice(0, G[k].length - caps2[k]);
@@ -13672,20 +14002,24 @@
         updateFx(dt);
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 26);
       }
-      /* Qualidade adaptativa: se os quadros pesarem por um tempo
-         (horda grande no celular), reduz a resolução interna do
-         canvas em degraus — fluidez sem sumir a cena. */
+      /* Qualidade adaptativa: se os quadros pesarem (horda grande
+         no celular), reduz a resolução interna do canvas em
+         degraus e o nível de efeitos acompanha — fluidez sem
+         sumir a cena. Reage em ~1 segundo, não em vários. */
       if (G.mode === 'playing' && dt > 0) {
-        frameMsAvg = frameMsAvg * 0.95 + Math.min(80, dt * 1000) * 0.05;
+        frameMsAvg = frameMsAvg * 0.92 + Math.min(80, dt * 1000) * 0.08;
         frameQualityT += dt;
-        if (frameQualityT > 2.5) {
+        if (frameQualityT > 1.1) {
           frameQualityT = 0;
-          if (frameMsAvg > 30 && view.quality > 0.7) {
-            view.quality = view.quality > 0.85 ? 0.85 : 0.7;
+          var minQuality = IS_COARSE ? 0.6 : 0.7;
+          if (frameMsAvg > 26 && view.quality > minQuality) {
+            view.quality = view.quality > 0.85 ? 0.85
+              : (view.quality > 0.72 ? 0.72 : minQuality);
             resize(true);
-          } else if (frameMsAvg < 17.5 && view.quality < 1 &&
-                     G.enemies.length < 40) {
-            view.quality = view.quality < 0.85 ? 0.85 : 1;
+          } else if (frameMsAvg < 16.5 && view.quality < 1 &&
+                     G.enemies.length < 35) {
+            view.quality = view.quality < 0.72 ? 0.72
+              : (view.quality < 0.85 ? 0.85 : 1);
             resize(true);
           }
         }
