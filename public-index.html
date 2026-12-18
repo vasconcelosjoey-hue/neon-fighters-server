@@ -2922,13 +2922,13 @@
       laser:'<path d="M6 32h44M42 18l16 14-16 14z"/><path d="M8 18h24M8 46h24" stroke="#fff" stroke-width="4"/>',
       mine:'<circle cx="32" cy="38" r="17"/><path d="M32 8v13M14 16l10 10M50 16L40 26M8 38h7M49 38h7" stroke-width="6"/><circle cx="32" cy="38" r="6" fill="#fff"/>',
       turret:'<path d="M14 56h36l-5-18H19z"/><circle cx="32" cy="28" r="13"/><path d="M40 22l18-8-3 12-13 3z"/><circle cx="32" cy="28" r="5" fill="#fff"/>',
-      thorns:'<path d="M12 56C18 34 30 18 52 8c-2 24-14 40-34 48z"/><path d="M24 42l-10-4M34 32l-8-9M44 22l-4-11" stroke="#fff" stroke-width="5"/>',
+      dodge:'<path d="M36 8l16 24-16 24-9-7 10-17-10-17z"/><path d="M6 20h17M2 32h21M6 44h17" stroke="#fff" stroke-width="5"/>',
       revive:'<path d="M32 56S10 42 10 26c0-9 6-15 13-15 4 0 7 2 9 6 2-4 5-6 9-6 7 0 13 6 13 15 0 16-22 30-22 30z"/><path d="M32 20v22M21 31h22" stroke="#fff" stroke-width="6"/>',
       regenshield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M20 34a13 13 0 0120-9M44 30a13 13 0 01-20 9" stroke="#fff" stroke-width="5" fill="none"/>',
       fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/>',
       projspeed:'<path d="M4 16h28M4 32h36M4 48h24" stroke-width="7"/><path d="M38 20l18 12-18 12z"/>',
       duration:'<circle cx="32" cy="34" r="24" fill="none" stroke-width="6"/><path d="M32 20v15l11 7M24 4h16" stroke-width="6" fill="none"/>',
-      doublexp:'<path d="M24 8l6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 23l14-2zM46 24l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/>',
+      executor:'<path d="M32 5c13 0 22 9 22 21 0 8-4 13-9 16v10H19V42c-5-3-9-8-9-16C10 14 19 5 32 5z"/><circle cx="23" cy="27" r="5" fill="#14102e"/><circle cx="41" cy="27" r="5" fill="#14102e"/><path d="M32 33l-3 6h6z" fill="#14102e"/><path d="M26 52v-6M32 52v-6M38 52v-6" stroke="#14102e" stroke-width="3"/>',
       critexplode:'<path d="M32 4l6 17 18-6-11 15 17 7-18 4 5 18-14-12-12 14 2-18-18-3 15-10L10 15l18 4z"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
       clone:'<circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="46" cy="22" r="9" opacity=".65"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".65"/>',
       knock:'<path d="M8 32h34M34 14l20 18-20 18z"/><path d="M8 14v36" stroke="#fff" stroke-width="6"/>',
@@ -3890,7 +3890,7 @@
           dmgMul: c.dmgMul, rateMul: 1, extraProj: 0, magnet: 128, armor: 0, armorPct: 0, regen: 0,
           critChance: c.crit, critMul: 2, projSpeedMul: 1, projSizeMul: 1,
           splashMul: 1, areaMul: 1, rangeMul: 1, pierceBonus: 0, ricochet: 0,
-          dodge: 0, thorns: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
+          dodge: 0, executorBonus: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
           ultChargeMul: 1, shieldBonus: 0, regenShieldCap: 0, regenShieldRate: 0,
           repeatVolleys: 0, chainBoomChance: 0, chainBoomLvl: 0,
           freezeChance: 0, freezeLvl: 0, burnChance: 0, burnLvl: 0,
@@ -3912,7 +3912,7 @@
         },
         pendingLevels: 0, orbAngle: 0,
         powerTimers: { laser: 1.2, mine: 1.4, turret: 2.2, clone: 3.2 },
-        repeatShots: [], thornsCd: 0, regenShieldCd: 0,
+        repeatShots: [], regenShieldCd: 0,
         dead: false, reviveT: 0,
         input: { x: 0, y: 0 }, isLocal: false
       };
@@ -3920,7 +3920,7 @@
     var CTX_FIELDS = ['charId', 'player', 'ult', 'ultMax',
       'ultActive', 'invincT', 'shieldHp', 'shieldMaxHp', 'stats', 'weapons', 'powerLvls',
       'timers', 'pendingLevels', 'orbAngle', 'powerTimers', 'repeatShots',
-      'thornsCd', 'regenShieldCd'];
+      'regenShieldCd'];
     function saveHero(h) {
       if (!h) return;
       for (var i = 0; i < CTX_FIELDS.length; i++) h[CTX_FIELDS[i]] = G[CTX_FIELDS[i]];
@@ -3976,7 +3976,7 @@
         timers: hero.timers,
         pendingLevels: 0, orbAngle: 0,
         powerTimers: hero.powerTimers, repeatShots: hero.repeatShots,
-        thornsCd: 0, regenShieldCd: 0,
+        regenShieldCd: 0,
         heroes: [hero], localHero: hero, remoteHero: null, _ctx: hero,
         enemies: [], bullets: [], ebullets: [], gems: [], particles: [],
         mines: [], turrets: [], clones: [],
@@ -5274,6 +5274,16 @@
         var hpFrac = clamp(G.player.hp / Math.max(1, G.player.maxHp), 0, 1);
         dmg *= 1 + G.stats.furyLvl * 0.07 * (1 - hpFrac);
       }
+      /* Executor: o ataque básico (projétil, engrenagem, bolha,
+         kettlebell ou chute) bate mais forte em quem já está
+         com 40% ou menos de vida — finaliza brutos, elites e
+         chefes mais rápido. Número rosa-avermelhado avisa que
+         o bônus entrou; crítico continua branco com "!". */
+      if (isBasic && G.stats.executorBonus > 0 &&
+          e.maxHp > 0 && e.hp <= e.maxHp * 0.40) {
+        dmg *= 1 + G.stats.executorBonus;
+        color = '#ff5c8a';
+      }
       var crit = !isUlt && !isDot && G.stats.critChance > 0 &&
         Math.random() < G.stats.critChance;
       if (crit) { dmg *= G.stats.critMul; color = '#ffffff'; }
@@ -5451,19 +5461,6 @@
       }
     }
 
-    function triggerThorns() {
-      if (!(G.stats.thorns > 0) || G.thornsCd > 0) return;
-      G.thornsCd = 0.55;
-      var p = G.player;
-      for (var ti = G.enemies.length - 1; ti >= 0; ti--) {
-        var te = G.enemies[ti];
-        if (dist2(p.x, p.y, te.x, te.y) < 150 * 150) {
-          damageEnemy(te, G.stats.thorns * G.stats.dmgMul,
-            (te.x - p.x) * 3.2, (te.y - p.y) * 3.2, '#ffb03d');
-        }
-      }
-      G.rings.push({ x: p.x, y: p.y, r: 16, maxR: 126, life: 0.28, color: '#ffb03d' });
-    }
     function hurtPlayer(dmg) {
       var p = G.player;
       if (G.invincT > 0) return; /* invencível: nenhum dano passa */
@@ -5475,7 +5472,6 @@
         AudioSys.click();
         return;
       }
-      triggerThorns();
       G.regenShieldCd = Math.max(G.regenShieldCd, 4);
       var remaining = dmg;
       if (G.shieldHp > 0) {
@@ -5702,9 +5698,22 @@
       powerDef('ultcharge', 'Carga de ultimate', 5, '#ffd166', 'ultcharge',
         'A barra da ultimate enche mais rápido.',
         function (lvl) { G.stats.ultChargeMul *= 1 + [0.12,0.10,0.09,0.08,0.07][lvl-1]; }),
+      /* Experiência é o ÚNICO powerup de EXP: junta os dois
+         efeitos antigos (cristal valendo mais + chance de
+         dobrar) num só, temperados para não acelerar demais —
+         no nível 5 rende cerca de +52% de EXP em média, pouco
+         acima de cada um dos antigos sozinho, gastando metade
+         das escolhas. */
       powerDef('xp', 'Experiência', 5, '#b8f2c2', 'xp',
-        'Cristais rendem mais EXP.',
-        function (lvl) { G.stats.xpMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; }),
+        ['Cristais rendem +6% de EXP e 4% de chance de EXP em dobro.',
+         '+5% de EXP por cristal; chance de dobrar sobe para 8%.',
+         '+5% de EXP por cristal; chance de dobrar sobe para 12%.',
+         '+4% de EXP por cristal; chance de dobrar sobe para 16%.',
+         '★ +4% de EXP por cristal; chance de dobrar sobe para 20%.'],
+        function (lvl) {
+          G.stats.xpMul *= 1 + [0.06,0.05,0.05,0.04,0.04][lvl-1];
+          G.stats.doubleXpChance = 0.04 * lvl;
+        }),
       powerDef('double', 'Tiro duplo/triplo', 5, '#ffd166', 'double',
         ['Repete o ataque básico com 55% do dano.',
          'Repete mais uma vez, com 45% do dano.',
@@ -5760,9 +5769,15 @@
       powerDef('shockwave', 'Onda de choque', 5, '#8fc3d8', 'shockwave',
         'Onda periódica fere e empurra ao redor.',
         function (lvl) { G.weapons.shockwave = lvl; }),
-      powerDef('thorns', 'Espinhos', 5, '#57c46a', 'thorns',
-        'Quem fere você sofre dano de volta.',
-        function () { G.stats.thorns += 7; }),
+      powerDef('dodge', 'Esquiva', 5, '#8fc3d8', 'dodge',
+        ['4% de chance de esquivar e não sofrer o dano.',
+         'Chance de esquiva sobe para 7,5%.',
+         'Chance de esquiva sobe para 10,5%.',
+         'Chance de esquiva sobe para 13%.',
+         '★ Chance de esquiva sobe para 15%.'],
+        function (lvl) {
+          G.stats.dodge += [0.04,0.035,0.03,0.025,0.02][lvl-1];
+        }),
       /* Reviver é a EXCEÇÃO: nível único (max 1), sem evolução.
          Escolhido uma vez, sai do sorteio e só revive 1x por jogo. */
       powerDef('revive', 'Reviver', 1, '#9fe8b0', 'revive',
@@ -5789,9 +5804,15 @@
       powerDef('duration', 'Duração de efeitos', 5, '#cdbb8d', 'duration',
         'Congelamento, queimadura, veneno, torreta e clone duram mais.',
         function () { G.stats.durationMul *= 1.12; }),
-      powerDef('doublexp', 'Coleta dupla de EXP', 5, '#b8f2c2', 'doublexp',
-        'Chance de cada cristal valer EXP em dobro.',
-        function (lvl) { G.stats.doubleXpChance = 0.08 * lvl; }),
+      powerDef('executor', 'Executor', 5, '#ff5c8a', 'executor',
+        ['+20% de dano básico em inimigos com 40% ou menos de vida.',
+         'Bônus de execução sobe para +37%.',
+         'Bônus de execução sobe para +52%.',
+         'Bônus de execução sobe para +65%.',
+         '★ Bônus de execução sobe para +75%.'],
+        function (lvl) {
+          G.stats.executorBonus += [0.20,0.17,0.15,0.13,0.10][lvl-1];
+        }),
       powerDef('critexplode', 'Crítico explosivo', 5, '#ffd166', 'critexplode',
         'Críticos do ataque básico explodem em área.',
         function (lvl) { G.stats.critExplodeLvl = lvl; }),
@@ -6443,7 +6464,6 @@
         if (G.invincT > 0) G.invincT = Math.max(0, G.invincT - dt);
         if (p.hurtFlash > 0) p.hurtFlash -= dt;
         if (G.stats.regen > 0) p.hp = Math.min(p.maxHp, p.hp + G.stats.regen * dt);
-        if (G.thornsCd > 0) G.thornsCd -= dt;
         if (G.regenShieldCd > 0) G.regenShieldCd -= dt;
         if (G.stats.regenShieldCap > 0 && G.regenShieldCd <= 0 &&
             G.shieldHp < G.stats.regenShieldCap) {
