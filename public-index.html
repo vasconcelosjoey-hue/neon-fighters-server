@@ -1971,7 +1971,7 @@
         font-size:10px; letter-spacing:1.6px; color:#ff8fa0;
       }
       #bossbar .bname{
-        flex:1 1 auto; min-width:0; margin:0;
+        flex:1 1 auto; min-width:0; margin:0; color:#ffffff;
         font-size:12.5px; letter-spacing:1px; line-height:1.25;
         white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
         text-shadow:0 1px 0 #2a050c;
@@ -2068,7 +2068,7 @@
       <div id="bossbar" aria-live="polite">
         <div class="boss-row">
           <span class="boss-tag">⚠ CHEFE</span>
-          <span class="bname" id="bossName">SENHOR DA HORDA</span>
+          <span class="bname" id="bossName">KIBALANE</span>
         </div>
         <div class="bar"><i id="bossFill"></i></div>
         <div class="boss-hint" id="bossHint"></div>
@@ -2076,8 +2076,8 @@
 
       <div id="banner" aria-live="polite">
         <div>
-          <div class="big" id="bannerBig">FASE 2</div>
-          <div class="sub" id="bannerSub">A horda ficou mais forte.</div>
+          <div class="big" id="bannerBig">FASE 1</div>
+          <div class="sub" id="bannerSub" style="display:none"></div>
         </div>
       </div>
 
@@ -3120,7 +3120,7 @@
        dos inimigos escalam sem teto e mais rápido que esse poder.
        Resultado: sempre chega a fase em que o herói cai e o
        resultado vai para o ranking. Chefes surgem a cada 3 fases,
-       revezando as quatro identidades, cada retorno mais forte. */
+       revezando os seis chefes, cada retorno mais forte. */
     var BOSS_EVERY = 3;
     function endlessHpMul(phase) {
       var ph = Math.max(0, phase - 1);
@@ -4116,7 +4116,7 @@
         fangs(g, cx, 126, 34, 3, true);
         aCirc(g, cx - 48, 108, 8, 'rgba(0,0,0,0)', 3.5);
         g.strokeStyle = '#c9a35c'; g.lineWidth = 4; g.stroke();
-      } else { /* boss: Senhor da Horda, cavaleiro negro */
+      } else { /* boss: cavaleiro negro (arte dos seis chefes) */
         aCurve(g, [cx - 84, 128, cx - 104, 210, cx - 88 + sway, 254,
           cx - 48, 236, cx - 24 - sway, 256, cx + 8, 238,
           cx + 42 + sway, 254, cx + 82, 234, cx + 96 - sway, 252,
@@ -4489,27 +4489,36 @@
       return e;
     }
 
-    /* Chefes com identidade própria, revezando a cada 3 fases,
-       sem fim — nada de só o disparo vermelho grande:
-       fase 3  CAPITÃO DA HORDA: leque com brechas + avanço avisado
-       fase 6  ARAUTO DAS SOMBRAS: espiral + teleporte avisado
-       fase 9  DEVORADOR DA LAGOA: zonas de impacto + anel de choque
-       fase 12 SENHOR SUPREMO: combina tudo e enfurece no fim
-       fase 15 o Capitão volta (II), 18 o Arauto (II), e assim por
-       diante: cada retorno escala com a fase, sem teto. */
+    /* Seis chefes com identidade e poderes próprios, revezando a
+       cada 3 fases, sem fim — nada de só o disparo vermelho grande:
+       fase 3  KIBALANE: leque com brechas + avanço avisado
+       fase 6  BINHECA SEM CANELA: avanço + anel de choque
+       fase 9  WENSTON: espiral + teleporte avisado
+       fase 12 PATOLA: impactos de pisada + anel de choque
+       fase 15 XIMBA: tiros em X + teleporte avisado
+       fase 18 BIEL OIÃO: rajada mirada do olhão, espiral de 4
+               braços, impactos — maior de todos e enfurece no fim
+       fase 21 o KIBALANE volta (II), 24 o BINHECA (II), e assim
+       por diante: cada retorno escala com a fase, sem teto. */
     var BOSS_KINDS = [
-      { kind: 'captain', debut: 3, name: 'CAPITÃO DA HORDA',
+      { kind: 'kibalane', debut: 3, name: 'KIBALANE',
         hint: 'Leque + avanço: saia da linha vermelha!',
         hp: 1500, dmg: 30 },
-      { kind: 'herald', debut: 6, name: 'ARAUTO DAS SOMBRAS',
-        hint: 'Espiral + teleporte: fuja do círculo roxo!',
+      { kind: 'binheca', debut: 6, name: 'BINHECA SEM CANELA',
+        hint: 'Avanço + anel de choque: saia da linha vermelha!',
         hp: 3400, dmg: 38 },
-      { kind: 'devourer', debut: 9, name: 'DEVORADOR DA LAGOA',
-        hint: 'Impactos + anel: saia dos círculos!',
+      { kind: 'wenston', debut: 9, name: 'WENSTON',
+        hint: 'Espiral + teleporte: fuja do círculo roxo!',
         hp: 5600, dmg: 46 },
-      { kind: 'supreme', debut: 12, name: 'SENHOR SUPREMO DA HORDA',
-        hint: 'Todas as habilidades; enfurece no fim!',
-        hp: 9200, dmg: 54 }
+      { kind: 'patola', debut: 12, name: 'PATOLA',
+        hint: 'Pisadas + anel: saia dos círculos!',
+        hp: 9200, dmg: 54 },
+      { kind: 'ximba', debut: 15, name: 'XIMBA',
+        hint: 'Tiros em X + teleporte: fuja do círculo roxo!',
+        hp: 13600, dmg: 63 },
+      { kind: 'biel', debut: 18, name: 'BIEL OIÃO',
+        hint: 'Olhão mirado + espiral: não fique na mira!',
+        hp: 25000, dmg: 78, speed: 62, r: 62 }
     ];
     function bossDefForPhase(phase) {
       if (phase < BOSS_EVERY || phase % BOSS_EVERY !== 0) return null;
@@ -4569,9 +4578,9 @@
         (MP.active ? 1.85 : 1);
       boss.abilityMul = Math.pow(dmgRatio, 0.55) * (MP.active ? 1.1 : 1);
       boss.dmg = def.dmg * boss.abilityMul;
-      boss.speed = (def.kind === 'supreme' ? 62 : 56) +
+      boss.speed = (def.speed || 56) +
         Math.min(30, cycle * 6 + Math.max(0, G.phase - 12) * 0.35);
-      boss.r = (def.kind === 'supreme' ? 62 : 54) + Math.min(10, cycle * 2);
+      boss.r = (def.r || 54) + Math.min(10, cycle * 2);
       boss.xp = 60 + cycle * 15;
       boss.abilityCd = 2.6;
       boss.bossHint = (cycle > 0 ? 'Voltou mais forte! ' : '') + def.hint;
@@ -4592,17 +4601,19 @@
       var dx = p.x - e.x, dy = p.y - e.y;
       var d = Math.hypot(dx, dy) || 1;
       var cycles = {
-        captain: ['fan', 'charge', 'summon', 'fan', 'charge'],
-        herald: ['spiral', 'teleport', 'summon', 'spiral', 'fan'],
-        devourer: ['zones', 'ring', 'summon', 'zones', 'charge'],
-        supreme: ['spiral', 'zones', 'charge', 'ring', 'teleport', 'fan', 'summon']
+        kibalane: ['fan', 'charge', 'summon', 'fan', 'charge'],
+        binheca: ['charge', 'ring', 'fan', 'charge', 'summon'],
+        wenston: ['spiral', 'teleport', 'summon', 'spiral', 'teleport'],
+        patola: ['zones', 'ring', 'summon', 'zones', 'charge'],
+        ximba: ['cross', 'teleport', 'summon', 'cross', 'fan'],
+        biel: ['aimed', 'spiral', 'zones', 'aimed', 'teleport', 'ring', 'summon']
       };
-      var cycle = cycles[e.bossKind] || cycles.captain;
+      var cycle = cycles[e.bossKind] || cycles.kibalane;
       var ab = cycle[e.abilityIdx % cycle.length];
       e.abilityIdx++;
       var dmgMul = e.abilityMul || 1;
       if (ab === 'fan') {
-        var n = e.bossKind === 'supreme' ? 22 : 16;
+        var n = e.bossKind === 'biel' ? 22 : 16;
         var base = Math.atan2(dy, dx);
         for (var bi = 0; bi < n; bi++) {
           if (bi % 5 === 4) continue; /* brecha para atravessar */
@@ -4621,7 +4632,7 @@
         floatText(e.x, e.y - 90, 'VAI AVANÇAR!', '#f2a7b3', true);
         AudioSys.bossAlarm();
       } else if (ab === 'spiral') {
-        e.spiralT = e.bossKind === 'supreme' ? 2.6 : 2.2;
+        e.spiralT = e.bossKind === 'biel' ? 2.6 : 2.2;
         e.spiralA = Math.random() * Math.PI * 2;
         e.spiralTick = 0;
         floatText(e.x, e.y - 90, 'ESPIRAL!', '#c9a7f2', true);
@@ -4642,7 +4653,7 @@
             y: clamp(h.player.y + rand(-40, 40), 60, ARENA - 60),
             r: 118, t: 0.95, maxT: 0.95, dmg: 26 * dmgMul });
         });
-        var extra = e.bossKind === 'supreme' ? 3 : 2;
+        var extra = e.bossKind === 'biel' ? 3 : 2;
         for (var zi = 0; zi < extra; zi++) {
           var za = Math.random() * Math.PI * 2, zd = rand(180, 420);
           G.hazards.push({ kind: 'zone',
@@ -4659,6 +4670,29 @@
         floatText(e.x, e.y - 90, 'ANEL DE CHOQUE!', '#8fc3d8', true);
         G.rings.push({ x: e.x, y: e.y, r: 30, maxR: 150, life: 0.4, color: '#8fc3d8' });
         AudioSys.explosion();
+      } else if (ab === 'cross') {
+        /* XIMBA: tiros em X — 4 braços diagonais que giram um
+           pouco a cada uso, 3 tiros por braço em velocidades
+           diferentes. A brecha fica entre os braços. */
+        e.crossA = (e.crossA || Math.PI / 4) + 0.4;
+        for (var ci = 0; ci < 4; ci++) {
+          var ca = e.crossA + ci * Math.PI / 2;
+          bossBullet(e, ca, 210, 17 * dmgMul);
+          bossBullet(e, ca, 265, 17 * dmgMul);
+          bossBullet(e, ca, 320, 17 * dmgMul);
+        }
+        floatText(e.x, e.y - 90, 'TIROS EM X!', '#9fe8b0', true);
+        AudioSys.shoot('nova');
+      } else if (ab === 'aimed') {
+        /* BIEL OIÃO: o olhão mira no herói e dispara uma rajada
+           em cone na direção dele — sair da linha de mira é a
+           defesa. */
+        var aimBase = Math.atan2(dy, dx);
+        for (var ai = -3; ai <= 3; ai++) {
+          bossBullet(e, aimBase + ai * 0.12, 335, 20 * dmgMul);
+        }
+        floatText(e.x, e.y - 90, 'OLHAR MORTAL!', '#ffb03d', true);
+        AudioSys.shoot('nova');
       } else {
         var summonN = Math.min(9, 4 + Math.floor(G.phase / 3));
         var types = G.phase >= 9 ? ['bat', 'bomber', 'spitter']
@@ -6252,14 +6286,8 @@
             }
           }
           G.shake = Math.max(G.shake, 12);
-          floatText(p.x, p.y - 64, 'REVIVEU!', '#9fe8b0', true);
-          floatText(p.x, p.y - 38, 'INVENCÍVEL + ULTIMATE!', '#fff3b0', true);
-          showBanner('VOCÊ MORREU... MAS REVIVEU!',
-            'O Reviver ressuscitou ' + charById(hero.charId).name +
-            ': invencível e com a ultimate ativada! ' +
-            'Era o único reviver desta partida.',
-            false);
-          G.bannerT = 3.6;
+          /* Aviso único e curto: só que foi ressuscitado. */
+          showBanner('RESSUSCITADO!', '', false);
           burst(p.x, p.y, '#9fe8b0', 70, 420);
           burst(p.x, p.y, '#fff3b0', 44, 320);
           G.rings.push({ x: p.x, y: p.y, r: 20, maxR: 420, life: 0.7, color: '#9fe8b0' });
@@ -6874,46 +6902,19 @@
       }
       var b = $('banner');
       $('bannerBig').textContent = big;
-      $('bannerSub').textContent = sub;
+      $('bannerSub').textContent = sub || '';
+      /* Sem subtexto, a linha de baixo nem existe na tela. */
+      $('bannerSub').style.display = sub ? '' : 'none';
       b.classList.toggle('boss', !!isBoss);
       b.classList.add('show');
       G.bannerT = 2.4;
-      if (String(big).indexOf('REVIVEU') >= 0) {
+      if (String(big).indexOf('RESSUSCITADO') >= 0) {
         var flash = $('reviveFlash');
         if (flash) {
           flash.classList.add('show');
           setTimeout(function () { flash.classList.remove('show'); }, 950);
         }
       }
-    }
-
-    var PHASE_LINES = [
-      'A horda se aproxima. Sobreviva pelo ranking!',
-      'Novos inimigos e elites dourados surgem!',
-      'O Capitão da Horda se aproxima.',
-      'A horda ficou mais rápida e numerosa.',
-      'Eles não param de vir. Segure a posição!',
-      'O Arauto das Sombras se aproxima.',
-      'A noite nunca esteve tão perigosa.',
-      'Sobreviva: cada segundo conta.',
-      'O Devorador da Lagoa se aproxima.',
-      'A horda engrossa. Não fique cercado!',
-      'Eles vêm mais fortes a cada fase. Prepare-se!',
-      'O Senhor Supremo da Horda desperta.'
-    ];
-    /* Depois da fase 12, as fases continuam sem limite: as
-       frases giram e a horda segue escalando. */
-    var ENDLESS_LINES = [
-      'Sem limite de fases: a horda ficou ainda mais forte!',
-      'Cada fase, inimigos mais duros. Segure a posição!',
-      'O ranking é de quem sobrevive mais fundo!',
-      'Elites por toda parte. Não fique cercado!',
-      'A Lagoa Azul não dá trégua. Continue!',
-      'Mais rápidos, mais duros, mais numerosos!'
-    ];
-    function phaseLine(phase) {
-      if (phase <= PHASE_LINES.length) return PHASE_LINES[phase - 1];
-      return ENDLESS_LINES[(phase - PHASE_LINES.length - 1) % ENDLESS_LINES.length];
     }
 
     function nextPhase() {
@@ -6930,11 +6931,11 @@
       });
       G.ebullets.length = 0;
       AudioSys.phaseUp();
-      if (bossDefForPhase(G.phase)) {
-        spawnBoss();
-      } else {
-        showBanner('FASE ' + G.phase, phaseLine(G.phase), false);
-      }
+      /* Mudança de fase: só a fase e o número, sem subtexto.
+         Nas fases de chefe, o nome dele aparece em branco no
+         cartão do chefe, logo acima deste aviso. */
+      if (bossDefForPhase(G.phase)) spawnBoss();
+      showBanner('FASE ' + G.phase, '', false);
       /* Rajada inicial da fase (com teto, para o celular aguentar) */
       var burstCount = Math.min(30, Math.floor(6 + G.phase * 2.6));
       for (var i = 0; i < burstCount; i++) spawnEnemy(pickEnemyType());
@@ -7656,7 +7657,7 @@
           if (d < 190) { vx *= 1.45; vy *= 1.45; }
         } else if (e.boss) {
           if (!e.enraged && e.hp < e.maxHp * 0.35 &&
-              (e.bossKind === 'supreme' || G.phase >= 15)) {
+              (e.bossKind === 'biel' || G.phase >= 15)) {
             e.enraged = true;
             e.speed *= 1.35;
             bossAlert('ENFURECEU! Mais rápido — aguente firme!');
@@ -7672,7 +7673,7 @@
               e.spiralA += 0.42;
               bossBullet(e, e.spiralA, 255, 15 * (e.abilityMul || 1));
               bossBullet(e, e.spiralA + Math.PI, 255, 15 * (e.abilityMul || 1));
-              if (e.bossKind === 'supreme') {
+              if (e.bossKind === 'biel') {
                 bossBullet(e, e.spiralA + Math.PI / 2, 255, 15 * (e.abilityMul || 1));
                 bossBullet(e, e.spiralA - Math.PI / 2, 255, 15 * (e.abilityMul || 1));
               }
@@ -10418,7 +10419,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1', selectedChar.name + ' · fases sem fim: sobreviva pelo ranking!', false);
+      showBanner('FASE 1', '', false);
       for (var i = 0; i < 7; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -12111,9 +12112,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1',
-        hostChar.name + ' + ' + guestChar.name +
-        ' · mapa dobrado · fases sem fim!', false);
+      showBanner('FASE 1', '', false);
       if (isHost) {
         for (var i = 0; i < 12; i++) spawnEnemy(pickEnemyType());
         mpSendSnapshot(true);
@@ -14038,7 +14037,7 @@
 
     /* ---------------- Arranque ---------------- */
     /* Cursor do menu e confronto da transição usam a mesma arte
-       chibi detalhada dos heróis e do Senhor da Horda. */
+       chibi detalhada dos heróis e do chefe. */
     document.querySelectorAll('[data-hero-sprite]').forEach(function (img) {
       img.src = ART.portraits.kael;
     });
