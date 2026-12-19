@@ -2298,6 +2298,46 @@
         box-shadow:0 2px 6px rgba(0,0,0,.55);
         pointer-events:none;
       }
+
+      /* ============================================================
+         CORREÇÕES 19/12/2026 (prints do Joey)
+         - Nome longo do poder (ex.: REGENERAÇÃO) nunca invade o
+           card nem esconde letra: o JS (shrinkCardText) reduz só
+           a fonte daquele nome até caber inteiro.
+         - Estrelas: preenchida dourada e brilhante; a não
+           preenchida bem opaca, para bater o olho e saber o nível.
+         - Nome do chefe inteiro no selo, sem reticências: no
+           celular sai a palavra CHEFE (fica o ⚠) e a fonte do
+           nome acompanha a largura da tela.
+         - Ícone do poder com fundo menos lavado, para a fotinha
+           aparecer bem em todos os poderes.
+         ============================================================ */
+      #levelOverlay .choice .pips{color:#ffd166}
+      #levelOverlay .choice .pips .star-on{
+        color:#ffd166;
+        text-shadow:0 0 10px rgba(255,209,102,.85), 0 2px 0 rgba(0,0,0,.65);
+      }
+      #levelOverlay .choice .pips .star-off{
+        color:rgba(148,163,190,.30);
+        text-shadow:none;
+      }
+      #levelOverlay .choice .glyph{
+        background:
+          radial-gradient(circle at 50% 24%, rgba(255,255,255,.16), rgba(255,255,255,0) 44%),
+          radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--power) 38%, transparent), rgba(5,8,15,.94) 74%),
+          linear-gradient(180deg,#1b2a4a,#070d1a);
+      }
+      #bossbar{max-width:min(460px, calc(100vw - 58px))}
+      #bossbar .bname{
+        font-size:clamp(10.5px,3.3vw,12.5px); letter-spacing:.6px;
+        overflow:visible; text-overflow:clip;
+      }
+      #bossbar .boss-pct{min-width:0}
+      @media (max-width:560px){
+        #bossbar .boss-tag-word{display:none}
+        #bossbar .boss-row{gap:6px}
+        #bossbar{padding:3px 9px 4px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -2341,7 +2381,7 @@
       <!-- Chefe: selo compacto com a vida em % (sem barra) -->
       <div id="bossbar" aria-live="polite">
         <div class="boss-row">
-          <span class="boss-tag">⚠ CHEFE</span>
+          <span class="boss-tag">⚠ <span class="boss-tag-word">CHEFE</span></span>
           <span class="bname" id="bossName">KIBALANE</span>
           <span class="boss-pct" id="bossPct">100%</span>
         </div>
@@ -3594,7 +3634,7 @@
       nova:'<path d="M32 4l5 18 17-9-11 16 19 3-17 9 11 16-17-9-7 16-4-18-17 9 11-16L3 36l17-9L9 11l17 9z"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
       meteors:'<circle cx="26" cy="40" r="13"/><circle cx="21" cy="36" r="4" fill="#fff" opacity=".7"/><path d="M36 30L56 8M28 24L44 6M42 38l14-12" stroke-width="6"/>',
       drone:'<path d="M14 26L4 12l16 4M50 26l10-14-16 4"/><path d="M20 22h24l4 20-16 14L16 42z"/><circle cx="32" cy="36" r="7" fill="#fff"/><path d="M24 22l3-8 5 7 5-7 3 8"/>',
-      shockwave:'<circle cx="32" cy="32" r="7"/><circle cx="32" cy="32" r="16" fill="none" stroke-width="5"/><circle cx="32" cy="32" r="26" fill="none" stroke-width="4" opacity=".65"/>',
+      shockwave:'<circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="17" fill="none" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke-width="6" opacity=".8"/><circle cx="32" cy="32" r="3.5" fill="#fff"/>',
       dmg:'<path d="M14 50L44 14l8 8L22 56l-12 4z"/><path d="M40 10l14 14M48 6l10 10" stroke="#fff" stroke-width="5"/>',
       rate:'<path d="M52 26A21 21 0 1 0 54 40l-7-2a14 14 0 1 1-3-9z"/><path d="M54 8l1 16-15-5z"/><path d="M35 20L24 36h8l-3 13 13-17h-8z" fill="#fff"/>',
       crit:'<path d="M32 6l6 16 17-5-11 14 15 8-18 3 3 17-12-13-12 13 3-17-18-3 15-8L9 17l17 5z"/><circle cx="32" cy="32" r="5" fill="#fff"/>',
@@ -3604,7 +3644,7 @@
       magnet:'<path d="M14 6h15v24a3 3 0 003 3 3 3 0 003-3V6h15v24a18 18 0 11-36 0z"/><path d="M14 6h15v11H14zM35 6h15v11H35z" fill="#fff"/><path d="M32 46l3.5 6L32 58l-3.5-6z" fill="#7dff9a"/>',
       area:'<circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="17" fill="none" stroke-width="4" stroke-dasharray="6 5"/><path d="M14 14L6 6M6 14V6h8M50 14l8-8M58 14V6h-8M14 50l-8 8M6 50v8h8M50 50l8 8M58 50v8h-8" stroke-width="5" fill="none"/>',
       proj:'<path d="M8 14h30l10 6-10 6H8zM8 32h36l10 6-10 6H8zM8 50h24l9 5-9 5H8z"/>',
-      pierce:'<path d="M6 32h38M36 16l18 16-18 16z"/><path d="M18 14v36M30 14v36" stroke="#fff" stroke-width="4"/>',
+      pierce:'<path d="M4 27h34v10H4zM34 11l24 21-24 21z"/><path d="M16 12v40M27 12v40" stroke="#fff" stroke-width="5"/>',
       armor:'<path d="M22 6h20l4 8 10 6-5 10-4-3v31H17V27l-4 3-5-10 10-6z"/><path d="M32 16v34M20 34h24" stroke="#fff" stroke-width="4" fill="none"/><circle cx="32" cy="25" r="4" fill="#fff"/>',
       shield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><circle cx="32" cy="30" r="9" fill="#fff"/>',
       ultcharge:'<circle cx="32" cy="32" r="25" fill="none" stroke-width="6"/><path d="M38 12L22 36h10l-4 16 18-26H35z"/>',
@@ -3614,8 +3654,8 @@
       chainboom:'<circle cx="22" cy="40" r="13"/><circle cx="45" cy="24" r="10"/><path d="M32 32l5-3M22 18l3 9M48 44l-8-8" stroke="#fff" stroke-width="5"/>',
       freeze:'<path d="M32 4v56M10 18l44 28M54 18L10 46M32 4l-8 10M32 4l8 10M32 60l-8-10M32 60l8-10" stroke-width="6" fill="none"/>',
       vamp:'<path d="M32 58S10 42 10 25c0-9 7-15 14-15 4 0 7 2 8 5 1-3 4-5 8-5 7 0 14 6 14 15 0 17-22 33-22 33z"/><path d="M24 28l5 12 5-12M42 28l-5 12" stroke="#fff" stroke-width="4" fill="none"/>',
-      secondary:'<circle cx="24" cy="32" r="15"/><circle cx="47" cy="20" r="9"/><circle cx="47" cy="45" r="9"/><circle cx="24" cy="32" r="6" fill="#fff"/>',
-      laser:'<path d="M6 32h44M42 18l16 14-16 14z"/><path d="M8 18h24M8 46h24" stroke="#fff" stroke-width="4"/>',
+      secondary:'<circle cx="23" cy="32" r="16"/><circle cx="48" cy="19" r="10"/><circle cx="48" cy="46" r="10"/><circle cx="23" cy="32" r="6.5" fill="#fff"/><circle cx="48" cy="19" r="3.5" fill="#fff"/><circle cx="48" cy="46" r="3.5" fill="#fff"/>',
+      laser:'<path d="M4 27h38v10H4zM40 13l21 19-21 19z"/><path d="M6 15h27M6 49h27" stroke="#fff" stroke-width="5"/>',
       mine:'<circle cx="32" cy="38" r="17"/><path d="M32 8v13M14 16l10 10M50 16L40 26M8 38h7M49 38h7" stroke-width="6"/><circle cx="32" cy="38" r="6" fill="#fff"/>',
       turret:'<path d="M14 56h36l-5-18H19z"/><circle cx="32" cy="28" r="13"/><path d="M40 22l18-8-3 12-13 3z"/><circle cx="32" cy="28" r="5" fill="#fff"/>',
       dodge:'<path d="M36 8l16 24-16 24-9-7 10-17-10-17z"/><path d="M6 20h17M2 32h21M6 44h17" stroke="#fff" stroke-width="5"/>',
@@ -3623,11 +3663,11 @@
       regenshield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M20 34a13 13 0 0120-9M44 30a13 13 0 01-20 9" stroke="#fff" stroke-width="5" fill="none"/>',
       fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/><path d="M20 36l9 4M44 36l-9 4" stroke="#fff" stroke-width="5"/><circle cx="25" cy="45" r="3" fill="#fff"/><circle cx="39" cy="45" r="3" fill="#fff"/><path d="M24 55c5-3 11-3 16 0" stroke="#fff" stroke-width="4" fill="none"/>',
       projspeed:'<path d="M4 16h28M4 32h36M4 48h24" stroke-width="7"/><path d="M38 20l18 12-18 12z"/>',
-      duration:'<circle cx="32" cy="34" r="24" fill="none" stroke-width="6"/><path d="M32 20v15l11 7M24 4h16" stroke-width="6" fill="none"/>',
+      duration:'<circle cx="32" cy="35" r="23" fill="none" stroke-width="8"/><path d="M32 21v15l11 7M23 4h18" stroke-width="7" fill="none"/><circle cx="32" cy="35" r="3.5" fill="#fff"/>',
       executor:'<path d="M32 5c13 0 22 9 22 21 0 8-4 13-9 16v10H19V42c-5-3-9-8-9-16C10 14 19 5 32 5z"/><circle cx="23" cy="27" r="5" fill="#14102e"/><circle cx="41" cy="27" r="5" fill="#14102e"/><path d="M32 33l-3 6h6z" fill="#14102e"/><path d="M26 52v-6M32 52v-6M38 52v-6" stroke="#14102e" stroke-width="3"/>',
       fatal:'<circle cx="32" cy="32" r="20" fill="none" stroke-width="5"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke-width="6"/><path d="M24 24l16 16M40 24L24 40" stroke="#fff" stroke-width="6"/>',
       critexplode:'<path d="M32 4l6 17 18-6-11 15 17 7-18 4 5 18-14-12-12 14 2-18-18-3 15-10L10 15l18 4z"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
-      clone:'<circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="46" cy="22" r="9" opacity=".65"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".65"/>',
+      clone:'<circle cx="46" cy="22" r="9" opacity=".6"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".6"/><circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="20" cy="21" r="2.2" fill="#14102e"/><circle cx="28" cy="21" r="2.2" fill="#14102e"/>',
       knock:'<path d="M8 32h34M34 14l20 18-20 18z"/><path d="M8 14v36" stroke="#fff" stroke-width="6"/>',
       burn:'<path d="M32 4c3 13 18 19 18 34a18 18 0 11-36 0c0-9 6-14 10-22 2 5 5 8 8 10C30 18 30 10 32 4z"/><circle cx="32" cy="42" r="6" fill="#fff"/>',
       poison:'<path d="M32 4c10 14 18 24 18 36a18 18 0 11-36 0c0-12 8-22 18-36z"/><circle cx="25" cy="40" r="4" fill="#fff"/><circle cx="39" cy="48" r="3" fill="#fff"/>',
@@ -3692,6 +3732,11 @@
         '<ellipse cx="32" cy="59" rx="19" ry="4" fill="rgba(0,0,0,.45)"/>' +
         '<g transform="translate(0 3.4)" fill="' + deeper + '" stroke="' + deeper +
         '" stroke-linejoin="round" stroke-linecap="round" opacity="0.85">' + art + '</g>' +
+        /* Contorno escuro ao redor do desenho: a fotinha do
+           ícone fica evidente em qualquer poder, sem sumir no
+           brilho do medalhão. */
+        '<g fill="' + deeper + '" stroke="' + deeper + '" stroke-width="3.4" ' +
+        'stroke-linejoin="round" stroke-linecap="round">' + art + '</g>' +
         '<g fill="url(#' + gid + ')" stroke="url(#' + gid + ')" ' +
         'stroke-linejoin="round" stroke-linecap="round">' + art + '</g>' +
         '<g transform="translate(0 -1.7)" fill="#ffffff" stroke="#ffffff" ' +
@@ -6889,7 +6934,7 @@
       powerDef('regen', 'Regeneração', 5, '#57c46a', 'regen',
         'Cura um pouco de vida o tempo todo.',
         function (lvl) { G.stats.regen += [0.55,0.5,0.45,0.4,0.35][lvl-1]; }),
-      powerDef('crit', 'Crítico', 5, '#ffffff', 'crit',
+      powerDef('crit', 'Crítico', 5, '#ffe45e', 'crit',
         'Chance de golpe bem mais forte. E ele fica mais forte.',
         function (lvl) {
           G.stats.critChance += [0.04,0.035,0.03,0.025,0.02][lvl-1];
@@ -6918,7 +6963,7 @@
           G.stats.magnet *= [1.38,1.32,1.27,1.22,1.17][lvl-1];
           G.stats.collectR += 4;
         }),
-      powerDef('armor', 'Armadura', 5, '#a8b6cc', 'armor',
+      powerDef('armor', 'Armadura', 5, '#9fc3e8', 'armor',
         'Você sofre menos dano.',
         function () { G.stats.armor += 2; G.stats.armorPct += 0.025; }),
       powerDef('shield', 'Escudo', 5, '#63c7d6', 'shield',
@@ -6938,7 +6983,7 @@
          no nível 5 rende cerca de +52% de EXP em média, pouco
          acima de cada um dos antigos sozinho, gastando metade
          das escolhas. */
-      powerDef('xp', 'Experiência', 5, '#b8f2c2', 'xp',
+      powerDef('xp', 'Experiência', 5, '#7be495', 'xp',
         ['Cristais dão +6% de EXP. 4% de chance de EXP dobrado.',
          '+5% de EXP por cristal. Chance de dobrar: 8%.',
          '+5% de EXP por cristal. Chance de dobrar: 12%.',
@@ -6948,7 +6993,7 @@
           G.stats.xpMul *= 1 + [0.06,0.05,0.05,0.04,0.04][lvl-1];
           G.stats.doubleXpChance = 0.04 * lvl;
         }),
-      powerDef('double', 'Tiro duplo/triplo', 5, '#ffd166', 'double',
+      powerDef('double', 'Tiro múltiplo', 5, '#ffd166', 'double',
         ['Repete o ataque básico (55% do dano).',
          'Repete mais uma vez (45% do dano).',
          'Repete mais uma vez (38% do dano).',
@@ -6967,7 +7012,7 @@
           G.stats.chainBoomLvl = lvl;
           G.stats.chainBoomChance = 0.07 * lvl;
         }),
-      powerDef('freeze', 'Congelamento', 5, '#9fe8ff', 'freeze',
+      powerDef('freeze', 'Congelamento', 5, '#7fdcff', 'freeze',
         'Ataque deixa inimigos lentos e pode congelar.',
         function (lvl) {
           G.stats.freezeLvl = lvl;
@@ -6994,7 +7039,7 @@
           G.stats.mineLvl = lvl;
           G.powerTimers.mine = Math.min(G.powerTimers.mine, 0.5);
         }),
-      powerDef('turret', 'Torreta temporária', 5, '#a8b6cc', 'turret',
+      powerDef('turret', 'Torreta temporária', 5, '#9fc3e8', 'turret',
         'Surge 1 torreta que atira nos inimigos próximos.',
         function (lvl) {
           G.stats.turretLvl = lvl;
@@ -7014,7 +7059,7 @@
         }),
       /* Reviver é a EXCEÇÃO: nível único (max 1), sem evolução.
          Escolhido uma vez, sai do sorteio e só revive 1x por jogo. */
-      powerDef('revive', 'Reviver', 1, '#9fe8b0', 'revive',
+      powerDef('revive', 'Reviver', 1, '#6fe39a', 'revive',
         'Ao morrer, revive 1 única vez, invencível e com a ultimate.',
         function () {
           G.stats.reviveCharges = (G.stats.reviveUsed || 0) > 0 ? 0 : 1;
@@ -7035,7 +7080,7 @@
       powerDef('projspeed', 'Velocidade de projétil', 5, '#7fd8ff', 'projspeed',
         'Seus tiros voam mais rápido.',
         function (lvl) { G.stats.projSpeedMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; }),
-      powerDef('duration', 'Duração de efeitos', 5, '#cdbb8d', 'duration',
+      powerDef('duration', 'Duração de efeitos', 5, '#e6c98c', 'duration',
         'Efeitos duram mais: gelo, fogo, veneno e aliados.',
         function () { G.stats.durationMul *= 1.12; }),
       powerDef('executor', 'Executor', 5, '#ff5c8a', 'executor',
@@ -7234,11 +7279,40 @@
        e padding no CSS), até o conteúdo inteiro caber dentro do
        container. Assim os 4 cards mantêm o mesmo alinhamento e
        tamanho de letra, nenhuma palavra quebra e nada some. */
+    /* Nome comprido (REGENERAÇÃO, TIRO MÚLTIPLO...): reduz só a
+       fonte daquele texto até ele caber INTEIRO dentro do card,
+       sem invadir o container, sem esconder letra e sem quebrar
+       palavra. Os outros cards mantêm o tamanho normal. Mede
+       pelo scrollWidth, porque o texto que transborda não
+       aparece no getBoundingClientRect (a caixa é limitada pelo
+       max-width) — era esse o bug dos prints do Joey. */
+    function shrinkCardText(card) {
+      var sels = ['.name', '.kind', '.desc'];
+      for (var s = 0; s < sels.length; s++) {
+        var el = card.querySelector(sels[s]);
+        if (!el || !el.textContent) continue;
+        el.style.fontSize = '';
+        for (var pass = 0; pass < 3; pass++) {
+          var avail = el.clientWidth, need = el.scrollWidth;
+          if (!avail || need <= avail + 1) break;
+          var cur = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+          var size = Math.max(10, Math.floor(cur * avail / need * 0.98 * 10) / 10);
+          if (size >= cur) size = Math.max(10, cur - 1);
+          el.style.fontSize = size + 'px';
+        }
+      }
+    }
     function fitChoices() {
       var box = $('choices');
       if (!box) return;
       var cards = box.querySelectorAll('.choice');
       if (!cards.length) return;
+      /* Volta ao tamanho natural antes de medir, para a fonte
+         poder crescer de novo se a tela aumentar. */
+      for (var r = 0; r < cards.length; r++) {
+        var texts = cards[r].querySelectorAll('.name,.kind,.desc');
+        for (var t = 0; t < texts.length; t++) texts[t].style.fontSize = '';
+      }
       /* Mede o conteúdo de cada card e calcula de uma vez a
          redução necessária (sem testar degrau por degrau, para
          os cards aparecerem na hora, sem delay). Confere no
@@ -7279,6 +7353,9 @@
         fit = Math.max(0.4, Math.floor(fit * scale * 0.99 * 100) / 100);
         box.style.setProperty('--fit', String(fit));
       }
+      /* Por último, cada nome comprido encolhe sozinho até
+         caber inteiro no seu card. */
+      for (var i = 0; i < cards.length; i++) shrinkCardText(cards[i]);
     }
     var fitChoicesQueued = false;
     function queueFitChoices() {
@@ -7343,9 +7420,16 @@
           var pipsEl = document.createElement('span');
           pipsEl.className = 'pips';
           pipsEl.setAttribute('aria-hidden', 'true');
+          /* Estrela preenchida bem evidente (dourada e
+             brilhante) e a não preenchida bem opaca, para não
+             confundir o nível do poder de relance. */
           var dots = '';
-          for (var pi = 0; pi < maxLvl; pi++) dots += pi <= lvl ? '★' : '☆';
-          pipsEl.textContent = dots;
+          for (var pi = 0; pi < maxLvl; pi++) {
+            dots += pi <= lvl
+              ? '<span class="star-on">★</span>'
+              : '<span class="star-off">☆</span>';
+          }
+          pipsEl.innerHTML = dots;
           body.appendChild(pipsEl);
         }
         body.appendChild(descEl);
@@ -8043,7 +8127,7 @@
           }
         }
 
-        /* Tiro duplo/triplo: repetições do ataque básico */
+        /* Tiro múltiplo: repetições do ataque básico */
         for (var rsi = G.repeatShots.length - 1; rsi >= 0; rsi--) {
           G.repeatShots[rsi].t -= dt;
           if (G.repeatShots[rsi].t <= 0) {
