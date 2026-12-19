@@ -2120,6 +2120,142 @@
       @media (prefers-reduced-motion:reduce){
         .stick,.stick.show{transition:none}
       }
+
+      /* ============================================================
+         ATUALIZAÇÃO 19/12/2026 (itens 7, 8 e 10 do Joey)
+         - Ícones do cabeçalho: desenho interno grande, no mesmo
+           tamanho visual do pausar; o quadrado não muda.
+         - Cards de powerup preenchendo o espaço: ícone 3D grande,
+           nome e frase bem maiores, estrelas de nível grandes,
+           em celular, tablet e notebook (retrato e paisagem).
+         ============================================================ */
+      .px-btn .ico{display:inline-flex; align-items:center; justify-content:center;
+        width:23px; height:23px; flex:none; line-height:0}
+      .px-btn .ico svg{width:23px; height:23px; display:block}
+      @media (max-width:700px) and (orientation:portrait){
+        .px-btn .ico{width:22px; height:22px}
+        .px-btn .ico svg{width:22px; height:22px}
+      }
+
+      /* Ícone do powerup: medalhão com brilho da cor do poder e
+         sombra — o desenho SVG já vem com volume (gradiente,
+         extrusão e luz), aqui ele ganha palco. */
+      #levelOverlay .choice .glyph{
+        border-radius:16px;
+        background:
+          radial-gradient(circle at 50% 26%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%),
+          radial-gradient(circle at 50% 78%, color-mix(in srgb, var(--power) 42%, transparent), rgba(5,8,15,.92) 74%),
+          linear-gradient(180deg,#22335a,#0a1120);
+        box-shadow:
+          inset 0 2px 0 rgba(255,255,255,.28),
+          inset 0 -8px 14px rgba(0,0,0,.55),
+          inset 0 0 0 3px rgba(5,8,15,.65),
+          0 5px 12px rgba(0,0,0,.55),
+          0 0 18px color-mix(in srgb, var(--power) 45%, transparent);
+      }
+      #levelOverlay .choice .glyph svg{
+        width:94%; height:94%;
+        filter:drop-shadow(0 3px 3px rgba(0,0,0,.6));
+      }
+      #levelOverlay .choice .pips{
+        color:#ffd166; text-shadow:0 2px 0 rgba(0,0,0,.65), 0 0 9px rgba(255,209,102,.45);
+      }
+      #levelOverlay .choice .desc{font-weight:700; color:#eef2fb}
+      #levelOverlay .choice .kind{color:#bfe3ee}
+
+      /* Paisagem / tablet / notebook: ícone à esquerda bem maior,
+         textos grandes ocupando a altura do card. */
+      #levelOverlay .choice{
+        gap:clamp(12px,2.6vw,30px);
+        padding:clamp(12px,2.6dvh,30px) clamp(14px,2.4vw,34px);
+      }
+      #levelOverlay .choice .glyph{
+        width:min(17vw,17dvh,158px); height:min(17vw,17dvh,158px);
+        min-width:56px; min-height:56px;
+      }
+      #levelOverlay .choice .body{gap:clamp(4px,1dvh,10px)}
+      #levelOverlay .choice .kind{font-size:clamp(12.5px,min(4cqw,2.6dvh),19px); letter-spacing:1.4px}
+      #levelOverlay .choice .name{font-size:clamp(20px,min(8.2cqw,5.2dvh),42px); line-height:1.12}
+      #levelOverlay .choice .pips{font-size:clamp(17px,min(5cqw,3.6dvh),28px); letter-spacing:.22em; line-height:1.15}
+      #levelOverlay .choice .desc{font-size:clamp(16.5px,min(5.6cqw,3.7dvh),28px); line-height:1.34}
+
+      /* Celular em retrato: ícone grande no topo, nome, estrelas
+         e frase grandes, distribuídos pela altura inteira do
+         card — sem aquele vazio embaixo. Os tamanhos acompanham
+         a largura do card (cqw) e a altura da tela (dvh), então
+         cabem em celular pequeno e crescem em celular grande e
+         tablet. */
+      @media (max-width:820px) and (orientation:portrait){
+        #levelOverlay .choice{
+          flex-direction:column; align-items:center; text-align:center;
+          justify-content:flex-start;
+          padding:clamp(10px,1.8dvh,20px) clamp(10px,3vw,18px);
+          gap:clamp(4px,1dvh,12px);
+        }
+        #levelOverlay .choice .glyph{
+          align-self:center;
+          width:min(48cqw,15.5dvh,126px); height:min(48cqw,15.5dvh,126px);
+          min-width:58px; min-height:58px;
+        }
+        #levelOverlay .choice .body{
+          flex:1 1 auto; width:100%; align-items:center;
+          justify-content:space-evenly;
+          gap:clamp(3px,.9dvh,9px);
+        }
+        #levelOverlay .choice .kind{font-size:clamp(12px,min(7.6cqw,2.5dvh),18px); letter-spacing:1.2px}
+        #levelOverlay .choice .name{font-size:clamp(17px,min(11.4cqw,3.9dvh),30px); line-height:1.14}
+        #levelOverlay .choice .pips{font-size:clamp(17px,min(10cqw,3.4dvh),27px); letter-spacing:.2em; line-height:1.15}
+        #levelOverlay .choice .desc{font-size:clamp(15px,min(9.2cqw,3.1dvh),23px); line-height:1.36}
+      }
+      /* Paisagem baixa (celular deitado): continua grande, sem
+         estourar a altura. */
+      @media (max-height:560px) and (orientation:landscape){
+        #levelOverlay .choice{gap:clamp(10px,2vw,20px); padding:10px clamp(12px,2vw,22px)}
+        #levelOverlay .choice .glyph{
+          width:min(15vw,24dvh,104px); height:min(15vw,24dvh,104px);
+          min-width:52px; min-height:52px;
+        }
+        #levelOverlay .choice .kind{font-size:clamp(11px,min(3.6cqw,3dvh),15px)}
+        #levelOverlay .choice .name{font-size:clamp(17px,min(7.4cqw,6dvh),30px)}
+        #levelOverlay .choice .pips{font-size:clamp(15px,min(4.6cqw,4.4dvh),22px)}
+        #levelOverlay .choice .desc{font-size:clamp(14.5px,min(5cqw,4.4dvh),21px); line-height:1.3}
+      }
+
+      /* Ranking em dupla: botão de reserva (só aparece se o
+         parceiro demorar a salvar junto). */
+      .rank-duo-fallback{
+        margin:8px auto 0; min-height:44px; padding:8px 18px;
+        font-size:min(4vw,2.5dvh,15px); white-space:normal; line-height:1.3;
+      }
+      .rank-duo-fallback[hidden]{display:none}
+
+      /* Chefe sem barra: selo curto com a vida em %, ocupando
+         só o canto — nada de faixa larga no topo da arena. */
+      #bossbar{
+        left:8px; right:auto; width:auto;
+        max-width:min(430px, calc(100vw - 72px));
+        padding:3px 11px 4px; border-radius:999px;
+      }
+      #bossbar .boss-row{align-items:center; gap:8px}
+      #bossbar .bname{flex:0 1 auto}
+      #bossbar .boss-pct{
+        flex:none; min-width:3.6em; text-align:right;
+        font-family:"Cinzel",serif; font-weight:800;
+        font-size:15px; line-height:1.2; color:#ffb3cd;
+        text-shadow:0 1px 0 #2a050c; font-variant-numeric:tabular-nums;
+      }
+      #bossbar.low .boss-pct{color:#ffb03d}
+      #bossbar.crit .boss-pct{color:#ff4757}
+      #bossbar .boss-hint{white-space:normal}
+      #bossbar.show ~ #banner{top:40px}
+      #bossbar.alert ~ #banner{top:66px}
+      body.mp-on #bossbar.show ~ #banner{top:88px}
+      body.mp-on #bossbar.alert ~ #banner{top:114px}
+      #bossbar.show ~ #mpToast{top:92px}
+      @media (max-width:700px){
+        #bossbar{max-width:calc(100vw - 64px)}
+        #bossbar .boss-pct{font-size:14px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -2133,16 +2269,16 @@
       </div>
       <div class="hud-btns">
         <button class="px-btn" id="menuBtnHud" type="button" aria-label="Voltar ao menu principal (perde o progresso atual)" title="Menu principal — perde o progresso atual">
-          <span class="ico" aria-hidden="true">⌂</span><span class="lbl">Menu</span>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 21 11h-2.6v9.2h-4.9v-6h-3v6H5.6V11H3z" fill="currentColor"/></svg></span><span class="lbl">Menu</span>
         </button>
         <button class="px-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Ligar ou desligar o som" title="Ligar ou desligar o som">
-          <span class="ico" aria-hidden="true" id="soundIco">♪</span><span class="lbl" id="soundLabel">Som ligado</span>
+          <span class="ico" aria-hidden="true" id="soundIco"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 9.2v5.6h3.8L13 19.4V4.6L7.3 9.2z" fill="currentColor"/><path d="M15.8 8.8c1.5 2 1.5 4.4 0 6.4M18.3 6.2c2.6 3.5 2.6 8.1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span><span class="lbl" id="soundLabel">Som ligado</span>
         </button>
         <button class="px-btn" id="pauseBtn" type="button" aria-label="Pausar ou continuar" title="Pausar ou continuar">
-          <span class="ico" aria-hidden="true">❚❚</span><span class="lbl">Pausar</span>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6.2" y="4.6" width="4.1" height="14.8" rx="1.1" fill="currentColor"/><rect x="13.7" y="4.6" width="4.1" height="14.8" rx="1.1" fill="currentColor"/></svg></span><span class="lbl">Pausar</span>
         </button>
         <button class="px-btn" id="restartBtn" type="button" aria-label="Reiniciar a partida" title="Reiniciar a partida">
-          <span class="ico" aria-hidden="true">↻</span><span class="lbl">Reiniciar</span>
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.2 12.2a8.2 8.2 0 1 1-2.4-5.8" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"/><path d="M20.6 2.8v5.4h-5.4" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lbl">Reiniciar</span>
         </button>
       </div>
     </header>
@@ -2160,13 +2296,13 @@
 
       <button id="fsExit" type="button" aria-label="Sair da tela cheia" title="Sair da tela cheia">⛶<span class="fs-label"> Sair da tela cheia</span></button>
 
-      <!-- Chefe: aviso curto e barra fina num cartão só -->
+      <!-- Chefe: selo compacto com a vida em % (sem barra) -->
       <div id="bossbar" aria-live="polite">
         <div class="boss-row">
           <span class="boss-tag">⚠ CHEFE</span>
           <span class="bname" id="bossName">KIBALANE</span>
+          <span class="boss-pct" id="bossPct">100%</span>
         </div>
-        <div class="bar"><i id="bossFill"></i></div>
         <div class="boss-hint" id="bossHint"></div>
       </div>
 
@@ -2316,6 +2452,7 @@
               <button class="big-btn rank-save-btn" id="rankSaveBtn" type="button">SALVAR NO RANKING</button>
             </div>
             <p class="rank-save-status" id="rankSaveStatus" aria-live="polite"></p>
+            <button class="ghost-btn rank-duo-fallback" id="rankDuoFallbackBtn" type="button" hidden>SALVAR A DUPLA AGORA</button>
             <div class="rank-share-box" id="rankShareBox">
               <img class="rank-share-preview" id="rankSharePreview" alt="Imagem do seu resultado para compartilhar" />
               <button class="rank-share-btn" id="rankShareBtn" type="button"
@@ -2397,7 +2534,7 @@
       <section class="overlay" id="rankOverlay" aria-label="Ranking online do NEON FIGHTERS">
         <div class="card rank-card">
           <h2>RANKING</h2>
-          <p class="lead">Rankings separados: quem joga sozinho e quem joga em dupla, até 100 resultados em cada um, da maior pontuação para a menor. O mesmo nome pode aparecer quantas vezes quiser: cada partida salva é um resultado próprio, sem substituir nenhum outro.</p>
+          <p class="lead">Rankings separados: quem joga sozinho e quem joga em dupla — no multiplayer, uma linha só por dupla, com os dois nomes e os pontos que fizeram juntos. Até 100 resultados em cada um, da maior pontuação para a menor. O mesmo nome pode aparecer quantas vezes quiser: cada partida salva é um resultado próprio, sem substituir nenhum outro.</p>
           <div class="rank-tabs" role="tablist" aria-label="Ranking solo ou multiplayer">
             <button class="rank-tab active" id="rankTabSolo" type="button" role="tab" aria-selected="true">SOLO</button>
             <button class="rank-tab" id="rankTabMp" type="button" role="tab" aria-selected="false">MULTIPLAYER</button>
@@ -3417,20 +3554,20 @@
       drone:'<path d="M14 26L4 12l16 4M50 26l10-14-16 4"/><path d="M20 22h24l4 20-16 14L16 42z"/><circle cx="32" cy="36" r="7" fill="#fff"/><path d="M24 22l3-8 5 7 5-7 3 8"/>',
       shockwave:'<circle cx="32" cy="32" r="7"/><circle cx="32" cy="32" r="16" fill="none" stroke-width="5"/><circle cx="32" cy="32" r="26" fill="none" stroke-width="4" opacity=".65"/>',
       dmg:'<path d="M14 50L44 14l8 8L22 56l-12 4z"/><path d="M40 10l14 14M48 6l10 10" stroke="#fff" stroke-width="5"/>',
-      rate:'<path d="M8 18h26l-8 10H8zM8 32h34l-8 10H8zM8 46h22l-7 9H8z"/>',
+      rate:'<path d="M52 26A21 21 0 1 0 54 40l-7-2a14 14 0 1 1-3-9z"/><path d="M54 8l1 16-15-5z"/><path d="M35 20L24 36h8l-3 13 13-17h-8z" fill="#fff"/>',
       crit:'<path d="M32 6l6 16 17-5-11 14 15 8-18 3 3 17-12-13-12 13 3-17-18-3 15-8L9 17l17 5z"/><circle cx="32" cy="32" r="5" fill="#fff"/>',
-      speed:'<path d="M18 8h16v26l18 8v12H16V42l8-6V8z"/><path d="M8 20h12M6 32h12" stroke="#fff" stroke-width="5"/>',
+      speed:'<path d="M20 6h15l-2 18 21 10c4 2 5 6 4 10l-1 6H18l1-16 7-8z"/><path d="M17 50h41v8H17z" fill="#fff"/><path d="M4 22h11M2 34h12M5 46h10" stroke="#fff" stroke-width="5"/>',
       hp:'<path d="M32 56S8 40 8 24c0-8 6-13 13-13 5 0 9 3 11 7 2-4 6-7 11-7 7 0 13 5 13 13 0 16-24 32-24 32z"/><path d="M32 22v18M23 31h18" stroke="#fff" stroke-width="6"/>',
       regen:'<path d="M32 56C14 44 10 26 16 8c18 2 30 12 30 28 0 12-6 18-14 20z"/><path d="M20 46C26 32 34 22 44 14" stroke="#fff" stroke-width="4" fill="none"/>',
-      magnet:'<circle cx="32" cy="32" r="24" fill="none" stroke-width="5"/><path d="M32 14l6 18-6 18-6-18z"/><circle cx="32" cy="32" r="4" fill="#fff"/>',
-      area:'<circle cx="32" cy="32" r="8"/><circle cx="32" cy="32" r="18" fill="none" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke-width="4" opacity=".6"/>',
+      magnet:'<path d="M14 6h15v24a3 3 0 003 3 3 3 0 003-3V6h15v24a18 18 0 11-36 0z"/><path d="M14 6h15v11H14zM35 6h15v11H35z" fill="#fff"/><path d="M32 46l3.5 6L32 58l-3.5-6z" fill="#7dff9a"/>',
+      area:'<circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="17" fill="none" stroke-width="4" stroke-dasharray="6 5"/><path d="M14 14L6 6M6 14V6h8M50 14l8-8M58 14V6h-8M14 50l-8 8M6 50v8h8M50 50l8 8M58 50v8h-8" stroke-width="5" fill="none"/>',
       proj:'<path d="M8 14h30l10 6-10 6H8zM8 32h36l10 6-10 6H8zM8 50h24l9 5-9 5H8z"/>',
       pierce:'<path d="M6 32h38M36 16l18 16-18 16z"/><path d="M18 14v36M30 14v36" stroke="#fff" stroke-width="4"/>',
-      armor:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M32 12v38M18 22l14 6 14-6" stroke="#fff" stroke-width="4" fill="none"/>',
+      armor:'<path d="M22 6h20l4 8 10 6-5 10-4-3v31H17V27l-4 3-5-10 10-6z"/><path d="M32 16v34M20 34h24" stroke="#fff" stroke-width="4" fill="none"/><circle cx="32" cy="25" r="4" fill="#fff"/>',
       shield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><circle cx="32" cy="30" r="9" fill="#fff"/>',
       ultcharge:'<circle cx="32" cy="32" r="25" fill="none" stroke-width="6"/><path d="M38 12L22 36h10l-4 16 18-26H35z"/>',
       xp:'<path d="M32 4l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z"/>',
-      double:'<path d="M10 16h28l12 8-12 8H10zM10 38h28l12 8-12 8H10z"/>',
+      double:'<path d="M6 14h26l14 9-14 9H6z" opacity=".55"/><path d="M14 34h26l14 9-14 9H14z"/><path d="M20 43h16" stroke="#fff" stroke-width="4"/>',
       ricochet:'<path d="M8 52L28 18l12 18 16-24" fill="none" stroke-width="7"/><circle cx="8" cy="52" r="6"/><circle cx="28" cy="18" r="6"/><circle cx="56" cy="12" r="6"/>',
       chainboom:'<circle cx="22" cy="40" r="13"/><circle cx="45" cy="24" r="10"/><path d="M32 32l5-3M22 18l3 9M48 44l-8-8" stroke="#fff" stroke-width="5"/>',
       freeze:'<path d="M32 4v56M10 18l44 28M54 18L10 46M32 4l-8 10M32 4l8 10M32 60l-8-10M32 60l8-10" stroke-width="6" fill="none"/>',
@@ -3440,9 +3577,9 @@
       mine:'<circle cx="32" cy="38" r="17"/><path d="M32 8v13M14 16l10 10M50 16L40 26M8 38h7M49 38h7" stroke-width="6"/><circle cx="32" cy="38" r="6" fill="#fff"/>',
       turret:'<path d="M14 56h36l-5-18H19z"/><circle cx="32" cy="28" r="13"/><path d="M40 22l18-8-3 12-13 3z"/><circle cx="32" cy="28" r="5" fill="#fff"/>',
       dodge:'<path d="M36 8l16 24-16 24-9-7 10-17-10-17z"/><path d="M6 20h17M2 32h21M6 44h17" stroke="#fff" stroke-width="5"/>',
-      revive:'<path d="M32 56S10 42 10 26c0-9 6-15 13-15 4 0 7 2 9 6 2-4 5-6 9-6 7 0 13 6 13 15 0 16-22 30-22 30z"/><path d="M32 20v22M21 31h22" stroke="#fff" stroke-width="6"/>',
+      revive:'<ellipse cx="32" cy="7" rx="11" ry="4" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M20 24C12 16 4 16 2 24c6 1 9 4 11 8-4 0-7 2-8 5 6 3 12 1 16-4zM44 24c8-8 16-8 18 0-6 1-9 4-11 8 4 0 7 2 8 5-6 3-12 1-16-4z"/><path d="M32 58S16 46 16 33c0-7 5-11 10-11 3 0 5 2 6 4 1-2 3-4 6-4 5 0 10 4 10 11 0 13-16 25-16 25z"/><path d="M32 31v14M25 38h14" stroke="#fff" stroke-width="5"/>',
       regenshield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M20 34a13 13 0 0120-9M44 30a13 13 0 01-20 9" stroke="#fff" stroke-width="5" fill="none"/>',
-      fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/>',
+      fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/><path d="M20 36l9 4M44 36l-9 4" stroke="#fff" stroke-width="5"/><circle cx="25" cy="45" r="3" fill="#fff"/><circle cx="39" cy="45" r="3" fill="#fff"/><path d="M24 55c5-3 11-3 16 0" stroke="#fff" stroke-width="4" fill="none"/>',
       projspeed:'<path d="M4 16h28M4 32h36M4 48h24" stroke-width="7"/><path d="M38 20l18 12-18 12z"/>',
       duration:'<circle cx="32" cy="34" r="24" fill="none" stroke-width="6"/><path d="M32 20v15l11 7M24 4h16" stroke-width="6" fill="none"/>',
       executor:'<path d="M32 5c13 0 22 9 22 21 0 8-4 13-9 16v10H19V42c-5-3-9-8-9-16C10 14 19 5 32 5z"/><circle cx="23" cy="27" r="5" fill="#14102e"/><circle cx="41" cy="27" r="5" fill="#14102e"/><path d="M32 33l-3 6h6z" fill="#14102e"/><path d="M26 52v-6M32 52v-6M38 52v-6" stroke="#14102e" stroke-width="3"/>',
@@ -3482,10 +3619,42 @@
       ultMoto:'<circle cx="16" cy="44" r="10" fill="none" stroke-width="6"/><circle cx="50" cy="44" r="10" fill="none" stroke-width="6"/><path d="M16 44l12-18h12l10 18M28 26l-6-10h12M40 26l4-12h8" fill="none" stroke-width="6"/>',
       ultRobot:'<path d="M32 3l4 13h-8zM14 18l10-5 8 5 8-5 10 5-3 22-8 12H25l-8-12z"/><path d="M8 22l8 3-3 18-7-5zM56 22l-8 3 3 18 7-5z"/><circle cx="25" cy="31" r="3.5" fill="#fff"/><circle cx="39" cy="31" r="3.5" fill="#fff"/><path d="M25 46h14M32 52v8M20 60h24" stroke="#fff" stroke-width="4" fill="none"/>'
     };
+    /* Ícone 3D do card: o mesmo desenho ganha volume com
+       gradiente de luz (claro em cima, cor no meio, sombra
+       embaixo), extrusão escura deslocada atrás e um brilho
+       por cima — bate o olho e já sabe o que é, sem desenho
+       opaco e chapado. */
+    var powerIconSeq = 0;
+    function shadeHex(hex, amt) {
+      var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ''));
+      if (!m) return hex;
+      var n = parseInt(m[1], 16);
+      var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      function adj(v) {
+        v = amt >= 0 ? v + (255 - v) * amt : v * (1 + amt);
+        return Math.max(0, Math.min(255, Math.round(v)));
+      }
+      return 'rgb(' + adj(r) + ',' + adj(g) + ',' + adj(b) + ')';
+    }
     function powerIcon(id, color) {
       var art = ICON_ART[id] || ICON_ART.nova;
-      return '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="' + color +
-        '" stroke="' + color + '" stroke-linejoin="round" stroke-linecap="round">' + art + '</g></svg>';
+      var gid = 'pwg' + (++powerIconSeq);
+      var light = shadeHex(color, 0.55);
+      var dark = shadeHex(color, -0.45);
+      var deeper = shadeHex(color, -0.68);
+      return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0.35" y2="1">' +
+        '<stop offset="0" stop-color="' + light + '"/>' +
+        '<stop offset="0.45" stop-color="' + color + '"/>' +
+        '<stop offset="1" stop-color="' + dark + '"/></linearGradient></defs>' +
+        '<ellipse cx="32" cy="59" rx="19" ry="4" fill="rgba(0,0,0,.45)"/>' +
+        '<g transform="translate(0 3.4)" fill="' + deeper + '" stroke="' + deeper +
+        '" stroke-linejoin="round" stroke-linecap="round" opacity="0.85">' + art + '</g>' +
+        '<g fill="url(#' + gid + ')" stroke="url(#' + gid + ')" ' +
+        'stroke-linejoin="round" stroke-linecap="round">' + art + '</g>' +
+        '<g transform="translate(0 -1.7)" fill="#ffffff" stroke="#ffffff" ' +
+        'stroke-linejoin="round" stroke-linecap="round" opacity="0.16">' + art + '</g>' +
+        '</svg>';
     }
     /* ============================================================
        Arte original em estilo chibi detalhado de RPG 2D.
@@ -4435,7 +4604,7 @@
         invincT: 0,        /* invencibilidade do caixote: segundos restantes */
         shieldHp: 0, shieldMaxHp: 0,   /* escudo do baú, com vida própria */
         stats: {
-          dmgMul: c.dmgMul, rateMul: 1, extraProj: 0, magnet: 128, armor: 0, armorPct: 0, regen: 0,
+          dmgMul: c.dmgMul, rateMul: 1, extraProj: 0, magnet: 150, armor: 0, armorPct: 0, regen: 0,
           critChance: c.crit, critMul: 2, projSpeedMul: 1, projSizeMul: 1,
           splashMul: 1, areaMul: 1, rangeMul: 1, pierceBonus: 0, ricochet: 0,
           dodge: 0, executorBonus: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
@@ -4711,9 +4880,9 @@
       }
       return out;
     }
-    /* Cartão enxuto do chefe: nome numa linha, barra fina e,
-       só por alguns segundos, a dica curta pulsando como alerta.
-       Sem aviso gigante cobrindo o topo da arena. */
+    /* Selo enxuto do chefe: nome e vida em % numa linha só
+       (sem barra ocupando a tela) e, só por alguns segundos,
+       a dica curta pulsando como alerta. */
     var bossAlertTimer = 0;
     function bossAlert(hint) {
       var bb = $('bossbar');
@@ -4728,6 +4897,7 @@
     }
     function showBossBar(name, hint) {
       $('bossName').textContent = name;
+      setBossPct(1);
       $('bossbar').classList.add('show');
       if (hint) bossAlert(hint);
     }
@@ -6645,9 +6815,9 @@
     }
     var POWERUPS = [
       powerDef('dmg', 'Dano', 5, '#ff4757', 'dmg',
-        ['+9% de dano do ataque básico.', '+8% de dano do ataque básico.',
-         '+7% de dano do ataque básico.', '+6% de dano do ataque básico.',
-         '+5% de dano do ataque básico.'],
+        ['+9% de dano no ataque básico.', '+8% de dano no ataque básico.',
+         '+7% de dano no ataque básico.', '+6% de dano no ataque básico.',
+         '+5% de dano no ataque básico.'],
         function (lvl) { G.stats.dmgMul *= 1 + [0.09,0.08,0.07,0.06,0.05][lvl-1]; }),
       powerDef('rate', 'Ritmo', 5, '#63c7d6', 'rate',
         ['Ataque básico 7% mais rápido.', 'Ataque básico 6% mais rápido.',
@@ -6659,46 +6829,48 @@
          'Anda 4% mais rápido.', '★ Anda 3% mais rápido.'],
         function (lvl) { G.player.speed *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
       powerDef('hp', 'Vida máxima', 5, '#d98a97', 'hp',
-        ['+18 de vida máxima e cura 18.', '+16 de vida máxima e cura 16.',
-         '+14 de vida máxima e cura 14.', '+12 de vida máxima e cura 12.',
-         '+10 de vida máxima e cura 10.'],
+        ['+18 de vida máxima. Cura 18 agora.', '+16 de vida máxima. Cura 16 agora.',
+         '+14 de vida máxima. Cura 14 agora.', '+12 de vida máxima. Cura 12 agora.',
+         '+10 de vida máxima. Cura 10 agora.'],
         function (lvl) {
           var v = [18,16,14,12,10][lvl-1];
           G.player.maxHp += v;
           G.player.hp = Math.min(G.player.maxHp, G.player.hp + v);
         }),
       powerDef('regen', 'Regeneração', 5, '#57c46a', 'regen',
-        'Recupera vida sem parar, um pouco mais a cada nível.',
+        'Cura um pouco de vida o tempo todo.',
         function (lvl) { G.stats.regen += [0.55,0.5,0.45,0.4,0.35][lvl-1]; }),
       powerDef('crit', 'Crítico', 5, '#ffffff', 'crit',
-        'Mais chance e força de dano crítico.',
+        'Chance de golpe bem mais forte. E ele fica mais forte.',
         function (lvl) {
           G.stats.critChance += [0.04,0.035,0.03,0.025,0.02][lvl-1];
           G.stats.critMul += 0.06;
         }),
       powerDef('area', 'Área', 5, '#ff8fb8', 'area',
-        'Ataques e explosões ficam maiores.',
+        'Ataques e explosões maiores.',
         function () {
           G.stats.splashMul *= 1.12;
           G.stats.projSizeMul *= 1.05;
           G.stats.areaMul *= 1.10;
         }),
       powerDef('proj', 'Projéteis', 5, '#ffd166', 'proj',
-        ['+1 projétil ou arco no ataque básico.', '+1 projétil ou arco no ataque básico.',
-         '+1 projétil ou arco no ataque básico.', '+1 projétil ou arco no ataque básico.',
-         '★ +1 projétil ou arco no ataque básico.'],
+        ['+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
+         '+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
+         '★ +1 tiro ou arco em cada ataque.'],
         function (lvl) { G.stats.extraProj = lvl; }),
       powerDef('pierce', 'Perfuração', 5, '#8fc3d8', 'pierce',
-        'Ataque básico atravessa +1 inimigo; no chute o arco fica maior e a engrenagem vai mais longe.',
+        'Ataque atravessa +1 inimigo. Chute e engrenagem vão mais longe.',
         function (lvl) { G.stats.pierceBonus = lvl; }),
       powerDef('magnet', 'Ímã', 5, '#d9a441', 'magnet',
-        'Puxa cristais de EXP de mais longe.',
+        'Puxa os cristais de EXP de mais longe.',
         function (lvl) {
-          G.stats.magnet *= [1.35,1.30,1.25,1.20,1.15][lvl-1];
-          G.stats.collectR += 3;
+          /* Ímã um pouco mais forte (19/12/2026): base maior
+             (150) e cada nível puxa de um pouco mais longe. */
+          G.stats.magnet *= [1.38,1.32,1.27,1.22,1.17][lvl-1];
+          G.stats.collectR += 4;
         }),
       powerDef('armor', 'Armadura', 5, '#a8b6cc', 'armor',
-        'Reduz o dano recebido.',
+        'Você sofre menos dano.',
         function () { G.stats.armor += 2; G.stats.armorPct += 0.025; }),
       powerDef('shield', 'Escudo', 5, '#63c7d6', 'shield',
         'Escudo maior agora e nos caixotes.',
@@ -6709,7 +6881,7 @@
           G.shieldHp = Math.min(G.shieldMaxHp, G.shieldHp + 24);
         }),
       powerDef('ultcharge', 'Carga de ultimate', 5, '#ffd166', 'ultcharge',
-        'A barra da ultimate enche mais rápido.',
+        'Ultimate enche mais rápido.',
         function (lvl) { G.stats.ultChargeMul *= 1 + [0.12,0.10,0.09,0.08,0.07][lvl-1]; }),
       /* Experiência é o ÚNICO powerup de EXP: junta os dois
          efeitos antigos (cristal valendo mais + chance de
@@ -6718,27 +6890,27 @@
          acima de cada um dos antigos sozinho, gastando metade
          das escolhas. */
       powerDef('xp', 'Experiência', 5, '#b8f2c2', 'xp',
-        ['Cristais rendem +6% de EXP e 4% de chance de EXP em dobro.',
-         '+5% de EXP por cristal; chance de dobrar sobe para 8%.',
-         '+5% de EXP por cristal; chance de dobrar sobe para 12%.',
-         '+4% de EXP por cristal; chance de dobrar sobe para 16%.',
-         '★ +4% de EXP por cristal; chance de dobrar sobe para 20%.'],
+        ['Cristais dão +6% de EXP. 4% de chance de EXP dobrado.',
+         '+5% de EXP por cristal. Chance de dobrar: 8%.',
+         '+5% de EXP por cristal. Chance de dobrar: 12%.',
+         '+4% de EXP por cristal. Chance de dobrar: 16%.',
+         '★ +4% de EXP por cristal. Chance de dobrar: 20%.'],
         function (lvl) {
           G.stats.xpMul *= 1 + [0.06,0.05,0.05,0.04,0.04][lvl-1];
           G.stats.doubleXpChance = 0.04 * lvl;
         }),
       powerDef('double', 'Tiro duplo/triplo', 5, '#ffd166', 'double',
-        ['Repete o ataque básico com 55% do dano.',
-         'Repete mais uma vez, com 45% do dano.',
-         'Repete mais uma vez, com 38% do dano.',
-         'Repete mais uma vez, com 32% do dano.',
-         '★ Repete mais uma vez, com 28% do dano.'],
+        ['Repete o ataque básico (55% do dano).',
+         'Repete mais uma vez (45% do dano).',
+         'Repete mais uma vez (38% do dano).',
+         'Repete mais uma vez (32% do dano).',
+         '★ Repete mais uma vez (28% do dano).'],
         function (lvl) { G.stats.repeatVolleys = lvl; }),
       powerDef('ricochet', 'Ricochete', 5, '#7fd8ff', 'ricochet',
-        'Ataque básico ricocheteia +1 vez: projétil, engrenagem, bolha, kettlebell ou chute em cadeia.',
+        'Ataque rebate +1 vez para outro inimigo.',
         function (lvl) { G.stats.ricochet = lvl; }),
       powerDef('sentinel', 'Sentinela', 5, '#57c46a', 'drone',
-        'Surge 1 sentinela voadora por nível (Nv 5 = 5 sentinelas), atirando sozinhas e acompanhando a força do personagem.',
+        'Surge 1 sentinela voadora que atira sozinha.',
         function (lvl) { G.weapons.drone = lvl; }),
       powerDef('chainboom', 'Explosão em cadeia', 5, '#ff8a3d', 'chainboom',
         'Inimigos abatidos podem explodir.',
@@ -6747,34 +6919,34 @@
           G.stats.chainBoomChance = 0.07 * lvl;
         }),
       powerDef('freeze', 'Congelamento', 5, '#9fe8ff', 'freeze',
-        'Ataque básico desacelera e tem chance de congelar o inimigo por inteiro.',
+        'Ataque deixa inimigos lentos e pode congelar.',
         function (lvl) {
           G.stats.freezeLvl = lvl;
           G.stats.freezeChance = 0.07 * lvl;
         }),
       powerDef('vamp', 'Vampirismo', 5, '#d64550', 'vamp',
-        'Rouba um pouco de vida ao ferir e abater.',
+        'Rouba vida ao ferir e abater inimigos.',
         function (lvl) { G.stats.vamp = lvl; }),
       powerDef('secondary', 'Arma secundária', 5, '#9a7fd4', 'secondary',
-        'Orbes orbitais ferem quem encostar.',
+        'Orbes giram ao seu redor e ferem quem encostar.',
         function (lvl) { G.weapons.orbs = lvl; }),
       powerDef('missile', 'Míssil teleguiado', 5, '#d97b3f', 'missiles',
-        'Mísseis perseguem inimigos e explodem.',
+        'Mísseis perseguem e explodem nos inimigos.',
         function (lvl) { G.weapons.missiles = lvl; }),
       powerDef('laser', 'Laser contínuo', 5, '#ff4757', 'laser',
-        'Feixe periódico atravessa a fila de inimigos.',
+        'Um feixe periódico atravessa os inimigos.',
         function (lvl) {
           G.stats.laserLvl = lvl;
           G.powerTimers.laser = Math.min(G.powerTimers.laser, 0.6);
         }),
       powerDef('mines', 'Minas', 5, '#ffb03d', 'mine',
-        'Deixa minas que explodem ao contato.',
+        'Deixa minas que explodem no contato.',
         function (lvl) {
           G.stats.mineLvl = lvl;
           G.powerTimers.mine = Math.min(G.powerTimers.mine, 0.5);
         }),
       powerDef('turret', 'Torreta temporária', 5, '#a8b6cc', 'turret',
-        'Surge 1 torreta por nível no chão (Nv 5 = 5 torretas), atirando nos inimigos próximos e acompanhando a força do personagem.',
+        'Surge 1 torreta que atira nos inimigos próximos.',
         function (lvl) {
           G.stats.turretLvl = lvl;
           G.powerTimers.turret = Math.min(G.powerTimers.turret, 0.6);
@@ -6783,7 +6955,7 @@
         'Onda periódica fere e empurra ao redor.',
         function (lvl) { G.weapons.shockwave = lvl; }),
       powerDef('dodge', 'Esquiva', 5, '#8fc3d8', 'dodge',
-        ['4% de chance de esquivar e não sofrer o dano.',
+        ['4% de chance de não sofrer o dano.',
          'Chance de esquiva sobe para 7,5%.',
          'Chance de esquiva sobe para 10,5%.',
          'Chance de esquiva sobe para 13%.',
@@ -6794,12 +6966,12 @@
       /* Reviver é a EXCEÇÃO: nível único (max 1), sem evolução.
          Escolhido uma vez, sai do sorteio e só revive 1x por jogo. */
       powerDef('revive', 'Reviver', 1, '#9fe8b0', 'revive',
-        'Nível único: ao morrer, revive 1 única vez por jogo, invencível e com a ultimate ativada.',
+        'Ao morrer, revive 1 única vez, invencível e com a ultimate.',
         function () {
           G.stats.reviveCharges = (G.stats.reviveUsed || 0) > 0 ? 0 : 1;
         }),
       powerDef('regenshield', 'Escudo regenerativo', 5, '#63c7d6', 'regenshield',
-        'Escudo que volta sozinho com o tempo.',
+        'Escudo que se refaz sozinho com o tempo.',
         function (lvl) {
           G.stats.regenShieldCap += 16;
           G.stats.regenShieldRate = 3 + lvl * 1.4;
@@ -6809,20 +6981,20 @@
           }
         }),
       powerDef('fury', 'Fúria', 5, '#ff6b35', 'fury',
-        'Quanto menor a vida, maior o dano básico.',
+        'Vida baixa = dano básico maior.',
         function (lvl) { G.stats.furyLvl = lvl; }),
       powerDef('projspeed', 'Velocidade de projétil', 5, '#7fd8ff', 'projspeed',
-        'Projéteis básicos voam mais rápido.',
+        'Seus tiros voam mais rápido.',
         function (lvl) { G.stats.projSpeedMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; }),
       powerDef('duration', 'Duração de efeitos', 5, '#cdbb8d', 'duration',
-        'Congelamento, queimadura, veneno, torreta e clone duram mais.',
+        'Efeitos duram mais: gelo, fogo, veneno e aliados.',
         function () { G.stats.durationMul *= 1.12; }),
       powerDef('executor', 'Executor', 5, '#ff5c8a', 'executor',
-        ['+20% de dano básico em inimigos com 40% ou menos de vida.',
-         'Bônus de execução sobe para +37%.',
-         'Bônus de execução sobe para +52%.',
-         'Bônus de execução sobe para +65%.',
-         '★ Bônus de execução sobe para +75%.'],
+        ['+20% de dano em inimigos com pouca vida (40% ou menos).',
+         'Bônus sobe para +37% de dano.',
+         'Bônus sobe para +52% de dano.',
+         'Bônus sobe para +65% de dano.',
+         '★ Bônus sobe para +75% de dano.'],
         function (lvl) {
           G.stats.executorBonus += [0.20,0.17,0.15,0.13,0.10][lvl-1];
         }),
@@ -6831,34 +7003,34 @@
          está fraco) e da Fúria (dano com a própria vida baixa).
          Chefe nunca morre de um golpe: perde 4% da vida máxima. */
       powerDef('fatal', 'Golpe Fatal', 5, '#ff2e63', 'fatal',
-        ['1,5% de chance de matar o inimigo de um golpe só (one-hit KO). Chefe perde 4% da vida máxima.',
-         'Chance de one-hit KO sobe para 2,7%.',
-         'Chance de one-hit KO sobe para 3,8%.',
-         'Chance de one-hit KO sobe para 4,8%.',
-         '★ Chance de one-hit KO sobe para 5,7%.'],
+        ['1,5% de chance de matar com 1 golpe. Chefe perde 4% da vida.',
+         'Chance de matar com 1 golpe: 2,7%.',
+         'Chance de matar com 1 golpe: 3,8%.',
+         'Chance de matar com 1 golpe: 4,8%.',
+         '★ Chance de matar com 1 golpe: 5,7%.'],
         function (lvl) {
           G.stats.fatalChance += [0.015,0.012,0.011,0.010,0.009][lvl-1];
         }),
       powerDef('critexplode', 'Crítico explosivo', 5, '#ffd166', 'critexplode',
-        'Críticos do ataque básico explodem em área.',
+        'Golpes críticos explodem em área.',
         function (lvl) { G.stats.critExplodeLvl = lvl; }),
       powerDef('clone', 'Clone temporário', 5, '#b79ae0', 'clone',
-        'Surge 1 clone por nível (Nv 5 = 5 clones), cada um usando o mesmo ataque básico do personagem.',
+        'Surge 1 clone que usa seu ataque básico.',
         function (lvl) {
           G.stats.cloneLvl = lvl;
           G.powerTimers.clone = Math.min(G.powerTimers.clone, 0.8);
         }),
       powerDef('knock', 'Empurrão', 5, '#ffb03d', 'knock',
-        'Ataque básico empurra inimigos mais longe.',
+        'Ataque empurra os inimigos mais longe.',
         function () { G.stats.knockMul *= 1.18; }),
       powerDef('burn', 'Queimadura', 5, '#ff6b35', 'burn',
-        'Ataque básico pode queimar com o tempo.',
+        'Ataque pode deixar o inimigo queimando.',
         function (lvl) {
           G.stats.burnLvl = lvl;
           G.stats.burnChance = 0.08 * lvl;
         }),
       powerDef('poison', 'Veneno', 5, '#57c46a', 'poison',
-        'Ataque básico envenena, acumula e tem chance de espalhar o veneno aos inimigos próximos.',
+        'Ataque envenena e pode espalhar o veneno.',
         function (lvl) {
           G.stats.poisonLvl = lvl;
           G.stats.poisonChance = 0.08 * lvl;
@@ -6867,7 +7039,7 @@
         'Raio periódico salta entre inimigos.',
         function (lvl) { G.weapons.lightning = lvl; }),
       powerDef('range', 'Alcance', 5, '#7fd8ff', 'range',
-        'Ataque básico alcança inimigos mais longe.',
+        'Ataque alcança inimigos mais longe.',
         function (lvl) { G.stats.rangeMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; })
     ];
     var POWERUPS_BY_ID = {};
@@ -6900,7 +7072,7 @@
       if (mainLvl < 5) {
         pool.push({
           id: 'main', icon: c.icon, glyph: '➤', color: c.accent,
-          kind: 'Evolução do ataque básico', name: c.weapon,
+          kind: 'Ataque básico', name: c.weapon,
           desc: (MAIN_EVO_TEXT[c.weaponType] || [])[mainLvl - 1] ||
             'Ataque básico mais forte.',
           lvl: mainLvl, maxLvl: 5,
@@ -6915,7 +7087,7 @@
         if (lvl >= def.max) return;
         pool.push({
           id: def.id, icon: def.icon, glyph: '✦', color: def.color,
-          kind: 'Powerup', name: def.name,
+          kind: '', name: def.name,
           desc: Array.isArray(def.descs) ? def.descs[lvl] : def.descs,
           lvl: lvl, maxLvl: def.max,
           apply: function () {
@@ -7015,8 +7187,14 @@
         body.className = 'body';
         var kindEl = document.createElement('span');
         kindEl.className = 'kind';
-        kindEl.textContent = kind + lvlTxt +
-          (isMaxEvo ? ' · ★ MÁXIMO' : (maxLvl === 1 ? ' · ÚNICO' : ''));
+        /* Sem o "POWERUP" repetido em todo card: só o nível
+           (e MÁXIMO/ÚNICO quando vale), bem legível. */
+        var kindParts = [];
+        if (kind) kindParts.push(kind);
+        if (maxLvl) kindParts.push('Nv ' + (lvl + 1) + '/' + maxLvl);
+        if (isMaxEvo) kindParts.push('★ MÁXIMO');
+        else if (maxLvl === 1) kindParts.push('ÚNICO');
+        kindEl.textContent = kindParts.join(' · ');
         var nameEl = document.createElement('span');
         nameEl.className = 'name';
         nameEl.textContent = name;
@@ -7030,7 +7208,7 @@
           pipsEl.className = 'pips';
           pipsEl.setAttribute('aria-hidden', 'true');
           var dots = '';
-          for (var pi = 0; pi < maxLvl; pi++) dots += pi <= lvl ? '●' : '○';
+          for (var pi = 0; pi < maxLvl; pi++) dots += pi <= lvl ? '★' : '☆';
           pipsEl.textContent = dots;
           body.appendChild(pipsEl);
         }
@@ -7171,8 +7349,8 @@
            anfitrião também estiver escolhendo, os cards e os
            picks dele ficam exatamente como estavam. */
         sendRemoteLevelUp(hero);
-        mpToast(charById(hero.charId).name +
-          ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
+        /* Sem aviso na tela de quem está lutando: o parceiro
+           evoluir não pode atrapalhar a visão (pedido do Joey). */
         needsRender = true;
         updateHUD(true);
         mpSendSnapshot(true);
@@ -7910,7 +8088,7 @@
         else {
           /* Vetor do parceiro suavizado: chega a 30 Hz pela rede,
              mas o boneco acelera/desacelera sem trancos. */
-          var ik = 1 - Math.exp(-dt * 20);
+          var ik = 1 - Math.exp(-dt * 30);
           h.input.x += ((h._inputTx || 0) - h.input.x) * ik;
           h.input.y += ((h._inputTy || 0) - h.input.y) * ik;
           if (!h._inputTx && !h._inputTy &&
@@ -8217,7 +8395,7 @@
         }
       }
       if (G.boss && !G.boss.dead) {
-        setBossFill(G.boss.hp / G.boss.maxHp);
+        setBossPct(G.boss.hp / G.boss.maxHp);
       }
     }
 
@@ -10902,17 +11080,25 @@
     var hudEls = {
       phaseNum: $('phaseNum'),
       scoreNum: $('scoreNum'), killNum: $('killNum'), timeNum: $('timeNum'),
-      bossFill: $('bossFill'), banner: $('banner'),
+      bossPct: $('bossPct'), bossbar: $('bossbar'), banner: $('banner'),
       ultHud: $('ultHud'), ultHudPct: $('ultHudPct'),
       expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText')
     };
-    /* Barra do chefe: só escreve o estilo quando a fração muda
-       de verdade (antes era uma escrita por quadro). */
-    function setBossFill(frac) {
-      var f = Math.round(clamp(frac, 0, 1) * 1000) / 1000;
-      if (hudEls.bossFill._lastFrac !== f) {
-        hudEls.bossFill._lastFrac = f;
-        hudEls.bossFill.style.transform = 'scaleX(' + f + ')';
+    /* Vida do chefe em % (100% até 0%), sem barra: uma casa
+       decimal para acompanhar cada golpe mesmo quando o HP
+       dele é gigante e difícil de baixar. Só escreve no DOM
+       quando o número exibido muda. */
+    function setBossPct(frac) {
+      var pct = clamp(frac, 0, 1) * 100;
+      var txt = pct >= 99.95 ? '100%'
+        : pct <= 0.04 ? '0%'
+        : pct.toFixed(1).replace('.', ',') + '%';
+      var el = hudEls.bossPct;
+      if (el._lastTxt !== txt) {
+        el._lastTxt = txt;
+        el.textContent = txt;
+        hudEls.bossbar.classList.toggle('low', pct < 50 && pct >= 25);
+        hudEls.bossbar.classList.toggle('crit', pct < 25);
       }
     }
     function setText(el, txt) {
@@ -11250,7 +11436,9 @@
       var title = $('overTitle'), lead = $('overLead');
       title.textContent = 'FIM DE JOGO';
       lead.textContent = 'O senhor chegou até a fase ' + G.phase +
-        '. Salve o seu nome no ranking!';
+        (MP.active
+          ? '. Salvem a dupla no ranking: uma linha só, com os dois nomes!'
+          : '. Salve o seu nome no ranking!');
       lead.classList.add('show');
     }
     function gameOver() {
@@ -11606,7 +11794,9 @@
     function updateSoundUI() {
       $('soundBtn').setAttribute('aria-pressed', String(AudioSys.enabled));
       $('soundLabel').textContent = AudioSys.enabled ? 'Som ligado' : 'Som desligado';
-      $('soundIco').textContent = AudioSys.enabled ? '♪' : '✕';
+      $('soundIco').innerHTML = AudioSys.enabled
+        ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 9.2v5.6h3.8L13 19.4V4.6L7.3 9.2z" fill="currentColor"/><path d="M15.8 8.8c1.5 2 1.5 4.4 0 6.4M18.3 6.2c2.6 3.5 2.6 8.1 0 11.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 9.2v5.6h3.8L13 19.4V4.6L7.3 9.2z" fill="currentColor"/><path d="M15.6 9.4l5.6 5.6M21.2 9.4l-5.6 5.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
       $('soundMenuLabel').textContent = AudioSys.enabled ? 'SOM: LIGADO' : 'SOM: DESLIGADO';
     }
     function toggleSound() {
@@ -11922,8 +12112,6 @@
           : remoteName + ' caiu! Chegue perto do corpo e fique ' +
             REVIVE_CHANNEL + 's (' +
             Math.max(0, Math.ceil(G.remoteHero.downT)) + 's restantes)';
-      } else if (G.remoteHero && G.remoteHero.choosing) {
-        sub = remoteName + ' está escolhendo powerups (inatingível)';
       } else if (G.remoteHero) {
         sub = remoteName + ': ' + Math.max(0, Math.ceil(G.remoteHero.player.hp)) +
           '/' + G.remoteHero.player.maxHp + ' de vida' +
@@ -12701,8 +12889,8 @@
                inatingível escolhendo e você segue lutando. A sua
                tela de escolha, se estiver aberta, não é tocada. */
             MP.waitingChoice = false;
-            mpToast((d.name || 'O parceiro') +
-              ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
+            /* Sem aviso no meio da tela: parceiro evoluir não
+               interrompe nem cobre a visão de quem luta. */
           }
           break;
         case 'choose':
@@ -12759,6 +12947,45 @@
             }, 700);
             updateHUD(true);
           }
+          break;
+        case 'rank_name':
+          /* Nome do parceiro para a linha única da dupla. */
+          rankState.duoPartnerName =
+            rankUpperName(d.name).slice(0, 24).trim();
+          rankDuoMaybeSave();
+          break;
+        case 'rank_saving':
+          rankState.duoPartnerSaving = true;
+          rankState.duoPartnerFailed = false;
+          if (rankState.duoWaiting && !rankState.saved) {
+            rankSetStatus('rankSaveStatus',
+              'O parceiro está salvando a dupla numa linha só…',
+              'wait', true);
+            rankDuoArmFallback(20000);
+          }
+          break;
+        case 'rank_save_failed':
+          rankState.duoPartnerSaving = false;
+          rankState.duoPartnerFailed = true;
+          if (rankState.duoWaiting && !rankState.saved &&
+              !rankState.saving) {
+            rankState.duoWaiting = false;
+            if (rankState.duoTimer) {
+              clearTimeout(rankState.duoTimer);
+              rankState.duoTimer = null;
+            }
+            $('rankDuoFallbackBtn').hidden = true;
+            $('rankNameInput').disabled = false;
+            var rsb = $('rankSaveBtn');
+            rsb.disabled = false;
+            rsb.textContent = 'SALVAR NO RANKING';
+            rankSetStatus('rankSaveStatus',
+              'Não deu para o parceiro salvar. Toque em SALVAR ' +
+              'para salvar a dupla daqui.', 'err', false);
+          }
+          break;
+        case 'rank_saved':
+          rankDuoSavedByPartner(d);
           break;
         case 'snap':
           if (!MP.isHost) mpApplySnapshot(d);
@@ -13090,8 +13317,26 @@
       h.charId = d.c;
       if (isLocal) {
         /* Previsão local manda na tela; a posição do anfitrião só
-           puxa com suavidade no mpGuestTick (sem saltos). */
-        h._srvX = d.x; h._srvY = d.y;
+           puxa com suavidade no mpGuestTick (sem saltos). Guarda
+           também a velocidade do anfitrião: sem extrapolar, a
+           correção puxava o boneco para trás, para onde ele
+           estava quando o snapshot saiu — era a "trava" que o
+           convidado sentia ao andar. */
+        var srvNow = Date.now();
+        if (h._srvX !== undefined && !d.dead) {
+          var sdt = clamp((srvNow - (h._srvAt || srvNow)) / 1000, 0.016, 0.25);
+          var svx = wd(d.x - h._srvX) / sdt;
+          var svy = wd(d.y - h._srvY) / sdt;
+          var svmax = (d.spd || 260) *
+            ((d.ua && d.ua[0] === 'blades') ? 4.4 : 1.4);
+          var svl = Math.hypot(svx, svy);
+          if (svl > svmax) { svx *= svmax / svl; svy *= svmax / svl; }
+          h._srvVx = (h._srvVx || 0) * 0.5 + svx * 0.5;
+          h._srvVy = (h._srvVy || 0) * 0.5 + svy * 0.5;
+        } else {
+          h._srvVx = 0; h._srvVy = 0;
+        }
+        h._srvX = d.x; h._srvY = d.y; h._srvAt = srvNow;
         if (d.dead || dist2(p.x, p.y, d.x, d.y) > 260 * 260) {
           p.x = d.x; p.y = d.y;
         }
@@ -13124,7 +13369,7 @@
       p.hp = d.hp; p.maxHp = d.mhp; p.level = d.lv;
       p.xp = d.xp; p.xpNext = d.xn; p.face = d.face;
       if (isLocal) p.aim = d.aim;
-      p.moving = !!d.mv; /* walkT anima localmente, sem reiniciar a cada snapshot */
+      if (!isLocal) p.moving = !!d.mv; /* convidado: quem manda no andar é o dedo dele */
       p.invuln = d.inv; p.hurtFlash = d.hf; p.speed = d.spd;
       h.shieldHp = d.sh; h.shieldMaxHp = d.shm;
       h.ult = d.ult;
@@ -13351,7 +13596,7 @@
             bossAlert('ENFURECEU! Mais rápido — aguente firme!');
           }
         }
-        setBossFill(d.boss[0] / Math.max(1, d.boss[1]));
+        setBossPct(d.boss[0] / Math.max(1, d.boss[1]));
       } else if ($('bossbar').classList.contains('show')) {
         hideBossBar();
       }
@@ -13402,6 +13647,8 @@
     function mpSendInput() {
       if (!MP.active || MP.isHost || !MP.started) return;
       var vec = localInputVector();
+      MP._inSentX = clamp(vec.x, -1, 1);
+      MP._inSentY = clamp(vec.y, -1, 1);
       /* Sem campo de ultimate: ela ativa sozinha no anfitrião
          quando a barra de qualquer herói chega a 100%. */
       mpSendRaw({ type: 'state', data: {
@@ -13428,19 +13675,37 @@
             local.player.walkT += dt * 11;
             if (vec.x !== 0) local.player.face = vec.x > 0 ? 1 : -1;
           }
-          /* Correção suave rumo à posição do anfitrião: só puxa
-             o erro acumulado, sem brigar com a previsão local. */
+          /* Correção rumo ao anfitrião EXTRAPOLADO para agora
+             (posição + velocidade × idade do snapshot), com zona
+             morta de verdade e sem frear contra o dedo: a parte
+             da correção contrária à direção do movimento entra
+             só 30%. Era puxar para a posição velha, o tempo todo,
+             que fazia o boneco do convidado andar travado. */
           if (local._srvX !== undefined) {
-            var cdx = wd(local._srvX - local.player.x);
-            var cdy = wd(local._srvY - local.player.y);
-            var cd2 = cdx * cdx + cdy * cdy;
-            if (cd2 > 36) {
+            var srvAge = Math.min(0.18, Math.max(0,
+              (Date.now() - (local._srvAt || Date.now())) / 1000));
+            var srvTx = local._srvX + (local._srvVx || 0) * srvAge;
+            var srvTy = local._srvY + (local._srvVy || 0) * srvAge;
+            var cdx = wd(srvTx - local.player.x);
+            var cdy = wd(srvTy - local.player.y);
+            var cd = Math.hypot(cdx, cdy);
+            if (cd > 16) {
               var robotGuest = local.charId === 'rex' && !!local.ultActive;
-              var ck = 1 - Math.exp(-dt * (robotGuest
-                ? (cd2 > 120 * 120 ? 18 : 9)
-                : (cd2 > 120 * 120 ? 10 : 3.5)));
-              local.player.x += cdx * ck;
-              local.player.y += cdy * ck;
+              var crate = robotGuest
+                ? (cd > 120 ? 16 : 7)
+                : (cd > 140 ? 9 : (cd > 70 ? 4.5 : 2.0));
+              var ck = 1 - Math.exp(-dt * crate);
+              var pullX = cdx * ck, pullY = cdy * ck;
+              if (local.player.moving && mlen > 0.12 && cd <= 140) {
+                var ux = vec.x / mlen, uy = vec.y / mlen;
+                var along = pullX * ux + pullY * uy;
+                if (along < 0) {
+                  pullX -= along * ux * 0.7;
+                  pullY -= along * uy * 0.7;
+                }
+              }
+              local.player.x += pullX;
+              local.player.y += pullY;
             }
           }
           local.player.x = wrapPos(local.player.x);
@@ -13777,13 +14042,18 @@
       entries: null, seedRestoreTried: {}, known: [], restoreTried: {},
       shareFile: null, shareBlob: null, shareUrl: '',
       shareName: '', sharePosition: 0, shareUsed: false,
-      shareGen: 0, sharing: false
+      shareGen: 0, sharing: false,
+      duoMyName: '', duoPartnerName: '', duoWaiting: false,
+      duoPartnerSaving: false, duoPartnerFailed: false, duoTimer: null
     };
     var RANK_GAME_URL = 'https://neon-fighters-server.onrender.com/';
     /* Nome do ranking sempre em CAPSLOCK, em todo lugar. */
     function rankUpperName(value) {
+      /* 51 = nome da dupla inteiro ("JOGADOR + PARCEIRO", cada
+         um com até 24 letras no campo). Solo continua limitado
+         pelo campo de 24 letras. */
       return String(value || '').replace(/\s+/g, ' ')
-        .trim().toLocaleUpperCase('pt-BR').slice(0, 24).trim();
+        .trim().toLocaleUpperCase('pt-BR').slice(0, 51).trim();
     }
 
     function rankSetStatus(id, msg, kind, spin) {
@@ -14227,7 +14497,7 @@
     function rankShareCaption(name, position) {
       var p = rankState.pending;
       return 'NEON FIGHTERS — ' + rankUpperName(name) +
-        ' chegou até a fase ' + p.phase +
+        (p.duo ? ' chegaram até a fase ' : ' chegou até a fase ') + p.phase +
         (position ? ' em ' + position + 'º lugar no ranking ' +
           (p.mode === 'multiplayer' ? 'multiplayer' : 'solo') : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
@@ -14426,13 +14696,14 @@
       rankImgRound(g, boxX, boxY, boxW, boxH, 150);
       g.strokeStyle = GOLD; g.lineWidth = 5; g.stroke();
       /* placa do personagem */
-      g.font = '800 42px ' + CINZEL;
-      var plateW = Math.min(640, g.measureText(p.character).width + 130);
+      var plateText = p.duoCharacter || p.character;
+      rankImgFit(g, plateText, '800', CINZEL, 42, 26, 560);
+      var plateW = Math.min(700, g.measureText(plateText).width + 130);
       rankImgRound(g, (W - plateW) / 2, 758, plateW, 66, 14);
       g.fillStyle = hero.banner || '#16223c'; g.fill();
       g.strokeStyle = 'rgba(217,164,65,.9)'; g.lineWidth = 3; g.stroke();
       g.fillStyle = '#f7ead2';
-      g.fillText(p.character, W / 2, 804);
+      g.fillText(plateText, W / 2, 804);
 
       /* números grandes: pontos, tempo, fase/nível, abates */
       var stats = [
@@ -14550,6 +14821,11 @@
     }
     function prepareRankingSave() {
       rankHideShare();
+      /* Pontos e abates já são da dupla (o anfitrião soma os
+         dois heróis no mesmo placar e o convidado recebe o
+         mesmo total): salvar a dupla é UMA linha com os dois
+         nomes e esse total — nunca duas linhas separadas. */
+      var duo = !!(MP.active && G.remoteHero && G.heroes.length > 1);
       rankState.pending = {
         score: Math.max(0, Math.floor(G.score) || 0),
         kills: Math.max(0, Math.floor(G.kills) || 0),
@@ -14558,8 +14834,26 @@
         characterId: selectedChar.id,
         mode: (MP.active || G.mpMatch) ? 'multiplayer' : 'solo',
         time: Math.max(0, Math.floor(G.time) || 0),
-        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1
+        level: G.localHero && G.localHero.player ? G.localHero.player.level : 1,
+        duo: duo,
+        duoCharacter: duo
+          ? charById(G.heroes[0].charId).name + ' + ' +
+            charById(G.heroes[1].charId).name
+          : '',
+        duoLevel: duo
+          ? Math.max(G.heroes[0].player.level, G.heroes[1].player.level)
+          : 0
       };
+      rankState.duoMyName = '';
+      rankState.duoPartnerName = '';
+      rankState.duoWaiting = false;
+      rankState.duoPartnerSaving = false;
+      rankState.duoPartnerFailed = false;
+      if (rankState.duoTimer) {
+        clearTimeout(rankState.duoTimer);
+        rankState.duoTimer = null;
+      }
+      $('rankDuoFallbackBtn').hidden = true;
       rankState.saved = false;
       rankState.saving = false;
       rankState.savedKey = '';
@@ -14585,8 +14879,108 @@
       btn.disabled = false;
       btn.textContent = 'SALVAR NO RANKING';
       rankSetStatus('rankSaveStatus',
-        'Resultado do ranking ' +
-          rankModeLabel(rankState.pending.mode) + '.', '', false);
+        rankState.pending.duo
+          ? 'Ranking MULTIPLAYER: uma linha só para a dupla, com ' +
+            'os dois nomes. Digite seu nome e salve — o parceiro ' +
+            'digita o dele no aparelho dele.'
+          : 'Resultado do ranking ' +
+            rankModeLabel(rankState.pending.mode) + '.', '', false);
+    }
+    /* Nome da linha da dupla, sempre anfitrião + convidado,
+       igual nos dois aparelhos. */
+    function rankDuoName() {
+      return MP.isHost
+        ? rankState.duoMyName + ' + ' + rankState.duoPartnerName
+        : rankState.duoPartnerName + ' + ' + rankState.duoMyName;
+    }
+    function rankDuoArmFallback(ms) {
+      if (rankState.duoTimer) clearTimeout(rankState.duoTimer);
+      rankState.duoTimer = setTimeout(function () {
+        rankState.duoTimer = null;
+        if (!rankState.duoWaiting || rankState.saved ||
+            rankState.saving) return;
+        var fb = $('rankDuoFallbackBtn');
+        fb.textContent = rankState.duoPartnerName
+          ? 'SALVAR A DUPLA AGORA'
+          : 'SALVAR SÓ COM MEU NOME';
+        fb.hidden = false;
+      }, ms);
+    }
+    /* Chegou o nome do parceiro (ou ele já estava aqui): quem
+       salva a linha da dupla é o anfitrião, uma vez só. O
+       convidado aguarda a confirmação — e só salva ele mesmo
+       se o anfitrião demorar ou falhar (botão de reserva). */
+    function rankDuoMaybeSave() {
+      var p = rankState.pending;
+      if (!p || !p.duo || rankState.saved || rankState.saving) return;
+      if (!rankState.duoPartnerName) return;
+      if (!rankState.duoMyName) {
+        rankSetStatus('rankSaveStatus',
+          'O parceiro já digitou o nome dele. Digite o seu e ' +
+          'salve a dupla numa linha só!', '', false);
+        return;
+      }
+      if (MP.isHost || rankState.duoPartnerFailed) {
+        rankPostResult(rankDuoName(), p.duoCharacter);
+      } else {
+        rankState.duoWaiting = true;
+        $('rankNameInput').disabled = true;
+        var wbtn = $('rankSaveBtn');
+        wbtn.disabled = true;
+        wbtn.textContent = 'SALVANDO A DUPLA…';
+        rankSetStatus('rankSaveStatus',
+          'Parceiro pronto! Salvando a dupla numa linha só…',
+          'wait', true);
+        rankDuoArmFallback(12000);
+      }
+    }
+    /* O parceiro salvou a dupla: esta tela só confirma, sem
+       salvar de novo (nada de linha duplicada). */
+    function rankDuoSavedByPartner(d) {
+      var p = rankState.pending;
+      if (!p || !p.duo || rankState.saved || G.mode !== 'over') return;
+      if (Number(d.score) !== p.score) return;
+      var name = rankUpperName(d.name);
+      if (!name) return;
+      rankState.saving = false;
+      rankState.saved = true;
+      rankState.duoWaiting = false;
+      rankState.duoPartnerSaving = false;
+      if (rankState.duoTimer) {
+        clearTimeout(rankState.duoTimer);
+        rankState.duoTimer = null;
+      }
+      $('rankDuoFallbackBtn').hidden = true;
+      rankState.savedKey = name + '|' + p.score + '|' +
+        (d.character || p.duoCharacter) + '|multiplayer';
+      rankState.viewMode = 'multiplayer';
+      var input = $('rankNameInput'), btn = $('rankSaveBtn');
+      input.disabled = true;
+      btn.disabled = true;
+      btn.textContent = 'SALVO ✓';
+      $('rankSaveBox').classList.add('saved');
+      var position = Number(d.position) || 0;
+      rankSetStatus('rankSaveStatus',
+        position
+          ? '✓ ' + position + 'º lugar no ranking MULTIPLAYER — ' +
+            'dupla salva numa linha só!'
+          : '✓ Dupla salva numa linha só no ranking MULTIPLAYER!',
+        'ok', false);
+      rankShowShare(name, position);
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+      loadRanking(true).then(function (fresh) {
+        if (!fresh || !rankState.saved) return;
+        var pos = rankPositionIn(fresh);
+        if (pos && pos !== position) {
+          rankSetStatus('rankSaveStatus',
+            '✓ ' + pos + 'º lugar no ranking MULTIPLAYER — ' +
+            'dupla salva numa linha só!', 'ok', false);
+          if ($('rankShareBox').classList.contains('show') &&
+              !rankState.shareUsed) {
+            rankShowShare(name, pos);
+          }
+        }
+      });
     }
     function rankPositionIn(entries) {
       if (!entries || !rankState.savedKey) return 0;
@@ -14598,7 +14992,7 @@
       return 0;
     }
     function saveRankingResult() {
-      if (rankState.saving || rankState.saved) return;
+      if (rankState.saving || rankState.saved || rankState.duoWaiting) return;
       var input = $('rankNameInput'), btn = $('rankSaveBtn');
       var name = rankUpperName(input.value);
       if (!rankState.pending) {
@@ -14612,7 +15006,44 @@
         try { input.focus({ preventScroll: true }); } catch (err) { /* ignora */ }
         return;
       }
-      input.value = name;
+      input.value = rankUpperName(name).slice(0, 24).trim();
+      if (rankState.pending.duo) {
+        /* Dupla: manda meu nome para o parceiro e salva UMA
+           linha só com os dois nomes (quem posta é o anfitrião;
+           o convidado confirma quando chegar o aviso). */
+        rankState.duoMyName = rankUpperName(name).slice(0, 24).trim();
+        mpSend({ k: 'rank_name', name: rankState.duoMyName });
+        if (rankState.duoPartnerName) {
+          rankDuoMaybeSave();
+          return;
+        }
+        rankState.duoWaiting = true;
+        input.disabled = true;
+        btn.disabled = true;
+        btn.textContent = 'AGUARDANDO PARCEIRO…';
+        var partnerGone = !mpSocketOpen() || !MP.partnerPresent;
+        rankSetStatus('rankSaveStatus',
+          partnerGone
+            ? 'Parceiro desconectado agora. Aguardando ele voltar ' +
+              'para salvar a dupla numa linha só…'
+            : 'Aguardando o parceiro digitar o nome dele para ' +
+              'salvar a dupla numa linha só…', 'wait', true);
+        rankDuoArmFallback(partnerGone ? 6000 : 20000);
+        return;
+      }
+      rankPostResult(name, rankState.pending.character);
+    }
+    function rankPostResult(name, character) {
+      var input = $('rankNameInput'), btn = $('rankSaveBtn');
+      rankState.duoWaiting = false;
+      if (rankState.duoTimer) {
+        clearTimeout(rankState.duoTimer);
+        rankState.duoTimer = null;
+      }
+      $('rankDuoFallbackBtn').hidden = true;
+      if (rankState.pending.duo && MP.active) {
+        mpSend({ k: 'rank_saving' });
+      }
       rankState.saving = true;
       input.disabled = true;
       btn.disabled = true;
@@ -14629,11 +15060,12 @@
         score: rankState.pending.score, points: rankState.pending.score,
         kills: rankState.pending.kills,
         phase: rankState.pending.phase,
-        character: rankState.pending.character,
+        character: character,
         characterId: rankState.pending.characterId,
         mode: rankState.pending.mode,
         time: rankState.pending.time, tempo: rankState.pending.time,
-        level: rankState.pending.level, nivel: rankState.pending.level
+        level: rankState.pending.duoLevel || rankState.pending.level,
+        nivel: rankState.pending.duoLevel || rankState.pending.level
       };
       rankRequest('POST', payload).then(function (data) {
         rankState.saving = false;
@@ -14668,9 +15100,17 @@
         }
         rankSetStatus('rankSaveStatus',
           position ? '✓ ' + position + 'º lugar no ranking ' +
-              rankModeLabel(payload.mode)
-            : '✓ Salvo no ranking ' + rankModeLabel(payload.mode),
+              rankModeLabel(payload.mode) +
+              (rankState.pending.duo ? ' — dupla numa linha só!' : '')
+            : '✓ Salvo no ranking ' + rankModeLabel(payload.mode) +
+              (rankState.pending.duo ? ' — dupla numa linha só!' : ''),
           'ok', false);
+        if (rankState.pending.duo && MP.active) {
+          /* Avisa o parceiro: a dupla já está salva, ele não
+             salva de novo. */
+          mpSend({ k: 'rank_saved', name: name, score: payload.score,
+            character: payload.character, position: position });
+        }
         rankShowShare(name, position);
         try { AudioSys.click(); } catch (err) { /* ignora */ }
         if (!entries) {
@@ -14696,6 +15136,9 @@
         btn.textContent = 'TENTAR NOVAMENTE';
         rankSetStatus('rankSaveStatus',
           'Sem conexão. Tente de novo.', 'err', false);
+        if (rankState.pending.duo && MP.active) {
+          mpSend({ k: 'rank_save_failed' });
+        }
       });
     }
     bindTap($('rankTabSolo'), function () {
@@ -14718,6 +15161,16 @@
       loadRanking(false);
     });
     bindTap($('rankSaveBtn'), saveRankingResult);
+    bindTap($('rankDuoFallbackBtn'), function () {
+      if (rankState.saved || rankState.saving ||
+          !rankState.pending || !rankState.pending.duo) return;
+      $('rankDuoFallbackBtn').hidden = true;
+      if (rankState.duoPartnerName && rankState.duoMyName) {
+        rankPostResult(rankDuoName(), rankState.pending.duoCharacter);
+      } else if (rankState.duoMyName) {
+        rankPostResult(rankState.duoMyName, rankState.pending.character);
+      }
+    });
     /* Enviar a IMAGEM: o arquivo já está pronto, então o
        compartilhamento do aparelho abre direto neste toque e o
        jogador escolhe o WhatsApp. Cancelar mantém a opção;
@@ -14919,7 +15372,13 @@
           }
         } else {
           MP.inputT += dt;
-          if (MP.inputT >= 0.033) { MP.inputT = 0; mpSendInput(); }
+          var ivec = localInputVector();
+          var ichanged =
+            Math.abs(ivec.x - (MP._inSentX || 0)) > 0.12 ||
+            Math.abs(ivec.y - (MP._inSentY || 0)) > 0.12;
+          if ((ichanged && MP.inputT >= 0.016) || MP.inputT >= 0.05) {
+            MP.inputT = 0; mpSendInput();
+          }
         }
       }
 
