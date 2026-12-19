@@ -2066,6 +2066,60 @@
         letter-spacing:.08em; color:#cdbb8d;
         text-shadow:0 2px 0 #000, 0 0 14px rgba(0,0,0,.85);
       }
+
+      /* ============================================================
+         CONTROLADOR FIXO NO RODAPÉ CENTRAL
+         O MOVER não aparece mais onde o dedo toca: ele fica fixo
+         no meio da tela, encostado no rodapé, sempre visível
+         durante a partida. A área de toque (#stickZone) é um
+         círculo um pouco maior que o anel desenhado, só ali em
+        baixo — tocar no resto da arena não move o herói. O anel
+         cresceu um pouco e o botão central acompanha o polegar
+         sem atraso; parado, o controle fica translúcido para não
+         esconder o herói, e acende enquanto o dedo está nele.
+         ============================================================ */
+      :root{
+        --stick:clamp(108px,30vmin,136px);
+        --stick-zone:clamp(172px,47vmin,212px);
+      }
+      #stickZone{
+        position:absolute; left:50%; z-index:12;
+        bottom:max(8px, calc(env(safe-area-inset-bottom,0px) + 4px));
+        transform:translateX(-50%);
+        width:min(var(--stick-zone),56vw);
+        height:min(var(--stick-zone),56vw);
+        border-radius:50%; touch-action:none; cursor:grab;
+        background:transparent;
+      }
+      #stickZone:active{cursor:grabbing}
+      body.in-menu #stickZone{display:none}
+      .stick{
+        left:50%; top:50%; bottom:auto;
+        transform:translate(-50%,-50%);
+        opacity:.62; visibility:visible;
+        border:3px solid rgba(201,163,92,.78);
+        background:
+          repeating-conic-gradient(from 0deg, rgba(201,163,92,.55) 0 3deg, transparent 3deg 30deg),
+          radial-gradient(circle, rgba(99,199,214,.07) 0 56%, rgba(13,20,38,.46) 62%);
+        box-shadow:inset 0 0 0 3px rgba(0,0,0,.5), 0 4px 16px rgba(0,0,0,.5);
+        transition:opacity .12s ease, border-color .12s ease;
+      }
+      .stick.show{
+        opacity:1; visibility:visible;
+        transform:translate(-50%,-50%);
+        border-color:rgba(99,199,214,.95);
+        transition:opacity .07s ease, border-color .07s ease;
+      }
+      .stick .knob{
+        width:42%; height:42%; border-width:3px; opacity:.96;
+      }
+      .stick .cap{
+        display:block; bottom:-20px; font-size:9.5px;
+        color:#c8b98a; text-shadow:0 1px 0 #000, 0 0 8px rgba(0,0,0,.8);
+      }
+      @media (prefers-reduced-motion:reduce){
+        .stick,.stick.show{transition:none}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -2125,8 +2179,11 @@
 
       <div id="reviveFlash" aria-hidden="true"></div>
 
-      <div class="stick" id="stickMove" aria-hidden="true">
-        <div class="knob"></div><div class="cap">Mover</div>
+      <!-- Controlador fixo: área de toque maior, só no rodapé central -->
+      <div id="stickZone" aria-hidden="true">
+        <div class="stick" id="stickMove">
+          <div class="knob"></div><div class="cap">Mover</div>
+        </div>
       </div>
 
       <div id="ultHud" aria-hidden="true"><b id="ultHudPct">0%</b>ULTIMATE<span class="ult-auto">AUTO</span></div>
@@ -2356,7 +2413,7 @@
     </main>
 
     <footer id="hintbar">
-      <b>Mover:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, setas ou segure e arraste na arena &nbsp;·&nbsp;
+      <b>Mover:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, setas ou o controlador fixo no rodapé &nbsp;·&nbsp;
       <b>Ataque e mira automáticos</b> &nbsp;·&nbsp; <b>Ultimate automática</b> ao chegar a 100% &nbsp;·&nbsp;
       <b>Pausar:</b> <kbd>P</kbd> &nbsp;·&nbsp; <b>Som:</b> <kbd>M</kbd>
     </footer>
@@ -4461,11 +4518,12 @@
     var stickMove = { x: 0, y: 0, active: false };
     var stickSmooth = { x: 0, y: 0 };
     var tickFloatingStick = null;
-    /* Joystick flutuante: qual dedo (pointerId) está movendo agora.
-       Só um dedo move; o outro fica livre para o ULTIMATE e para os
-       botões superiores. Soltar, cancelar, perder o foco, recomeçar
-       ou sair da partida sempre esconde o joystick e zera o alvo,
-       para nada ficar "preso" movendo sozinho. */
+    /* Controlador fixo no rodapé central: qual dedo (pointerId)
+       está movendo agora. Só um dedo move; o outro fica livre para
+       os botões superiores. Soltar, cancelar, perder o foco,
+       recomeçar ou sair da partida sempre volta o botão ao centro
+       e zera o alvo, para nada ficar "preso" movendo sozinho. A
+       base continua visível no rodapé durante a partida. */
     var stickPointerId = null;
     function releaseFloatingStick() {
       stickPointerId = null;
@@ -7747,7 +7805,7 @@
       G.sanitizeT = (G.sanitizeT || 0) - dt;
       if (G.sanitizeT <= 0) { G.sanitizeT = 2; sanitizeState(); }
 
-      /* Heróis: o local pelo teclado/joystick MOVER flutuante; o
+      /* Heróis: o local pelo teclado/controlador fixo no rodapé; o
          parceiro pelo vetor recebido do aparelho dele. */
       var localVec = localInputVector();
       G.heroes.forEach(function (h) {
@@ -10853,7 +10911,7 @@
     }
 
     function showGameScreen() {
-      releaseFloatingStick(); /* partida nova: joystick nasce escondido */
+      releaseFloatingStick(); /* partida nova: controlador fixo nasce solto, botão no centro */
       document.body.classList.remove('in-menu');
       $('menuOverlay').classList.remove('show');
       $('overOverlay').classList.remove('show');
@@ -11288,70 +11346,75 @@
     }, { passive: true });
 
     /* Sem mira manual: o ataque é automático. Mover é com o
-       joystick FLUTUANTE pensado para não doer a mão:
-       - tocar em qualquer região livre da arena faz o MOVER
-         aparecer centrado bem no ponto do dedo, onde for
-         confortável, sem forçar sempre o mesmo canto;
-       - CURSO CURTO: velocidade máxima com ~24px de arraste, só
-         rolando o polegar sobre o vidro, sem arrastar o dedo pela
-         tela; a curva de resposta entrega velocidade cedo e
-         mantém o controle fino perto do centro;
-       - a BASE PERSEGUE o dedo com suavidade: se o dedo andar
-         além do curso, o centro desliza atrás dele e a deflexão
-         volta ao curso, então mudar de direção é sempre um
-         movimento curto a partir de onde a mão já está — nunca é
-         preciso soltar, voltar e reposicionar a mão no meio da
-         tela;
+       controlador FIXO no rodapé central da tela, pensado para
+       ser fluido sem escorregar o dedo pela tela:
+       - a base fica sempre no mesmo lugar (meio, perto do rodapé
+         do celular) e a área de toque é só o círculo um pouco
+         maior em volta dela (#stickZone) — tocar no resto da
+         arena não move o herói;
+       - tocar já fora do centro anda naquela direção (a deflexão
+         inicial é o afastamento do centro, limitada ao curso),
+         e daí em diante vale o ROLAR do polegar: CURSO CURTO,
+         velocidade máxima com ~28px de rolagem, com curva de
+         resposta que entrega velocidade cedo e mantém o controle
+         fino perto do centro;
+       - o PONTO DE REFERÊNCIA persegue o dedo com suavidade: se
+         o polegar andar além do curso, a referência desliza atrás
+         dele e a deflexão volta ao curso, então mudar de direção
+         é sempre um movimento curto a partir de onde a mão já
+         está — a base desenhada não sai do rodapé, mas nunca é
+         preciso soltar, voltar e reposicionar a mão;
        - o vetor aplicado ao herói é SUAVIZADO a cada quadro
          (tickFloatingStick), tirando os trancos dos eventos de
-         toque e fazendo a parada deslizar por ~100ms.
-       Só o canvas recebe esse toque: ULTIMATE, sair da tela cheia,
-       botões superiores e telas sobrepostas (pausa, melhoria, fim
-       de jogo, seleção) nunca viram joystick nem são bloqueados
-       por ele. Com um dedo movendo, o outro continua livre. */
+         toque e fazendo a parada deslizar em vez de travar.
+       Só a área do controlador recebe esse toque: ULTIMATE, sair
+       da tela cheia, botões superiores e telas sobrepostas
+       (pausa, melhoria, fim de jogo, seleção) nunca viram
+       movimento nem são bloqueados por ele. Com um dedo movendo,
+       o outro continua livre. */
     (function bindFloatingStick() {
       var el = $('stickMove');
+      var zone = $('stickZone');
       var knob = el.querySelector('.knob');
-      var originX = 0, originY = 0; /* centro do joystick, em px da arena */
+      var originX = 0, originY = 0; /* ponto de referência, em px da arena */
       var fingerX = 0, fingerY = 0; /* último ponto do dedo, idem */
       var hasFinger = false;
       var stickPointerType = 'touch';
 
       /* Medidas em px de tela: curso até a velocidade máxima
-         (full), raio em que a base começa a perseguir o dedo
-         (follow, um pouco além do curso para a velocidade máxima
-         se manter com o dedo parado) e zona morta (dead). No dedo
-         o curso é curto (rolar o polegar); no mouse, que não dói
-         a mão, o curso é maior e mais preciso, como antes. */
+         (full), raio em que a referência começa a perseguir o
+         dedo (follow, um pouco além do curso para a velocidade
+         máxima se manter com o dedo parado) e zona morta (dead),
+         bem pequena para o herói responder ao menor rolar do
+         polegar. No mouse, que não dói a mão, o curso é maior e
+         mais preciso. */
       function metrics() {
         var vminPx = Math.min(stage.clientWidth || 480, stage.clientHeight || 480);
         var full = stickPointerType === 'mouse'
-          ? Math.max(34, Math.min(44, vminPx * 0.05))
-          : Math.max(20, Math.min(26, vminPx * 0.062));
-        return { full: full, follow: full + 3, dead: 4 };
-      }
-      function place() {
-        el.style.transform =
-          'translate3d(' + originX + 'px,' + originY + 'px,0) translate(-50%,-50%)';
+          ? Math.max(36, Math.min(46, vminPx * 0.055))
+          : Math.max(24, Math.min(32, vminPx * 0.075));
+        return { full: full, follow: full + 4, dead: 3 };
       }
       /* Recalcula o vetor-alvo e o desenho do botão central a
-         partir da deflexão atual do dedo em relação ao centro. */
+         partir da deflexão atual do dedo em relação à referência.
+         O botão acompanha o polegar 1:1 até a borda do anel fixo,
+         sem atraso nem transição. */
       function applyVector() {
         if (stickPointerId === null || !hasFinger) return;
         var m = metrics();
         var dx = fingerX - originX, dy = fingerY - originY;
         var d = Math.hypot(dx, dy);
         var ux = d > 0 ? dx / d : 0, uy = d > 0 ? dy / d : 0;
-        /* Curva de resposta: sobe rápido no começo (pouco arraste
+        /* Curva de resposta: sobe rápido no começo (pouco rolar
            já anda bem) e achata perto do máximo (controle fino). */
         var norm = d <= m.dead ? 0
           : Math.min(1, (d - m.dead) / (m.full - m.dead));
-        var mag = Math.pow(norm, 0.65);
+        var mag = Math.pow(norm, 0.55);
         stickMove.x = ux * mag;
         stickMove.y = uy * mag;
         stickMove.active = true;
-        var size = el.offsetWidth || 76;
-        var knobTravel = size * 0.30 * Math.min(1, d / m.follow);
+        var size = el.offsetWidth || 116;
+        var knobTravel = size * 0.27 * Math.min(1, d / m.full);
         knob.style.transform =
           'translate(calc(-50% + ' + (ux * knobTravel) + 'px), calc(-50% + ' +
           (uy * knobTravel) + 'px))';
@@ -11368,24 +11431,23 @@
         fingerX = e.clientX - r.left;
         fingerY = e.clientY - r.top;
         hasFinger = true;
-        /* Teto rígido de deflexão: mesmo num arraste rápido pela
-           tela, o centro acompanha o bastante para inverter a
-           direção continuar sendo um movimento curto. O ajuste
-           fino até o raio follow acontece suave, quadro a quadro,
-           no tickFloatingStick. */
+        /* Teto rígido de deflexão: mesmo num arraste rápido, a
+           referência acompanha o bastante para inverter a direção
+           continuar sendo um movimento curto. O ajuste fino até o
+           raio follow acontece suave, quadro a quadro, no
+           tickFloatingStick. A base desenhada nunca sai do lugar. */
         var m = metrics();
         var dx = fingerX - originX, dy = fingerY - originY;
         var d = Math.hypot(dx, dy);
-        var cap = m.follow + 10;
+        var cap = m.follow + 8;
         if (d > cap) {
           originX = fingerX - (dx / d) * cap;
           originY = fingerY - (dy / d) * cap;
-          place();
         }
         applyVector();
       }
       /* Chamado a cada quadro pelo laço principal, com o dt real:
-         perseguição suave da base + suavização do vetor aplicado. */
+         perseguição suave da referência + suavização do vetor. */
       tickFloatingStick = function (dt) {
         if (!(dt > 0)) dt = 0;
         if (stickPointerId !== null && hasFinger && dt > 0) {
@@ -11393,13 +11455,12 @@
           var dx = fingerX - originX, dy = fingerY - originY;
           var d = Math.hypot(dx, dy);
           if (d > m.follow) {
-            /* O centro desliza atrás do dedo e a deflexão volta
-               ao curso: segurar o dedo parado mantém a velocidade
-               máxima e a mão fica onde está, sem migrar. */
-            var step = (d - m.follow) * (1 - Math.exp(-dt * 12));
+            /* A referência desliza atrás do dedo e a deflexão
+               volta ao curso: segurar o dedo parado mantém a
+               velocidade máxima e a mão fica onde está. */
+            var step = (d - m.follow) * (1 - Math.exp(-dt * 16));
             originX += (dx / d) * step;
             originY += (dy / d) * step;
-            place();
             applyVector();
           }
         }
@@ -11410,7 +11471,7 @@
         /* Suavização exponencial: rápida para responder ao dedo
            (sem sensação de atraso), um pouco mais lenta ao soltar,
            para a parada deslizar em vez de travar. */
-        var rate = stickMove.active ? 28 : 18;
+        var rate = stickMove.active ? 34 : 20;
         var k = dt > 0 ? 1 - Math.exp(-dt * rate) : 0;
         stickSmooth.x += (stickMove.x - stickSmooth.x) * k;
         stickSmooth.y += (stickMove.y - stickSmooth.y) * k;
@@ -11419,7 +11480,10 @@
           stickSmooth.x = 0; stickSmooth.y = 0;
         }
       };
-      canvas.addEventListener('pointerdown', function (ev) {
+      /* Só a área do controlador fixo começa o movimento. Tocar
+         fora do centro já anda naquela direção; tocar no centro
+         e rolar o polegar anda a partir dali. */
+      zone.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
         if (ev.pointerType === 'touch') document.body.classList.add('touch');
         AudioSys.ensureMusic();
@@ -11429,22 +11493,29 @@
         stickPointerId = ev.pointerId;
         stickPointerType = ev.pointerType || 'touch';
         var r = stage.getBoundingClientRect();
-        originX = fingerX = ev.clientX - r.left;
-        originY = fingerY = ev.clientY - r.top;
+        fingerX = ev.clientX - r.left;
+        fingerY = ev.clientY - r.top;
         hasFinger = true;
-        place(); /* centrado exatamente onde o dedo tocou */
+        var er = el.getBoundingClientRect();
+        var cx = er.left + er.width / 2 - r.left;
+        var cy = er.top + er.height / 2 - r.top;
+        var m = metrics();
+        var dx = fingerX - cx, dy = fingerY - cy;
+        var d = Math.hypot(dx, dy);
+        if (d > m.full) { dx *= m.full / d; dy *= m.full / d; }
+        originX = fingerX - dx;
+        originY = fingerY - dy;
         stickMove.x = 0; stickMove.y = 0; stickMove.active = true;
-        knob.style.transform = 'translate(-50%,-50%)';
         el.classList.add('show');
-        try { canvas.setPointerCapture(ev.pointerId); }
+        applyVector();
+        try { zone.setPointerCapture(ev.pointerId); }
         catch (err) { /* sem captura, os ouvintes na janela seguram */ }
       });
       /* Mover/soltar ouvidos na janela, só para o dedo que está
-         movendo: funciona mesmo se o dedo sair da arena ou passar
-         por cima do ULTIMATE, e o toque do outro dedo nunca é
-         confundido com movimento. Se soltar durante uma tela
-         sobreposta, o pointerup aqui solta o joystick do mesmo
-         jeito. */
+         movendo: funciona mesmo se o dedo sair da área do
+         controlador, e o toque do outro dedo nunca é confundido
+         com movimento. Se soltar durante uma tela sobreposta, o
+         pointerup aqui solta o controlador do mesmo jeito. */
       window.addEventListener('pointermove', function (ev) {
         if (stickPointerId === null || ev.pointerId !== stickPointerId) return;
         ev.preventDefault();
@@ -11453,11 +11524,11 @@
       function endPointer(ev) {
         if (stickPointerId === null || ev.pointerId !== stickPointerId) return;
         hasFinger = false;
-        releaseFloatingStick(); /* soltou: some e o herói desliza até parar */
+        releaseFloatingStick(); /* soltou: botão volta ao centro e o herói desliza até parar */
       }
       window.addEventListener('pointerup', endPointer);
       window.addEventListener('pointercancel', endPointer);
-      canvas.addEventListener('lostpointercapture', endPointer);
+      zone.addEventListener('lostpointercapture', endPointer);
     })();
 
     /* ---------------- Botões ---------------- */
@@ -14741,7 +14812,7 @@
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      /* Joystick: perseguição suave da base e vetor suavizado,
+      /* Controlador fixo: perseguição suave da referência e vetor suavizado,
          antes de enviar o movimento e de atualizar o herói. */
       if (tickFloatingStick) tickFloatingStick(dt);
 
