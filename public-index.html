@@ -2349,7 +2349,7 @@
         <div class="card mp-card">
           <h2>MULTIPLAYER</h2>
           <div class="mp-view show" id="mpViewMain">
-            <p class="mp-note">Jogue em dupla, cada um no seu aparelho, contra a mesma horda. O mapa da dupla tem o dobro do tamanho.</p>
+            <p class="mp-note">Jogue em dupla, cada um no seu aparelho, contra a mesma horda. O mapa não tem fim: andando reto você dá a volta no loop e reencontra seu parceiro.</p>
             <button class="big-btn" id="mpCreateBtn" type="button">CRIAR SALA</button>
             <button class="ghost-btn" id="mpJoinShowBtn" type="button">ENTRAR COM CÓDIGO</button>
             <p class="mp-status" id="mpStatusMain" aria-live="polite"></p>
@@ -2415,7 +2415,7 @@
     <footer id="hintbar">
       <b>Mover:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, setas ou o controlador fixo no rodapé &nbsp;·&nbsp;
       <b>Ataque e mira automáticos</b> &nbsp;·&nbsp; <b>Ultimate automática</b> ao chegar a 100% &nbsp;·&nbsp;
-      <b>Pausar:</b> <kbd>P</kbd> &nbsp;·&nbsp; <b>Som:</b> <kbd>M</kbd>
+      <b>Pausar:</b> <kbd>P</kbd> &nbsp;·&nbsp; <b>Som:</b> <kbd>M</kbd> &nbsp;·&nbsp; <b>Mapa em loop:</b> ande reto e dê a volta
     </footer>
     <script>
     'use strict';
@@ -2615,7 +2615,42 @@
 
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
     function rand(a, b) { return a + Math.random() * (b - a); }
-    function dist2(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return dx * dx + dy * dy; }
+    /* ============================================================
+       MAPA EM LOOP (planeta do Senhor Kaio): o mundo é um toro de
+       lado ARENA, sem parede nem fim. Sair por cima entra por
+       baixo; sair pela direita entra pela esquerda. Andando reto
+       você dá a volta inteira e reencontra o cristal, o baú ou o
+       parceiro que ficou para trás. Três regras sustentam tudo:
+       1) wd(d) = diferença pelo caminho MAIS CURTO do loop
+          (quem está do outro lado da emenda pode estar colado);
+       2) wrapPos(v) traz qualquer posição de volta para
+          [0, ARENA) — é a posição canônica guardada/enviada;
+       3) na hora de desenhar, cada entidade é "desembrulhada"
+          perto da câmera (unwrapWorld), então a emenda nunca
+          aparece e o herói local fica sempre no centro da tela.
+       Toda distância/direção do jogo passa por wd/dist2: mira
+       automática, áreas, magnetismo dos cristais, ressuscitação,
+       nascimento da horda e a seta do parceiro enxergam o loop. */
+    function arenaSize() {
+      return (typeof ARENA !== 'undefined' && ARENA > 0) ? ARENA : 4000;
+    }
+    function wd(d) {
+      var A = arenaSize();
+      return d - A * Math.round(d / A);
+    }
+    function wrapPos(v) {
+      var A = arenaSize();
+      var r = v % A;
+      return r < 0 ? r + A : r;
+    }
+    function wrapEnt(o) {
+      if (o) { o.x = wrapPos(o.x); o.y = wrapPos(o.y); }
+      return o;
+    }
+    function dist2(ax, ay, bx, by) {
+      var dx = wd(ax - bx), dy = wd(ay - by);
+      return dx * dx + dy * dy;
+    }
     function fmtTime(s) {
       s = Math.max(0, Math.floor(s));
       return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -3209,10 +3244,15 @@
     /* ============================================================
        Estado do jogo
        ============================================================ */
-    /* Mapa solo: 2600. Mapa multiplayer: o DOBRO (5200 de lado),
-       para os dois jogadores terem espaço de sobra na mesma arena. */
-    var ARENA_SOLO = 2600;
-    var ARENA_MP = 5200;
+    /* Mapa em loop: solo 4000 de lado, dupla 4800 (mais espaço
+       para os dois se separarem). Andando reto a ~250/s, a volta
+       completa leva ~16s no solo e ~19s em dupla: longe o
+       bastante para não parecer curto, perto o bastante para
+       reencontrar o que ficou para trás. Os dois tamanhos são
+       múltiplos de 160 (período do xadrez do chão: a emenda do
+       loop é invisível), de 100 e de 80 (grades de colisão). */
+    var ARENA_SOLO = 4000;
+    var ARENA_MP = 4800;
     var ARENA = ARENA_SOLO;
     var PHASE_SECONDS = 40;
     /* ENDLESS DE VERDADE: não há limite de fases nem tela de
@@ -4566,19 +4606,17 @@
     }
 
     function spawnPos(minDist) {
+      /* Surge fora da tela, em qualquer direção: sem parede, a
+         posição só dá a volta no loop (wrapPos). A distância é
+         limitada a 44% do lado do mapa para o nascimento nunca
+         ficar "perto pelo outro lado" da emenda. */
       var p = randomLivingHero().player;
-      for (var tries = 0; tries < 12; tries++) {
-        var ang = Math.random() * Math.PI * 2;
-        var d = Math.hypot(view.vw, view.vh) / 2 + rand(30, 150);
-        d = Math.max(d, minDist || 0);
-        var x = p.x + Math.cos(ang) * d, y = p.y + Math.sin(ang) * d;
-        if (x > 40 && x < ARENA - 40 && y > 40 && y < ARENA - 40) return { x: x, y: y };
-      }
-      /* Perto da borda da arena: surge do lado oposto, ainda fora da tela se possível */
-      var a2 = Math.atan2(ARENA / 2 - p.y, ARENA / 2 - p.x) + rand(-1.1, 1.1);
+      var ang = Math.random() * Math.PI * 2;
+      var d = Math.hypot(view.vw, view.vh) / 2 + rand(30, 150);
+      d = Math.max(Math.min(d, ARENA * 0.44), minDist || 0);
       return {
-        x: clamp(p.x + Math.cos(a2) * (Math.hypot(view.vw, view.vh) / 2 + 60), 50, ARENA - 50),
-        y: clamp(p.y + Math.sin(a2) * (Math.hypot(view.vw, view.vh) / 2 + 60), 50, ARENA - 50)
+        x: wrapPos(p.x + Math.cos(ang) * d),
+        y: wrapPos(p.y + Math.sin(ang) * d)
       };
     }
 
@@ -4624,6 +4662,7 @@
         e.score *= 4;
         e.xp += 3;
       }
+      wrapEnt(e);
       G.enemies.push(e);
       burst(e.x, e.y, '#6d4fa8', 6, 90);
       return e;
@@ -4738,7 +4777,7 @@
        linha/círculo no chão antes do golpe pesado. */
     function bossAbility(e, targetHero) {
       var p = targetHero.player;
-      var dx = p.x - e.x, dy = p.y - e.y;
+      var dx = wd(p.x - e.x), dy = wd(p.y - e.y);
       var d = Math.hypot(dx, dy) || 1;
       var cycles = {
         kibalane: ['fan', 'charge', 'summon', 'fan', 'charge'],
@@ -4779,8 +4818,8 @@
         AudioSys.shoot('nova');
       } else if (ab === 'teleport') {
         var ta = Math.random() * Math.PI * 2;
-        var tx = clamp(p.x + Math.cos(ta) * 300, 70, ARENA - 70);
-        var ty = clamp(p.y + Math.sin(ta) * 300, 70, ARENA - 70);
+        var tx = wrapPos(p.x + Math.cos(ta) * 300);
+        var ty = wrapPos(p.y + Math.sin(ta) * 300);
         G.hazards.push({ kind: 'teleport', x: tx, y: ty, r: 120,
           t: 0.85, maxT: 0.85, dmg: 22 * dmgMul, bossRef: e });
         floatText(e.x, e.y - 90, 'TELEPORTE!', '#c9a7f2', true);
@@ -4789,16 +4828,16 @@
         G.heroes.forEach(function (h) {
           if (h.dead) return;
           G.hazards.push({ kind: 'zone',
-            x: clamp(h.player.x + rand(-40, 40), 60, ARENA - 60),
-            y: clamp(h.player.y + rand(-40, 40), 60, ARENA - 60),
+            x: wrapPos(h.player.x + rand(-40, 40)),
+            y: wrapPos(h.player.y + rand(-40, 40)),
             r: 118, t: 0.95, maxT: 0.95, dmg: 26 * dmgMul });
         });
         var extra = e.bossKind === 'biel' ? 3 : 2;
         for (var zi = 0; zi < extra; zi++) {
           var za = Math.random() * Math.PI * 2, zd = rand(180, 420);
           G.hazards.push({ kind: 'zone',
-            x: clamp(p.x + Math.cos(za) * zd, 60, ARENA - 60),
-            y: clamp(p.y + Math.sin(za) * zd, 60, ARENA - 60),
+            x: wrapPos(p.x + Math.cos(za) * zd),
+            y: wrapPos(p.y + Math.sin(za) * zd),
             r: 118, t: 1.1, maxT: 1.1, dmg: 26 * dmgMul });
         }
         floatText(e.x, e.y - 90, 'IMPACTOS!', '#ffb03d', true);
@@ -4840,8 +4879,8 @@
         for (var si = 0; si < summonN; si++) {
           var sa = (si / summonN) * Math.PI * 2;
           spawnEnemy(types[si % types.length],
-            clamp(e.x + Math.cos(sa) * 120, 50, ARENA - 50),
-            clamp(e.y + Math.sin(sa) * 120, 50, ARENA - 50));
+            wrapPos(e.x + Math.cos(sa) * 120),
+            wrapPos(e.y + Math.sin(sa) * 120));
         }
         floatText(e.x, e.y - 90, 'REFORÇOS!', '#f2a7b3', true);
         AudioSys.enemyDie(false);
@@ -4857,7 +4896,7 @@
           hz.r += hz.speed * dt;
           G.heroes.forEach(function (h, hi) {
             if (h.dead || hz.hitIds.indexOf(hi) >= 0) return;
-            var hd = Math.hypot(h.player.x - hz.x, h.player.y - hz.y);
+            var hd = Math.hypot(wd(h.player.x - hz.x), wd(h.player.y - hz.y));
             if (Math.abs(hd - hz.r) < 40) {
               hz.hitIds.push(hi);
               withHero(h, function () { hurtPlayer(hz.dmg); });
@@ -4888,7 +4927,7 @@
     /* ---------------- Partículas e textos ---------------- */
     function burst(x, y, color, n, speed) {
       if (MP.active && MP.isHost && MP.started && MP.burstQueue.length < 10) {
-        MP.burstQueue.push([Math.round(x), Math.round(y), color, n, Math.round(speed)]);
+        MP.burstQueue.push([Math.round(wrapPos(x)), Math.round(wrapPos(y)), color, n, Math.round(speed)]);
       }
       /* Com a tela cheia, a explosão encolhe: o retorno visual
          continua, mas sem encher o celular de partículas. */
@@ -4914,7 +4953,7 @@
         if (fxLevel >= 2 ? (dmgTextN % 5 !== 0) : (dmgTextN % 3 !== 0)) return;
       }
       if (MP.active && MP.isHost && MP.started && MP.textQueue.length < 10) {
-        MP.textQueue.push([Math.round(x), Math.round(y), str, color || '#ffffff', big ? 1 : 0]);
+        MP.textQueue.push([Math.round(wrapPos(x)), Math.round(wrapPos(y)), str, color || '#ffffff', big ? 1 : 0]);
       }
       var textCap = IS_COARSE ? 18 : 26;
       if (G.texts.length >= textCap) {
@@ -5093,20 +5132,20 @@
           var hitList = [];
           for (var ei = G.enemies.length - 1; ei >= 0; ei--) {
             var e = G.enemies[ei];
-            var d = Math.hypot(e.x - p.x, e.y - p.y);
+            var d = Math.hypot(wd(e.x - p.x), wd(e.y - p.y));
             if (d > arcRange + e.r) continue;
-            var da = Math.atan2(e.y - p.y, e.x - p.x) - angle;
+            var da = Math.atan2(wd(e.y - p.y), wd(e.x - p.x)) - angle;
             while (da > Math.PI) da -= Math.PI * 2;
             while (da < -Math.PI) da += Math.PI * 2;
             if (full || Math.abs(da) < kickHalf || d < 62) {
               hitList.push(e);
-              damageEnemy(e, dmg, (e.x - p.x) * 2.8, (e.y - p.y) * 2.8, color);
+              damageEnemy(e, dmg, (wd(e.x - p.x)) * 2.8, (wd(e.y - p.y)) * 2.8, color);
             }
           }
           for (var ci = G.crates.length - 1; ci >= 0; ci--) {
             var cr = G.crates[ci];
             if (dist2(p.x, p.y, cr.x, cr.y) < (arcRange + cr.r) * (arcRange + cr.r)) {
-              var cda = Math.atan2(cr.y - p.y, cr.x - p.x) - angle;
+              var cda = Math.atan2(wd(cr.y - p.y), wd(cr.x - p.x)) - angle;
               while (cda > Math.PI) cda -= Math.PI * 2;
               while (cda < -Math.PI) cda += Math.PI * 2;
               if (full || Math.abs(cda) < kickHalf) damageCrate(cr, dmg);
@@ -5136,7 +5175,7 @@
                 x2: next.x, y2: next.y - 12, life: 0.2, color: '#7fd8ff' });
               burst(next.x, next.y, '#7fd8ff', 7, 170);
               damageEnemy(next, dmg * 0.62 * Math.pow(0.85, rs),
-                (next.x - from.x) * 2.4, (next.y - from.y) * 2.4, '#7fd8ff');
+                (wd(next.x - from.x)) * 2.4, (wd(next.y - from.y)) * 2.4, '#7fd8ff');
               visited.push(next);
               from = next;
             }
@@ -5345,11 +5384,11 @@
       }
       for (var ei = 0; ei < G.enemies.length; ei++) {
         var e = G.enemies[ei];
-        var ed = Math.hypot(e.x - p.x, e.y - p.y);
+        var ed = Math.hypot(wd(e.x - p.x), wd(e.y - p.y));
         if (ed > 0 && ed < 400 + e.r) {
           var push = (e.boss ? 110 : 540) * (1 - ed / (475 + e.r));
-          e.kx += ((e.x - p.x) / ed) * push;
-          e.ky += ((e.y - p.y) / ed) * push;
+          e.kx += ((wd(e.x - p.x)) / ed) * push;
+          e.ky += ((wd(e.y - p.y)) / ed) * push;
           if (!e.boss) { e.slowT = Math.max(e.slowT, 0.6); e.slowFactor = 0.55; }
         }
       }
@@ -5397,7 +5436,7 @@
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var ae = G.enemies[i];
           if (ae.dead || ae.hp <= 0) continue;
-          var ad = Math.hypot(ae.x - p.x, ae.y - p.y) || 1;
+          var ad = Math.hypot(wd(ae.x - p.x), wd(ae.y - p.y)) || 1;
           if (ad < acidR + ae.r) {
             var prox = clamp(1 - ad / acidR, 0, 1);
             ae.slowT = Math.max(ae.slowT, ae.boss ? 0.55 : 0.95);
@@ -5407,7 +5446,7 @@
               11.5 * pw.dmg * (0.8 + prox * 0.55), G._ctx);
             ae.poisonUlt = true;
             damageEnemy(ae, 30 * pw.dmg * (0.85 + prox * 0.4),
-              ((ae.x - p.x) / ad) * 120, ((ae.y - p.y) / ad) * 120,
+              ((wd(ae.x - p.x)) / ad) * 120, ((wd(ae.y - p.y)) / ad) * 120,
               '#57ff6a');
           } else if (ad < acidR + acidBand + ae.r) {
             /* Só a proximidade já corrói: veneno e lentidão
@@ -5420,7 +5459,7 @@
               11.5 * pw.dmg * (0.35 + bandProx * 0.45), G._ctx);
             ae.poisonUlt = true;
             damageEnemy(ae, 12 * pw.dmg * bandProx,
-              ((ae.x - p.x) / ad) * 60, ((ae.y - p.y) / ad) * 60,
+              ((wd(ae.x - p.x)) / ad) * 60, ((wd(ae.y - p.y)) / ad) * 60,
               '#57ff6a');
           }
         }
@@ -5438,8 +5477,8 @@
         for (i = 0; i < 5; i++) {
           a = Math.random() * Math.PI * 2;
           var splashD = Math.sqrt(Math.random()) * acidR;
-          burst(clamp(p.x + Math.cos(a) * splashD, 30, ARENA - 30),
-            clamp(p.y + Math.sin(a) * splashD, 30, ARENA - 30),
+          burst(wrapPos(p.x + Math.cos(a) * splashD),
+            wrapPos(p.y + Math.sin(a) * splashD),
             i % 3 ? '#57ff6a' : '#d7ffd7', 3, 130);
         }
         if (u.pulses % 2 === 1) {
@@ -5465,12 +5504,12 @@
           life: 0.52, color: c.accent, full: true });
         for (i = G.enemies.length - 1; i >= 0; i--) {
           var e = G.enemies[i];
-          var ed2 = Math.hypot(e.x - p.x, e.y - p.y) || 1;
+          var ed2 = Math.hypot(wd(e.x - p.x), wd(e.y - p.y)) || 1;
           if (ed2 < radius + e.r) {
             var innerMul = ed2 < 180 ? 1.4 : 1;
             if (!e.boss) e.slowT = Math.max(e.slowT, 0.7);
             damageEnemy(e, 47 * pw.dmg * innerMul,
-              ((e.x - p.x) / ed2) * 560, ((e.y - p.y) / ed2) * 560, c.accent);
+              ((wd(e.x - p.x)) / ed2) * 560, ((wd(e.y - p.y)) / ed2) * 560, c.accent);
           }
         }
         for (i = G.crates.length - 1; i >= 0; i--) {
@@ -5494,7 +5533,7 @@
           var cosA = Math.cos(ba), sinA = Math.sin(ba);
           for (i = G.enemies.length - 1; i >= 0; i--) {
             var se = G.enemies[i];
-            var t = clamp((se.x - p.x) * cosA + (se.y - p.y) * sinA, 0, 1250);
+            var t = clamp((wd(se.x - p.x)) * cosA + (wd(se.y - p.y)) * sinA, 0, 1250);
             var px = p.x + cosA * t, py = p.y + sinA * t;
             if (dist2(px, py, se.x, se.y) < (beamHalf + se.r) * (beamHalf + se.r)) {
               damageEnemy(se, beamDmg, cosA * 260, sinA * 260, '#ffffff');
@@ -5502,7 +5541,7 @@
           }
           for (i = G.crates.length - 1; i >= 0; i--) {
             var scr = G.crates[i];
-            var st = clamp((scr.x - p.x) * cosA + (scr.y - p.y) * sinA, 0, 1250);
+            var st = clamp((wd(scr.x - p.x)) * cosA + (wd(scr.y - p.y)) * sinA, 0, 1250);
             var spx = p.x + cosA * st, spy = p.y + sinA * st;
             if (dist2(spx, spy, scr.x, scr.y) < (beamHalf + scr.r) * (beamHalf + scr.r)) {
               damageCrate(scr, beamDmg);
@@ -5519,8 +5558,8 @@
           var toyCount = 6;
           for (i = 0; i < toyCount; i++) {
             a = u.spin + (i / toyCount) * Math.PI * 2;
-            G.meteors.push({ x: clamp(p.x + Math.cos(a) * 300, 50, ARENA - 50),
-              y: clamp(p.y + Math.sin(a) * 300, 50, ARENA - 50),
+            G.meteors.push({ x: wrapPos(p.x + Math.cos(a) * 300),
+              y: wrapPos(p.y + Math.sin(a) * 300),
               t: 0.6, maxT: 0.6, dmg: 68 * pw.dmg, r: 155, toy: true });
           }
         }
@@ -5551,10 +5590,10 @@
         if (evTarget && evDist <= 560 && !(u.dashCd > 0) && !(u.dashT > 0)) {
           /* DASH de aproximação: para a ~72px do alvo e corta a
              faixa inteira do caminho, sem ponto cego. */
-          var dashA = Math.atan2(evTarget.y - p.y, evTarget.x - p.x);
+          var dashA = Math.atan2(wd(evTarget.y - p.y), wd(evTarget.x - p.x));
           var travel = Math.max(0, Math.min(evDist - 72, 430));
-          var destX = clamp(p.x + Math.cos(dashA) * travel, 34, ARENA - 34);
-          var destY = clamp(p.y + Math.sin(dashA) * travel, 34, ARENA - 34);
+          var destX = p.x + Math.cos(dashA) * travel;
+          var destY = p.y + Math.sin(dashA) * travel;
           var segX = destX - p.x, segY = destY - p.y;
           var segLen2 = segX * segX + segY * segY;
           u.dashT = 0.17;
@@ -5582,13 +5621,13 @@
             var de = G.enemies[i];
             if (de.dead || de.hp <= 0) continue;
             var projT = segLen2 > 0
-              ? clamp(((de.x - p.x) * segX + (de.y - p.y) * segY) / segLen2, 0, 1)
+              ? clamp(((wd(de.x - p.x)) * segX + (wd(de.y - p.y)) * segY) / segLen2, 0, 1)
               : 0;
             var nearX = p.x + segX * projT, nearY = p.y + segY * projT;
-            var cutD = Math.hypot(de.x - nearX, de.y - nearY);
-            var endD = Math.hypot(de.x - destX, de.y - destY);
+            var cutD = Math.hypot(wd(de.x - nearX), wd(de.y - nearY));
+            var endD = Math.hypot(wd(de.x - destX), wd(de.y - destY));
             if (cutD < 158 + de.r || endD < 215 + de.r) {
-              var pushA = Math.atan2(de.y - nearY, de.x - nearX);
+              var pushA = Math.atan2(wd(de.y - nearY), wd(de.x - nearX));
               if (!de.boss) {
                 de.slowT = Math.max(de.slowT, 0.45);
                 de.slowFactor = Math.min(de.slowFactor || 1, 0.55);
@@ -5600,7 +5639,7 @@
           for (i = G.crates.length - 1; i >= 0; i--) {
             var dcr = G.crates[i];
             var crProjT = segLen2 > 0
-              ? clamp(((dcr.x - p.x) * segX + (dcr.y - p.y) * segY) / segLen2, 0, 1)
+              ? clamp(((wd(dcr.x - p.x)) * segX + (wd(dcr.y - p.y)) * segY) / segLen2, 0, 1)
               : 0;
             if (dist2(p.x + segX * crProjT, p.y + segY * crProjT,
                 dcr.x, dcr.y) < (175 + dcr.r) * (175 + dcr.r) ||
@@ -5626,11 +5665,11 @@
           for (i = G.enemies.length - 1; i >= 0; i--) {
             var pe = G.enemies[i];
             if (pe.dead || pe.hp <= 0) continue;
-            var pushD = Math.hypot(pe.x - destX, pe.y - destY);
+            var pushD = Math.hypot(wd(pe.x - destX), wd(pe.y - destY));
             if (pushD >= pushR + pe.r) continue;
             var pushFall = clamp(1 - pushD / pushR, 0, 1);
             var pushA2 = pushD > 1
-              ? Math.atan2(pe.y - destY, pe.x - destX) : dashA;
+              ? Math.atan2(wd(pe.y - destY), wd(pe.x - destX)) : dashA;
             if (!pe.boss) {
               pe.slowT = Math.max(pe.slowT, 0.55);
               pe.slowFactor = Math.min(pe.slowFactor || 1, 0.5);
@@ -5660,7 +5699,7 @@
              perfurantes (atravessam a fila inteira) e com dano em
              área ao acertar (evSlashSplash, em updateBullets). */
           var slashA = evTarget
-            ? Math.atan2(evTarget.y - p.y, evTarget.x - p.x) : p.aim;
+            ? Math.atan2(wd(evTarget.y - p.y), wd(evTarget.x - p.x)) : p.aim;
           u.angle = slashA;
           p.face = Math.cos(slashA) >= 0 ? 1 : -1;
           [-0.24, 0, 0.24].forEach(function (off, idx) {
@@ -5696,8 +5735,8 @@
         if (u.dashT > 0) {
           var dashStep = Math.min(dt, u.dashT);
           u.dashT -= dt;
-          p.x = clamp(p.x + (u.dashVx || 0) * dashStep, 34, ARENA - 34);
-          p.y = clamp(p.y + (u.dashVy || 0) * dashStep, 34, ARENA - 34);
+          p.x = wrapPos(p.x + (u.dashVx || 0) * dashStep);
+          p.y = wrapPos(p.y + (u.dashVy || 0) * dashStep);
           p.moving = true;
           p.walkT += dt * 18;
           if (fxLevel < 2 && G.particles.length < (IS_COARSE ? 110 : 200)) {
@@ -5714,7 +5753,7 @@
         /* Os feixes giram atrás do alvo mais próximo (inimigo ou
            baú), rápido o bastante para não perder a horda. */
         var target = nearestAutoTarget(p.x, p.y, 1100);
-        var want = target ? Math.atan2(target.y - p.y, target.x - p.x) : p.aim;
+        var want = target ? Math.atan2(wd(target.y - p.y), wd(target.x - p.x)) : p.aim;
         var diff = want - u.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
@@ -5754,8 +5793,8 @@
     function spawnCrate() {
       var p = randomLivingHero().player;
       var a = Math.random() * Math.PI * 2, d = rand(280, 560);
-      var x = clamp(p.x + Math.cos(a) * d, 70, ARENA - 70);
-      var y = clamp(p.y + Math.sin(a) * d, 70, ARENA - 70);
+      var x = wrapPos(p.x + Math.cos(a) * d);
+      var y = wrapPos(p.y + Math.sin(a) * d);
       var crateHp = 46 + G.phase * 13 +
         Math.pow(Math.max(0, G.phase - 12), 2) * 6;
       G.crates.push({ id: nextEntId++, x: x, y: y, r: 27, hp: crateHp, maxHp: crateHp,
@@ -5938,7 +5977,7 @@
       var p = G.player, lvl = lvlOverride || G.weapons.blades;
       var target = nearestAutoTarget(p.x, p.y, 900 * G.stats.rangeMul);
       if (!target) return;
-      var base = Math.atan2(target.y - p.y, target.x - p.x);
+      var base = Math.atan2(wd(target.y - p.y), wd(target.x - p.x));
       var maxed = lvl >= 5;
       var count = [1, 2, 3, 4, 6][lvl - 1] + (isBasic ? G.stats.extraProj : 0);
       function gear(a, dmgMul, rMul) {
@@ -5972,7 +6011,7 @@
       var p = G.player, lvl = G.weapons.shuriken;
       var target = nearestEnemy(p.x, p.y, 900);
       if (!target) return;
-      var base = Math.atan2(target.y - p.y, target.x - p.x);
+      var base = Math.atan2(wd(target.y - p.y), wd(target.x - p.x));
       var count = 1 + Math.floor(lvl / 2);
       for (var i = 0; i < count; i++) {
         var a = base + (i - (count - 1) / 2) * 0.22;
@@ -5995,8 +6034,8 @@
       var target = nearestAutoTarget(p.x, p.y, 860 * G.stats.rangeMul);
       if (!target) return;
       var maxed = lvl >= 5;
-      var baseA = Math.atan2(target.y - p.y, target.x - p.x);
-      var d = Math.hypot(target.x - p.x, target.y - p.y) || 1;
+      var baseA = Math.atan2(wd(target.y - p.y), wd(target.x - p.x));
+      var d = Math.hypot(wd(target.x - p.x), wd(target.y - p.y)) || 1;
       var spd = 410 * G.stats.projSpeedMul;
       /* Projéteis adiciona bolhas no ataque básico, igual aos outros. */
       var shots = [1, 2, 3, 3, 5][lvl - 1] + (isBasic ? G.stats.extraProj : 0);
@@ -6038,8 +6077,8 @@
                         : G.enemies[Math.floor(Math.random() * G.enemies.length)];
         if (!e) continue;
         G.meteors.push({
-          x: clamp(e.x + rand(-36, 36), 40, ARENA - 40),
-          y: clamp(e.y + rand(-36, 36), 40, ARENA - 40),
+          x: wrapPos(e.x + rand(-36, 36)),
+          y: wrapPos(e.y + rand(-36, 36)),
           t: (maxed ? 0.68 : 0.85) + i * (maxed ? 0.1 : 0.14),
           maxT: (maxed ? 0.68 : 0.85) + i * (maxed ? 0.1 : 0.14),
           dmg: (36 + (lvl - 1) * 24) * (maxed ? 1.3 : 1) * G.stats.dmgMul,
@@ -6080,7 +6119,7 @@
         var target = lvl >= 4 ? nearestAutoTarget(pos.x, pos.y, 920)
                               : nearestEnemy(pos.x, pos.y, 860);
         if (!target) continue;
-        var a = Math.atan2(target.y - pos.y, target.x - pos.x);
+        var a = Math.atan2(wd(target.y - pos.y), wd(target.x - pos.x));
         var spd = 700 * G.stats.projSpeedMul;
         var pierce = maxed ? 2 : (lvl >= 3 ? 1 : 0);
         G.bullets.push({
@@ -6117,8 +6156,8 @@
         var e = G.enemies[i];
         if (dist2(p.x, p.y, e.x, e.y) < (radius + e.r) * (radius + e.r)) {
           if (maxed) e.slowT = Math.max(e.slowT, 1.4);
-          damageEnemy(e, dmg, (e.x - p.x) * (maxed ? 5 : 3.2),
-            (e.y - p.y) * (maxed ? 5 : 3.2), maxed ? '#d9a441' : '#8fc3d8');
+          damageEnemy(e, dmg, (wd(e.x - p.x)) * (maxed ? 5 : 3.2),
+            (wd(e.y - p.y)) * (maxed ? 5 : 3.2), maxed ? '#d9a441' : '#8fc3d8');
         }
       }
       for (var ci2 = G.crates.length - 1; ci2 >= 0; ci2--) {
@@ -6159,7 +6198,7 @@
           var e = G.enemies[i];
           if (e !== exclude &&
               dist2(x, y, e.x, e.y) < (radius + e.r) * (radius + e.r)) {
-            damageEnemy(e, dmg, (e.x - x) * 2.2, (e.y - y) * 2.2, '#ffb03d');
+            damageEnemy(e, dmg, wd(e.x - x) * 2.2, wd(e.y - y) * 2.2, '#ffb03d');
           }
         }
       }
@@ -6489,10 +6528,10 @@
           G.ebullets.length = 0;
           for (var ei = 0; ei < G.enemies.length; ei++) {
             var e = G.enemies[ei];
-            var ed = Math.hypot(e.x - p.x, e.y - p.y) || 1;
+            var ed = Math.hypot(wd(e.x - p.x), wd(e.y - p.y)) || 1;
             if (ed < 520 + e.r && !e.boss) {
-              e.kx += ((e.x - p.x) / ed) * 760;
-              e.ky += ((e.y - p.y) / ed) * 760;
+              e.kx += ((wd(e.x - p.x)) / ed) * 760;
+              e.ky += ((wd(e.y - p.y)) / ed) * 760;
               e.slowT = Math.max(e.slowT, 1);
               e.slowFactor = 0.5;
             }
@@ -7083,7 +7122,7 @@
       var radius = 370;
       G.enemies.forEach(function (e) {
         if (!e || e.dead || e.hp <= 0) return;
-        var dx = e.x - p.x, dy = e.y - p.y;
+        var dx = wd(e.x - p.x), dy = wd(e.y - p.y);
         var d = Math.hypot(dx, dy);
         var reach = radius + e.r;
         if (d >= reach) return;
@@ -7329,7 +7368,7 @@
       var p = G.player, lvl = G.stats.laserLvl;
       var target = nearestEnemy(p.x, p.y, 760 + lvl * 45);
       if (!target) return false;
-      var a = Math.atan2(target.y - p.y, target.x - p.x);
+      var a = Math.atan2(wd(target.y - p.y), wd(target.x - p.x));
       var len = 820 + lvl * 45;
       var half = (26 + lvl * 4) * G.stats.areaMul;
       var dmg = (45 + lvl * 22) * G.stats.dmgMul * auxPowerMul();
@@ -7339,7 +7378,7 @@
         life: 0.30, color: '#ff4757', w: half });
       for (var i = G.enemies.length - 1; i >= 0; i--) {
         var e = G.enemies[i];
-        var t = clamp((e.x - p.x) * cosA + (e.y - p.y) * sinA, 0, len);
+        var t = clamp((wd(e.x - p.x)) * cosA + (wd(e.y - p.y)) * sinA, 0, len);
         var px = p.x + cosA * t, py = p.y + sinA * t;
         if (dist2(px, py, e.x, e.y) < (half + e.r) * (half + e.r)) {
           damageEnemy(e, dmg, cosA * 180, sinA * 180, '#ff8fa0');
@@ -7350,7 +7389,7 @@
     }
     function spawnMine() {
       var p = G.player, lvl = G.stats.mineLvl;
-      var mine = { x: p.x + rand(-26, 26), y: p.y + rand(-26, 26),
+      var mine = { x: wrapPos(p.x + rand(-26, 26)), y: wrapPos(p.y + rand(-26, 26)),
         r: 16, owner: G._ctx, lvl: lvl, arm: 0.45,
         t: 15 * G.stats.durationMul, wob: Math.random() * 6 };
       G.mines.push(mine);
@@ -7379,8 +7418,8 @@
       var dmgFactor = (1 + 1 / lvl) / 2;
       for (var slot = 0; slot < lvl; slot++) {
         var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
-        var tx = clamp(p.x + Math.cos(a) * 122, 50, ARENA - 50);
-        var ty = clamp(p.y + Math.sin(a) * 90, 50, ARENA - 50);
+        var tx = wrapPos(p.x + Math.cos(a) * 122);
+        var ty = wrapPos(p.y + Math.sin(a) * 90);
         G.turrets.push({ x: tx, y: ty, r: 23,
           owner: owner, lvl: lvl, count: lvl, dmgFactor: dmgFactor,
           t: dur, maxT: dur, shootCd: 0.3 + slot * 0.12, angle: p.aim });
@@ -7407,8 +7446,8 @@
       var dur = (7 + lvl * 1.2) * G.stats.durationMul;
       for (var slot = 0; slot < lvl; slot++) {
         var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
-        var cxp = clamp(p.x + Math.cos(a) * 96, 40, ARENA - 40);
-        var cyp = clamp(p.y + Math.sin(a) * 70, 40, ARENA - 40);
+        var cxp = wrapPos(p.x + Math.cos(a) * 96);
+        var cyp = wrapPos(p.y + Math.sin(a) * 70);
         G.clones.push({ x: cxp, y: cyp, r: 17,
           owner: owner, charId: G.charId, lvl: lvl,
           slot: slot, count: lvl, t: dur, maxT: dur,
@@ -7453,7 +7492,7 @@
           G.turrets.splice(i, 1); continue;
         }
         var tt = nearestEnemy(tur.x, tur.y, 780);
-        if (tt) tur.angle = Math.atan2(tt.y - tur.y, tt.x - tur.x);
+        if (tt) tur.angle = Math.atan2(wd(tt.y - tur.y), wd(tt.x - tur.x));
         if (tt && tur.shootCd <= 0) {
           tur.shootCd = Math.max(0.27, 0.57 - tur.lvl * 0.05);
           withHero(tur.owner, function () {
@@ -7487,7 +7526,7 @@
           Math.PI / 2;
         var tx = op.x + Math.cos(slotA) * 96;
         var ty = op.y + Math.sin(slotA) * 70;
-        var dx = tx - cl.x, dy = ty - cl.y;
+        var dx = wd(tx - cl.x), dy = wd(ty - cl.y);
         var dd = Math.hypot(dx, dy) || 1;
         cl.moving = dd > 16;
         if (cl.moving) {
@@ -7495,15 +7534,15 @@
           cl.x += (dx / dd) * step; cl.y += (dy / dd) * step;
           cl.walkT += dt * 11;
         }
-        cl.x = clamp(cl.x, 34, ARENA - 34);
-        cl.y = clamp(cl.y, 34, ARENA - 34);
+        cl.x = wrapPos(cl.x);
+        cl.y = wrapPos(cl.y);
         /* Mira natural do clone: alvo mais próximo dele, igual
            ao personagem principal (inimigo ou baú). */
         var ownerStats = cl.owner.stats;
         var ct = nearestAutoTarget(cl.x, cl.y,
           950 * ownerStats.rangeMul);
         if (ct) {
-          cl.aim = Math.atan2(ct.y - cl.y, ct.x - cl.x);
+          cl.aim = Math.atan2(wd(ct.y - cl.y), wd(ct.x - cl.x));
           cl.face = Math.cos(cl.aim) >= 0 ? 1 : -1;
         } else {
           cl.aim = op.aim; cl.face = op.face;
@@ -7514,7 +7553,7 @@
             : (cloneHero.weaponType === 'katana'
               ? 230 + cl.owner.weapons.blaster * 15 : 950))) *
           ownerStats.rangeMul;
-        var ctDist = ct ? Math.hypot(ct.x - cl.x, ct.y - cl.y) : Infinity;
+        var ctDist = ct ? Math.hypot(wd(ct.x - cl.x), wd(ct.y - cl.y)) : Infinity;
         if (ct && ctDist <= cloneRange && cl.shootCd <= 0) {
           cl.shootCd = Math.max(0.55,
             cloneHero.rate *
@@ -7565,8 +7604,8 @@
           p.walkT += dt * 11;
           if (mx !== 0) p.face = mx > 0 ? 1 : -1;
         }
-        p.x = clamp(p.x, 34, ARENA - 34);
-        p.y = clamp(p.y, 34, ARENA - 34);
+        p.x = wrapPos(p.x);
+        p.y = wrapPos(p.y);
         if (p.invuln > 0) p.invuln -= dt;
         if (G.invincT > 0) G.invincT = Math.max(0, G.invincT - dt);
         if (p.hurtFlash > 0) p.hurtFlash -= dt;
@@ -7594,7 +7633,7 @@
         if (h === G.localHero) G.autoTarget = autoTarget;
         var aimAngle = p.aim;
         if (autoTarget) {
-          aimAngle = Math.atan2(autoTarget.y - p.y, autoTarget.x - p.x);
+          aimAngle = Math.atan2(wd(autoTarget.y - p.y), wd(autoTarget.x - p.x));
           p.face = Math.cos(aimAngle) >= 0 ? 1 : -1;
         } else if (p.moving) {
           aimAngle = Math.atan2(my, mx);
@@ -7623,7 +7662,7 @@
                 ? 230 + G.weapons.blaster * 15 : 950))) *
             G.stats.rangeMul;
           var targetDist = autoTarget
-            ? Math.hypot(autoTarget.x - p.x, autoTarget.y - p.y) : Infinity;
+            ? Math.hypot(wd(autoTarget.x - p.x), wd(autoTarget.y - p.y)) : Infinity;
           /* O alvo é quem estiver mais perto (inimigo ou baú);
              basta entrar no alcance da arma para o tiro sair nele. */
           var shouldFire = !!autoTarget && targetDist <= shortRange;
@@ -7758,7 +7797,7 @@
               var hitR = oe.r + (orbMax ? 21 : 15);
               if (oe.orbCd <= 0 && dist2(ox, oy, oe.x, oe.y) < hitR * hitR) {
                 oe.orbCd = orbMax ? 0.3 : 0.38;
-                damageEnemy(oe, orbDmg, (oe.x - p.x) * 2.4, (oe.y - p.y) * 2.4,
+                damageEnemy(oe, orbDmg, (wd(oe.x - p.x)) * 2.4, (wd(oe.y - p.y)) * 2.4,
                   orbMax ? '#d9a441' : '#9a7fd4');
               }
             }
@@ -7930,13 +7969,14 @@
       updateGems(dt);
       updateFx(dt);
 
-      /* Câmera segue o jogador local (ou o parceiro, se ele caiu) */
+      /* Câmera cravada no jogador local (ou no parceiro, se ele
+         caiu de vez): o boneco fica SEMPRE no meio da tela e quem
+         se move é o mundo ao redor — sem atraso, sem borda. */
       var camTarget = G.localHero.permaDead && G.remoteHero &&
           !G.remoteHero.dead
         ? G.remoteHero.player : G.localHero.player;
-      var camK = 1 - Math.exp(-dt * 7);
-      cam.x += (camTarget.x - cam.x) * camK;
-      cam.y += (camTarget.y - cam.y) * camK;
+      cam.x = wrapPos(camTarget.x);
+      cam.y = wrapPos(camTarget.y);
       if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 26);
       if (G.bannerT > 0) {
         G.bannerT -= dt;
@@ -8009,12 +8049,12 @@
           e.y += e.vy * dt;
           e.kx *= Math.pow(0.0018, dt);
           e.ky *= Math.pow(0.0018, dt);
-          e.x = clamp(e.x, 26, ARENA - 26);
-          e.y = clamp(e.y, 26, ARENA - 26);
+          e.x = wrapPos(e.x);
+          e.y = wrapPos(e.y);
           continue;
         }
         var p = targetHero.player;
-        var dx = p.x - e.x, dy = p.y - e.y;
+        var dx = wd(p.x - e.x), dy = wd(p.y - e.y);
         var d = Math.hypot(dx, dy) || 1;
         /* Aura Congelante: lentidão + dano contínuo */
         var frostLvl = 0, frostHero = null;
@@ -8119,8 +8159,8 @@
         e.x += e.vx * dt;
         e.y += e.vy * dt;
         e.kx *= Math.pow(0.0018, dt); e.ky *= Math.pow(0.0018, dt);
-        e.x = clamp(e.x, 26, ARENA - 26);
-        e.y = clamp(e.y, 26, ARENA - 26);
+        e.x = wrapPos(e.x);
+        e.y = wrapPos(e.y);
 
         /* Contato com o herói perseguido */
         if (!frozen && !targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
@@ -8133,31 +8173,44 @@
          em horda grande, comparar todos com todos pesava demais
          no celular em partida longa. */
       var list = G.enemies;
+      /* Grade da separação também dá a volta: quem está do outro
+         lado da emenda é vizinho. Célula ~80, com número inteiro
+         de células no lado do mapa para o módulo fechar exato. */
+      var sepCells = Math.max(4, Math.round(ARENA / 80));
+      var sepCell = ARENA / sepCells;
       var sepGrid = {};
       for (i = 0; i < list.length; i++) {
-        var ge = list[i];
-        var gk = Math.floor(ge.x / 76) + ':' + Math.floor(ge.y / 76);
+        var ge = wrapEnt(list[i]);
+        var gk = Math.floor(ge.x / sepCell) + ':' + Math.floor(ge.y / sepCell);
         if (!sepGrid[gk]) sepGrid[gk] = [];
         sepGrid[gk].push(ge);
       }
       for (i = 0; i < list.length; i++) {
         var a = list[i];
-        var cx = Math.floor(a.x / 76), cy = Math.floor(a.y / 76);
+        var cx = Math.floor(wrapPos(a.x) / sepCell);
+        var cy = Math.floor(wrapPos(a.y) / sepCell);
         for (var gx2 = cx - 1; gx2 <= cx + 1; gx2++) {
           for (var gy2 = cy - 1; gy2 <= cy + 1; gy2++) {
-            var cell = sepGrid[gx2 + ':' + gy2];
+            var cell = sepGrid[((gx2 % sepCells) + sepCells) % sepCells + ':' +
+              ((gy2 % sepCells) + sepCells) % sepCells];
             if (!cell) continue;
             for (j = 0; j < cell.length; j++) {
               var b = cell[j];
               if (b === a || b.id <= a.id) continue;
-              var ddx = b.x - a.x, ddy = b.y - a.y;
+              var ddx = wd(b.x - a.x), ddy = wd(b.y - a.y);
               var sepR = a.r + b.r - 6;
               if (ddx > sepR || ddx < -sepR || ddy > sepR || ddy < -sepR) continue;
               var dd = ddx * ddx + ddy * ddy;
               if (dd > 0.01 && dd < sepR * sepR) {
                 var dist = Math.sqrt(dd), push = (sepR - dist) / dist * 0.32;
-                if (!a.boss && !(a.frozenT > 0)) { a.x -= ddx * push; a.y -= ddy * push; }
-                if (!b.boss && !(b.frozenT > 0)) { b.x += ddx * push; b.y += ddy * push; }
+                if (!a.boss && !(a.frozenT > 0)) {
+                  a.x = wrapPos(a.x - ddx * push);
+                  a.y = wrapPos(a.y - ddy * push);
+                }
+                if (!b.boss && !(b.frozenT > 0)) {
+                  b.x = wrapPos(b.x + ddx * push);
+                  b.y = wrapPos(b.y + ddy * push);
+                }
               }
             }
           }
@@ -8212,9 +8265,9 @@
       for (var j = 0; j < Math.min(10, near.length); j++) {
         var t = near[j].e;
         b.splashSet.push(t);
-        var d = Math.hypot(t.x - b.x, t.y - b.y) || 1;
+        var d = Math.hypot(wd(t.x - b.x), wd(t.y - b.y)) || 1;
         damageEnemy(t, b.dmg * 0.50,
-          ((t.x - b.x) / d) * 420, ((t.y - b.y) / d) * 420, '#d8c8ff');
+          ((wd(t.x - b.x)) / d) * 420, ((wd(t.y - b.y)) / d) * 420, '#d8c8ff');
       }
       if (near.length) {
         G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 138,
@@ -8233,10 +8286,16 @@
       }
       /* Grade de inimigos para colisão: projétil só testa quem
          está perto, não a horda inteira a cada quadro. */
+      /* Grade com volta no loop (célula ~100, número inteiro de
+         células por lado): tiro perto da emenda acerta o inimigo
+         do outro lado dela, sem testar a horda inteira. */
+      var gridCells = Math.max(4, Math.round(ARENA / 100));
+      var gridCell = ARENA / gridCells;
       var enemyGrid = {};
       for (var gi = 0; gi < G.enemies.length; gi++) {
-        var gen = G.enemies[gi];
-        var gkey = Math.floor(gen.x / 110) + ':' + Math.floor(gen.y / 110);
+        var gen = wrapEnt(G.enemies[gi]);
+        var gkey = Math.floor(gen.x / gridCell) + ':' +
+          Math.floor(gen.y / gridCell);
         if (!enemyGrid[gkey]) enemyGrid[gkey] = [];
         enemyGrid[gkey].push(gen);
       }
@@ -8272,7 +8331,7 @@
               b.ricochetTarget = null;
               b.age = Math.max(b.age, b.outTime || 0.55);
             } else if (b.ricochetTarget) {
-              var rWant = Math.atan2(rt.y - b.y, rt.x - b.x);
+              var rWant = Math.atan2(wd(rt.y - b.y), wd(rt.x - b.x));
               var rCur = Math.atan2(b.vy, b.vx);
               var rDiff = rWant - rCur;
               while (rDiff > Math.PI) rDiff -= Math.PI * 2;
@@ -8306,11 +8365,11 @@
             }
             var bp = (b.cloneHome && b.cloneHome.t > 0 &&
               G.clones.indexOf(b.cloneHome) >= 0) ? b.cloneHome : G.player;
-            var bd2 = Math.hypot(bp.x - b.x, bp.y - b.y) || 1;
+            var bd2 = Math.hypot(wd(bp.x - b.x), wd(bp.y - b.y)) || 1;
             var bspd = ((b.fastReturn ? 850 : 660) +
               (b.returnMul ? 80 : 0)) * G.stats.projSpeedMul;
-            b.vx = ((bp.x - b.x) / bd2) * bspd;
-            b.vy = ((bp.y - b.y) / bd2) * bspd;
+            b.vx = ((wd(bp.x - b.x)) / bd2) * bspd;
+            b.vy = ((wd(bp.y - b.y)) / bd2) * bspd;
             if (bd2 < 30) { G.bullets.splice(i, 1); continue; }
           }
         }
@@ -8319,7 +8378,7 @@
           /* Tiro dourado do Blaster nível 5 persegue o inimigo */
           var ht = nearestEnemy(b.x, b.y, 560);
           if (ht) {
-            var hwant = Math.atan2(ht.y - b.y, ht.x - b.x);
+            var hwant = Math.atan2(wd(ht.y - b.y), wd(ht.x - b.x));
             var hcur = Math.atan2(b.vy, b.vx);
             var hdiff = hwant - hcur;
             while (hdiff > Math.PI) hdiff -= Math.PI * 2;
@@ -8334,7 +8393,7 @@
             b.target = nearestEnemy(b.x, b.y, 720);
           }
           if (b.target) {
-            var want = Math.atan2(b.target.y - b.y, b.target.x - b.x);
+            var want = Math.atan2(wd(b.target.y - b.y), wd(b.target.x - b.x));
             var cur = Math.atan2(b.vy, b.vx);
             var diff = want - cur;
             while (diff > Math.PI) diff -= Math.PI * 2;
@@ -8350,10 +8409,10 @@
             });
           }
         }
-        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.x = wrapPos(b.x + b.vx * dt); b.y = wrapPos(b.y + b.vy * dt);
         G._ultDamage = !!b.ult;
         G._basicDamage = !!b.basic && !b.ult;
-        var remove = b.life <= 0 || b.x < 8 || b.x > ARENA - 8 || b.y < 8 || b.y > ARENA - 8;
+        var remove = b.life <= 0; /* sem parede: o tiro atravessa a emenda do loop */
         if (!remove) {
           /* Baús são quebráveis pelos tiros */
           for (var cj = G.crates.length - 1; cj >= 0; cj--) {
@@ -8383,10 +8442,13 @@
             }
           }
           var nearEnemies = [];
-          var bcx = Math.floor(b.x / 110), bcy = Math.floor(b.y / 110);
+          var bcx = Math.floor(wrapPos(b.x) / gridCell);
+          var bcy = Math.floor(wrapPos(b.y) / gridCell);
           for (var ngx = bcx - 1; ngx <= bcx + 1; ngx++) {
             for (var ngy = bcy - 1; ngy <= bcy + 1; ngy++) {
-              var ncell = enemyGrid[ngx + ':' + ngy];
+              var ncell = enemyGrid[
+                ((ngx % gridCells) + gridCells) % gridCells + ':' +
+                ((ngy % gridCells) + gridCells) % gridCells];
               if (ncell) {
                 for (var nci = 0; nci < ncell.length; nci++) {
                   nearEnemies.push(ncell[nci]);
@@ -8417,7 +8479,7 @@
                     x2: kNext.x, y2: kNext.y - 10,
                     life: 0.18, color: '#7fd8ff' });
                   burst(b.x, b.y, '#7fd8ff', 7, 180);
-                  var kAng = Math.atan2(kNext.y - b.y, kNext.x - b.x);
+                  var kAng = Math.atan2(wd(kNext.y - b.y), wd(kNext.x - b.x));
                   var kSpd = Math.max(780, Math.hypot(b.vx, b.vy));
                   b.vx = Math.cos(kAng) * kSpd;
                   b.vy = Math.sin(kAng) * kSpd;
@@ -8443,7 +8505,7 @@
                       x2: bNext.x, y2: bNext.y - 10,
                       life: 0.18, color: '#7fd8ff' });
                     burst(b.x, b.y, '#7fd8ff', 7, 180);
-                    var bAng = Math.atan2(bNext.y - b.y, bNext.x - b.x);
+                    var bAng = Math.atan2(wd(bNext.y - b.y), wd(bNext.x - b.x));
                     var bSpd = Math.max(460, Math.hypot(b.vx, b.vy));
                     b.vx = Math.cos(bAng) * bSpd;
                     b.vy = Math.sin(bAng) * bSpd;
@@ -8473,7 +8535,7 @@
                   var pullHome = (b.cloneHome && b.cloneHome.t > 0 &&
                     G.clones.indexOf(b.cloneHome) >= 0)
                     ? b.cloneHome : G.player;
-                  var pdx = pullHome.x - e.x, pdy = pullHome.y - e.y;
+                  var pdx = wd(pullHome.x - e.x), pdy = wd(pullHome.y - e.y);
                   var pd = Math.hypot(pdx, pdy) || 1;
                   if (pd > 140) {
                     var pullForce = b.pull * (e.elite ? 0.5 : 1);
@@ -8505,7 +8567,7 @@
                     b.ricochet--;
                     b.dmg *= 0.85;
                     b.life = Math.max(b.life, b.kind === 'gear' ? 1.6 : 0.75);
-                    var rAng = Math.atan2(rNext.y - b.y, rNext.x - b.x);
+                    var rAng = Math.atan2(wd(rNext.y - b.y), wd(rNext.x - b.x));
                     var rSpd = Math.max(b.kind === 'gear' ? 640 : 520, bl);
                     b.vx = Math.cos(rAng) * rSpd;
                     b.vy = Math.sin(rAng) * rSpd;
@@ -8515,7 +8577,7 @@
                       b.age = 0; b.returning = false; b.saw = 0;
                       b.ricochetTarget = rNext; b.ricochetT = 0;
                       b.outTime = Math.min(1.1, Math.max(b.outTime || 0.55,
-                        Math.hypot(rNext.x - b.x, rNext.y - b.y) / rSpd + 0.2));
+                        Math.hypot(wd(rNext.x - b.x), wd(rNext.y - b.y)) / rSpd + 0.2));
                     }
                     /* Efeito visível do ricochete em qualquer arma:
                        raio azul do ponto do acerto ao próximo alvo. */
@@ -8541,7 +8603,7 @@
                   if (nextE) {
                     b.bounces--;
                     b.life = Math.max(b.life, 0.9);
-                    var na2 = Math.atan2(nextE.y - b.y, nextE.x - b.x);
+                    var na2 = Math.atan2(wd(nextE.y - b.y), wd(nextE.x - b.x));
                     var nspd2 = 580 * G.stats.projSpeedMul;
                     b.vx = Math.cos(na2) * nspd2;
                     b.vy = Math.sin(na2) * nspd2;
@@ -8570,7 +8632,8 @@
       for (i = G.ebullets.length - 1; i >= 0; i--) {
         var eb = G.ebullets[i];
         eb.life -= dt;
-        eb.x += eb.vx * dt; eb.y += eb.vy * dt;
+        eb.x = wrapPos(eb.x + eb.vx * dt);
+        eb.y = wrapPos(eb.y + eb.vy * dt);
         var hitHero = null;
         for (var hi = 0; hi < G.heroes.length; hi++) {
           var hh = G.heroes[hi];
@@ -8592,7 +8655,7 @@
             withHero(hitHero, function () { hurtPlayer(eb.dmg); });
           }
           G.ebullets.splice(i, 1);
-        } else if (eb.life <= 0 || eb.x < 0 || eb.x > ARENA || eb.y < 0 || eb.y > ARENA) {
+        } else if (eb.life <= 0) {
           G.ebullets.splice(i, 1);
         }
       }
@@ -8645,7 +8708,7 @@
         var g = G.gems[i];
         g.t += dt * 5;
         g.age = (g.age || 0) + dt;
-        g.x += g.vx * dt; g.y += g.vy * dt;
+        g.x = wrapPos(g.x + g.vx * dt); g.y = wrapPos(g.y + g.vy * dt);
         g.vx *= Math.pow(0.02, dt); g.vy *= Math.pow(0.02, dt);
         /* Quem coleta é o herói vivo mais próximo: vida, escudo,
            experiência e ultimate vão para ele. Se os dois estão
@@ -8658,14 +8721,14 @@
         if (g.kind === 'xp' && g.magnetized) {
           /* Runa do baú: puxa TODAS as cristais do chão, de qualquer distância. */
           var mpull = 980;
-          g.x += ((p.x - g.x) / d) * mpull * dt;
-          g.y += ((p.y - g.y) / d) * mpull * dt;
+          g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * mpull * dt);
+          g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * mpull * dt);
         } else {
           var magnetR = g.kind === 'xp' ? hero.stats.magnet : 120;
           if (d2 < magnetR * magnetR) {
             var pull = 560 * (1 - d / (magnetR * 1.6)) + 190;
-            g.x += ((p.x - g.x) / d) * pull * dt;
-            g.y += ((p.y - g.y) / d) * pull * dt;
+            g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * pull * dt);
+            g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * pull * dt);
           }
         }
         /* Cristais de energia NUNCA somem com o tempo: só saem ao serem pegas. */
@@ -8727,13 +8790,15 @@
       for (i = G.particles.length - 1; i >= 0; i--) {
         var pt = G.particles[i];
         pt.life -= dt;
-        pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+        pt.x = wrapPos(pt.x + pt.vx * dt);
+        pt.y = wrapPos(pt.y + pt.vy * dt);
         pt.vx *= Math.pow(0.05, dt); pt.vy *= Math.pow(0.05, dt);
         if (pt.life <= 0) G.particles.splice(i, 1);
       }
       for (i = G.texts.length - 1; i >= 0; i--) {
         G.texts[i].life -= dt;
-        G.texts[i].y -= 46 * dt;
+        G.texts[i].y = wrapPos(G.texts[i].y - 46 * dt);
+        G.texts[i].x = wrapPos(G.texts[i].x);
         if (G.texts[i].life <= 0) G.texts.splice(i, 1);
       }
       for (i = G.bolts.length - 1; i >= 0; i--) {
@@ -9798,6 +9863,37 @@
       drawUltAura(h, now);
     }
 
+    /* Desembrulha o mundo perto da câmera para desenhar: cada
+       entidade vira a cópia equivalente mais perto do centro da
+       tela (camX + caminho mais curto do loop). É isso que faz a
+       emenda sumir — um cristal do outro lado do mapa aparece
+       colado em você quando você dá a volta — sem reescrever
+       nenhum desenho. A física continua toroidal (wd/dist2) e o
+       snapshot do multiplayer volta a embrulhar (mpW). */
+    function unwrapWorld(camX, camY) {
+      function un(o) {
+        if (!o) return;
+        o.x = camX + wd(o.x - camX);
+        o.y = camY + wd(o.y - camY);
+      }
+      (G.heroes || []).forEach(function (h) { un(h.player); });
+      ['enemies', 'bullets', 'ebullets', 'gems', 'crates',
+       'particles', 'texts', 'rings', 'meteors', 'slashes',
+       'hazards', 'mines', 'turrets', 'clones', 'acidPools'
+      ].forEach(function (k) {
+        (G[k] || []).forEach(un);
+      });
+      /* Segmentos (raios/feixes): a ponta final desembrulha em
+         relação à inicial, para a linha não cortar o mapa. */
+      ['bolts', 'beams'].forEach(function (k) {
+        (G[k] || []).forEach(function (o) {
+          o.x1 = camX + wd(o.x1 - camX);
+          o.y1 = camY + wd(o.y1 - camY);
+          o.x2 = o.x1 + wd(o.x2 - o.x1);
+          o.y2 = o.y1 + wd(o.y2 - o.y1);
+        });
+      });
+    }
     function render(now) {
       computeFxLevel();
       /* A câmera e o desenho sempre pelo herói LOCAL, mesmo se o
@@ -9843,28 +9939,28 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       if (!isFinite(p.x) || !isFinite(p.y)) { p.x = ARENA / 2; p.y = ARENA / 2; }
-      p.x = clamp(p.x, 34, ARENA - 34);
-      p.y = clamp(p.y, 34, ARENA - 34);
-      if (!isFinite(cam.x) || !isFinite(cam.y)) { cam.x = p.x; cam.y = p.y; }
-      /* Câmera nunca fica perdida longe do herói local (mapa
-         dobrado do multiplayer, reconexão, troca de tamanho):
-         se estiver longe demais, volta para cima do herói. */
-      if (G.mode === 'playing' &&
-          dist2(cam.x, cam.y, p.x, p.y) >
-            Math.pow(Math.max(view.vw, view.vh) * 1.5, 2)) {
-        cam.x = p.x; cam.y = p.y;
+      /* Herói local SEMPRE no meio da tela durante a partida (e
+         nas telas de escolha/pausa/fim): a câmera é a posição dele,
+         sem trava de borda — não há borda. Só o menu mantém o
+         passeio suave da câmera atrás dos cartões. Se o herói
+         local caiu de vez, a câmera centra no parceiro. */
+      var camHero = (G.localHero && G.localHero.permaDead &&
+          G.remoteHero && !G.remoteHero.dead)
+        ? G.remoteHero.player : p;
+      if (G.mode !== 'menu' && G.mode !== 'select') {
+        cam.x = wrapPos(camHero.x);
+        cam.y = wrapPos(camHero.y);
+      } else {
+        cam.x = wrapPos(cam.x);
+        cam.y = wrapPos(cam.y);
       }
-      cam.x = clamp(cam.x, 0, ARENA);
-      cam.y = clamp(cam.y, 0, ARENA);
       if (!isFinite(G.shake)) G.shake = 0;
       G.shake = clamp(G.shake, 0, 16);
       var shakeX = G.shake > 0 ? rand(-G.shake, G.shake) : 0;
       var shakeY = G.shake > 0 ? rand(-G.shake, G.shake) : 0;
-      var camX = clamp(cam.x, view.vw / 2 - 140, ARENA - view.vw / 2 + 140);
-      var camY = clamp(cam.y, view.vh / 2 - 140, ARENA - view.vh / 2 + 140);
-      if (view.vw > ARENA + 280) camX = ARENA / 2;
-      if (view.vh > ARENA + 280) camY = ARENA / 2;
+      var camX = cam.x, camY = cam.y;
       view.camX = camX; view.camY = camY;
+      unwrapWorld(camX, camY);
       var visL = camX - view.vw / 2 - 90, visR = camX + view.vw / 2 + 90;
       var visT = camY - view.vh / 2 - 90, visB = camY + view.vh / 2 + 90;
       function onScreen(x, y) { return x > visL && x < visR && y > visT && y < visB; }
@@ -9922,33 +10018,8 @@
       /* Sem decorações no chão: só os quadrados xadrez do padrão
          acima, para as cristais verdes de energia se destacarem. */
 
-      /* Muralhas da arena: pedra escura, ameias e filete de latão
-         (só desenhadas quando uma borda está perto da tela) */
-      if (visL < 80 || visR > ARENA - 80 || visT < 80 || visB > ARENA - 80) {
-      ctx.strokeStyle = '#0d1426';
-      ctx.lineWidth = 30;
-      ctx.strokeRect(0, 0, ARENA, ARENA);
-      ctx.strokeStyle = '#2c3c5e';
-      ctx.lineWidth = 20;
-      ctx.strokeRect(0, 0, ARENA, ARENA);
-      ctx.fillStyle = '#1a2742';
-      for (var wi = 40; wi < ARENA; wi += 80) {
-        if (wi > visL - 60 && wi < visR + 60) {
-          if (visT < 60) ctx.fillRect(wi - 17, -4, 34, 22);
-          if (visB > ARENA - 60) ctx.fillRect(wi - 17, ARENA - 18, 34, 22);
-        }
-        if (wi > visT - 60 && wi < visB + 60) {
-          if (visL < 60) ctx.fillRect(-4, wi - 17, 22, 34);
-          if (visR > ARENA - 60) ctx.fillRect(ARENA - 18, wi - 17, 22, 34);
-        }
-      }
-      ctx.strokeStyle = 'rgba(201,163,92,.8)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(16, 16, ARENA - 32, ARENA - 32);
-      ctx.strokeStyle = 'rgba(12,16,29,.9)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 24, ARENA - 48, ARENA - 48);
-      }
+      /* Sem muralha, sem porta de fim de mapa: o chão continua
+         para sempre e dá a volta no loop. */
 
       /* Cristais de energia VERDES (pedra azul) + recompensas do baú.
          Os cristais nunca somem com o tempo: só ao serem pegos.
@@ -10787,7 +10858,7 @@
          parceiro e o flash de dano. */
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
 
-      /* Parceiro longe (mapa dobrado): seta na borda da tela com o
+      /* Parceiro longe (pelo caminho mais curto do loop): seta na borda da tela com o
          nome dele, para os dois se encontrarem. */
       if (MP.active && G.remoteHero && G.mode !== 'over') {
         var rp = G.remoteHero.player;
@@ -10813,7 +10884,7 @@
           ctx.textAlign = 'center';
           ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
           var distTxt = charById(G.remoteHero.charId).name + ' · ' +
-            Math.round(Math.hypot(rp.x - p.x, rp.y - p.y) / 10) + 'm';
+            Math.round(Math.hypot(wd(rp.x - p.x), wd(rp.y - p.y)) / 10) + 'm';
           ctx.strokeText(distTxt, cxp, cyp + 36);
           ctx.fillStyle = '#9fc6d4';
           ctx.fillText(distTxt, cxp, cyp + 36);
@@ -10926,7 +10997,7 @@
       rankHideShare();
     }
     function startGame() {
-      /* Solo: mapa de 2600, um herói, sem rede. */
+      /* Solo: mapa em loop de 4000, um herói, sem rede. */
       MP.active = false;
       MP.started = false;
       ARENA = ARENA_SOLO;
@@ -12782,7 +12853,9 @@
       MP.lastSnapAt = Date.now();
       MP.lastInputAt = Date.now();
       MP.textQueue = []; MP.burstQueue = []; MP.sfxQueue = [];
-      /* Mapa multiplayer com o DOBRO do tamanho do solo. */
+      /* Mapa em loop da dupla: 4800 de lado, um pouco maior que
+         o solo para os dois terem espaço de se separar — e
+         andando reto um reencontra o outro pela volta. */
       ARENA = ARENA_MP;
       var hostChar = charById(hostCharId);
       var guestChar = charById(guestCharId);
@@ -12808,7 +12881,7 @@
       showGameScreen();
       mpHideWait();
       mpUpdateHud();
-      /* Mapa dobrado: canvas, DPR, zoom e câmera reajustados já no
+      /* Canvas, DPR, zoom e câmera reajustados já no
          início, com a câmera sobre o herói local — no notebook e
          no celular, anfitrião ou convidado. */
       resize(true);
@@ -12840,10 +12913,16 @@
       var f = Math.pow(10, dec || 0);
       return Math.round(v * f) / f;
     }
+    /* Posição enviada ao convidado: sempre embrulhada em
+       [0, ARENA), mesmo que na tela do anfitrião a entidade esteja
+       desembrulhada perto da câmera dele. O convidado desembrulha
+       perto da câmera DELE — cada um com o próprio herói no meio
+       da própria tela, no mesmo mundo em loop. */
+    function mpW(v) { return Math.round(wrapPos(v)); }
     function mpHeroSnap(h) {
       var p = h.player;
       return {
-        c: h.charId, x: Math.round(p.x), y: Math.round(p.y),
+        c: h.charId, x: mpW(p.x), y: mpW(p.y),
         hp: mpRound(p.hp, 1), mhp: p.maxHp, lv: p.level,
         xp: mpRound(p.xp, 1), xn: p.xpNext, face: p.face,
         aim: mpRound(p.aim, 3), mv: p.moving ? 1 : 0, wt: mpRound(p.walkT, 2),
@@ -12888,7 +12967,7 @@
           return e.boss || near(e.x, e.y, 1650);
         }), caps.enemies).slice(0, caps.enemies).map(function (e) {
           return [e.id, MP_ENEMY_ORDER.indexOf(e.type),
-            Math.round(e.x), Math.round(e.y),
+            mpW(e.x), mpW(e.y),
             Math.round(e.vx || 0), Math.round(e.vy || 0),
             Math.round(e.hp), Math.round(e.maxHp),
             e.elite ? 1 : 0, e.flash > 0 ? 1 : 0, mpRound(e.wob, 2),
@@ -12897,7 +12976,7 @@
         var bullets = byDist(G.bullets.filter(function (b) {
           return near(b.x, b.y, 1550);
         }), caps.bullets).slice(0, caps.bullets).map(function (b) {
-          return [Math.round(b.x), Math.round(b.y),
+          return [mpW(b.x), mpW(b.y),
             Math.round(b.vx), Math.round(b.vy),
             Math.max(0, MP_BULLET_ORDER.indexOf(b.kind)),
             mpRound(b.r, 1), b.color, mpRound(b.spin || 0, 2)];
@@ -12905,13 +12984,13 @@
         var ebullets = byDist(G.ebullets.filter(function (b) {
           return near(b.x, b.y, 1550);
         }), caps.ebullets).slice(0, caps.ebullets).map(function (b) {
-          return [Math.round(b.x), Math.round(b.y),
+          return [mpW(b.x), mpW(b.y),
             Math.round(b.vx), Math.round(b.vy), mpRound(b.r, 1)];
         });
         var gems = byDist(G.gems.filter(function (g) {
           return near(g.x, g.y, 1550);
         }), caps.gems).slice(0, caps.gems).map(function (g) {
-          return [Math.round(g.x), Math.round(g.y),
+          return [mpW(g.x), mpW(g.y),
             Math.max(0, MP_GEM_ORDER.indexOf(g.kind)), g.value];
         });
         payload = {
@@ -12922,53 +13001,53 @@
           heroes: [mpHeroSnap(G.heroes[0]), mpHeroSnap(G.heroes[1])],
           enemies: enemies, bullets: bullets, ebullets: ebullets, gems: gems,
           crates: G.crates.map(function (cr) {
-            return [cr.id, Math.round(cr.x), Math.round(cr.y),
+            return [cr.id, mpW(cr.x), mpW(cr.y),
               Math.round(cr.hp), Math.round(cr.maxHp), cr.flash > 0 ? 1 : 0];
           }),
           rings: G.rings.filter(function (r) { return near(r.x, r.y, 1550); })
             .slice(0, 24).map(function (r) {
-              return [Math.round(r.x), Math.round(r.y), Math.round(r.r),
+              return [mpW(r.x), mpW(r.y), Math.round(r.r),
                 Math.round(r.maxR), mpRound(r.life, 2), r.color];
             }),
           slashes: G.slashes.filter(function (sl) { return near(sl.x, sl.y, 1550); })
             .slice(0, 16).map(function (sl) {
-              return [Math.round(sl.x), Math.round(sl.y), mpRound(sl.a, 3),
+              return [mpW(sl.x), mpW(sl.y), mpRound(sl.a, 3),
                 Math.round(sl.r), mpRound(sl.life, 2), sl.color, sl.full ? 1 : 0];
             }),
           bolts: G.bolts.slice(0, 20).map(function (bo) {
-            return [Math.round(bo.x1), Math.round(bo.y1),
-              Math.round(bo.x2), Math.round(bo.y2),
+            return [mpW(bo.x1), mpW(bo.y1),
+              mpW(bo.x2), mpW(bo.y2),
               mpRound(bo.life, 2), bo.color || '#8b5cf6'];
           }),
           beams: G.beams.slice(0, 8).map(function (bm) {
-            return [Math.round(bm.x1), Math.round(bm.y1),
-              Math.round(bm.x2), Math.round(bm.y2),
+            return [mpW(bm.x1), mpW(bm.y1),
+              mpW(bm.x2), mpW(bm.y2),
               mpRound(bm.life, 2), bm.color, Math.round(bm.w || 34)];
           }),
           mines: (G.mines || []).filter(function (m) { return near(m.x, m.y, 1550); })
             .slice(0, 24).map(function (m) {
-              return [Math.round(m.x), Math.round(m.y), mpRound(m.arm, 2)];
+              return [mpW(m.x), mpW(m.y), mpRound(m.arm, 2)];
             }),
           turrets: (G.turrets || []).filter(function (t) { return near(t.x, t.y, 1550); })
             .slice(0, 12).map(function (t) {
-              return [Math.round(t.x), Math.round(t.y),
+              return [mpW(t.x), mpW(t.y),
                 mpRound(t.angle || 0, 3), mpRound(t.t, 2), mpRound(t.maxT || 1, 2)];
             }),
           clones: (G.clones || []).filter(function (c) { return near(c.x, c.y, 1550); })
             .slice(0, 12).map(function (c) {
-              return [Math.round(c.x), Math.round(c.y), c.charId,
+              return [mpW(c.x), mpW(c.y), c.charId,
                 c.face, mpRound(c.aim, 3), c.moving ? 1 : 0];
             }),
           meteors: G.meteors.filter(function (m) { return near(m.x, m.y, 1650); })
             .slice(0, 24).map(function (m) {
-              return [Math.round(m.x), Math.round(m.y),
+              return [mpW(m.x), mpW(m.y),
                 mpRound(m.t, 2), mpRound(m.maxT, 2), Math.round(m.r),
                 m.toy ? 1 : 0];
             }),
           hazards: (G.hazards || []).slice(0, 14).map(function (hz) {
             var code = hz.kind === 'line' ? 0 : (hz.kind === 'zone' ? 1
               : (hz.kind === 'teleport' ? 2 : 3));
-            return [code, Math.round(hz.x), Math.round(hz.y),
+            return [code, mpW(hz.x), mpW(hz.y),
               Math.round(hz.r || 0), mpRound(hz.t, 2),
               mpRound(hz.maxT || 1, 2), mpRound(hz.dx || 0, 3),
               mpRound(hz.dy || 0, 3), Math.round(hz.len || 0),
@@ -12977,7 +13056,7 @@
           acidPools: (G.acidPools || []).filter(function (pool) {
             return near(pool.x, pool.y, 1650);
           }).slice(0, 30).map(function (pool) {
-            return [Math.round(pool.x), Math.round(pool.y),
+            return [mpW(pool.x), mpW(pool.y),
               Math.round(pool.r), mpRound(pool.t, 2),
               mpRound(pool.maxT || ACID_POOL_LIFE, 2),
               mpRound(pool.seed || 0, 3)];
@@ -13013,8 +13092,9 @@
         /* Previsão local manda na tela; a posição do anfitrião só
            puxa com suavidade no mpGuestTick (sem saltos). */
         h._srvX = d.x; h._srvY = d.y;
-        var dx = d.x - p.x, dy = d.y - p.y;
-        if (d.dead || dx * dx + dy * dy > 260 * 260) { p.x = d.x; p.y = d.y; }
+        if (d.dead || dist2(p.x, p.y, d.x, d.y) > 260 * 260) {
+          p.x = d.x; p.y = d.y;
+        }
       } else {
         /* Parceiro: guarda o ALVO e uma velocidade suavizada
            (média móvel, limitada à velocidade do herói). A tela
@@ -13027,8 +13107,8 @@
           p.x = d.x; p.y = d.y;
           h._vx = 0; h._vy = 0;
         } else {
-          var ivx = (d.x - h._tx) / dtSnap;
-          var ivy = (d.y - h._ty) / dtSnap;
+          var ivx = wd(d.x - h._tx) / dtSnap;
+          var ivy = wd(d.y - h._ty) / dtSnap;
           /* Robô Evangelion: velocidade maior + dash do parceiro */
           var vmax = (d.spd || 260) *
             ((d.ua && d.ua[0] === 'blades') ? 4.4 : 1.35);
@@ -13151,8 +13231,8 @@
           mpSend({ k: 'choice_req', seq: srvChoiceSeq });
         }
       }
-      /* Câmera do convidado sempre sobre o herói dele no mapa
-         dobrado: se ficou longe (início, reconexão), volta já. */
+      /* Câmera do convidado sempre sobre o herói dele: se ficou
+         longe pelo loop (início, reconexão), volta já. */
       if (!isFinite(cam.x) || !isFinite(cam.y) ||
           dist2(cam.x, cam.y, G.localHero.player.x, G.localHero.player.y) >
             1500 * 1500) {
@@ -13212,12 +13292,14 @@
         return sl;
       });
       G.bolts = mpReuseList(G.bolts, d.bolts || [], function (bo, a) {
-        bo.x1 = a[0]; bo.y1 = a[1]; bo.x2 = a[2]; bo.y2 = a[3];
+        bo.x1 = a[0]; bo.y1 = a[1];
+        bo.x2 = a[0] + wd(a[2] - a[0]); bo.y2 = a[1] + wd(a[3] - a[1]);
         bo.life = a[4]; bo.color = a[5];
         return bo;
       });
       G.beams = mpReuseList(G.beams, d.beams || [], function (bm, a) {
-        bm.x1 = a[0]; bm.y1 = a[1]; bm.x2 = a[2]; bm.y2 = a[3];
+        bm.x1 = a[0]; bm.y1 = a[1];
+        bm.x2 = a[0] + wd(a[2] - a[0]); bm.y2 = a[1] + wd(a[3] - a[1]);
         bm.life = a[4]; bm.color = a[5]; bm.w = a[6] || 34;
         return bm;
       });
@@ -13349,8 +13431,8 @@
           /* Correção suave rumo à posição do anfitrião: só puxa
              o erro acumulado, sem brigar com a previsão local. */
           if (local._srvX !== undefined) {
-            var cdx = local._srvX - local.player.x;
-            var cdy = local._srvY - local.player.y;
+            var cdx = wd(local._srvX - local.player.x);
+            var cdy = wd(local._srvY - local.player.y);
             var cd2 = cdx * cdx + cdy * cdy;
             if (cd2 > 36) {
               var robotGuest = local.charId === 'rex' && !!local.ultActive;
@@ -13361,13 +13443,14 @@
               local.player.y += cdy * ck;
             }
           }
-          local.player.x = clamp(local.player.x, 34, ARENA - 34);
-          local.player.y = clamp(local.player.y, 34, ARENA - 34);
+          local.player.x = wrapPos(local.player.x);
+          local.player.y = wrapPos(local.player.y);
           var target = nearestAutoTarget(local.player.x, local.player.y, 950);
           G.autoTarget = target;
           if (target) {
             local.player.aim = Math.atan2(
-              target.y - local.player.y, target.x - local.player.x);
+              wd(target.y - local.player.y),
+              wd(target.x - local.player.x));
             local.player.face = Math.cos(local.player.aim) >= 0 ? 1 : -1;
           }
         }
@@ -13378,14 +13461,14 @@
              sem tremedeira, mesmo com jitter de rede. */
           var snapAge = (Date.now() - (remote._snapAt || Date.now())) / 1000;
           if (snapAge < 0.12) {
-            remote._tx += (remote._vx || 0) * dt;
-            remote._ty += (remote._vy || 0) * dt;
+            remote._tx = wrapPos(remote._tx + (remote._vx || 0) * dt);
+            remote._ty = wrapPos(remote._ty + (remote._vy || 0) * dt);
           }
           var rk = 1 - Math.exp(-dt * 14);
-          remote.player.x += (remote._tx - remote.player.x) * rk;
-          remote.player.y += (remote._ty - remote.player.y) * rk;
-          remote.player.x = clamp(remote.player.x, 34, ARENA - 34);
-          remote.player.y = clamp(remote.player.y, 34, ARENA - 34);
+          remote.player.x += wd(remote._tx - remote.player.x) * rk;
+          remote.player.y += wd(remote._ty - remote.player.y) * rk;
+          remote.player.x = wrapPos(remote.player.x);
+          remote.player.y = wrapPos(remote.player.y);
           if (remote._taim !== undefined) {
             var da = remote._taim - remote.player.aim;
             while (da > Math.PI) da -= Math.PI * 2;
@@ -13410,10 +13493,10 @@
         var ek = 1 - Math.exp(-dt * 18);
         G.enemies.forEach(function (e) {
           if (e._tx !== undefined) {
-            e._tx += (e.vx || 0) * dt;
-            e._ty += (e.vy || 0) * dt;
-            e.x += (e._tx - e.x) * ek;
-            e.y += (e._ty - e.y) * ek;
+            e._tx = wrapPos(e._tx + (e.vx || 0) * dt);
+            e._ty = wrapPos(e._ty + (e.vy || 0) * dt);
+            e.x += wd(e._tx - e.x) * ek;
+            e.y += wd(e._ty - e.y) * ek;
           }
           if (!(e.frozenT > 0)) e.wob += dt * 7;
           if (e.flash > 0) e.flash -= dt;
@@ -13421,28 +13504,35 @@
         var bk = 1 - Math.exp(-dt * 24);
         G.bullets.forEach(function (b) {
           if (b._tx !== undefined) {
-            b._tx += b.vx * dt; b._ty += b.vy * dt;
-            b.x += (b._tx - b.x) * bk;
-            b.y += (b._ty - b.y) * bk;
-          } else { b.x += b.vx * dt; b.y += b.vy * dt; }
+            b._tx = wrapPos(b._tx + b.vx * dt);
+            b._ty = wrapPos(b._ty + b.vy * dt);
+            b.x += wd(b._tx - b.x) * bk;
+            b.y += wd(b._ty - b.y) * bk;
+          } else {
+            b.x = wrapPos(b.x + b.vx * dt);
+            b.y = wrapPos(b.y + b.vy * dt);
+          }
           if (b.kind === 'blade' || b.kind === 'shuriken' ||
               b.kind === 'gear' || b.kind === 'kettle') b.spin = (b.spin || 0) + dt * 20;
         });
         G.ebullets.forEach(function (b) {
           if (b._tx !== undefined) {
-            b._tx += b.vx * dt; b._ty += b.vy * dt;
-            b.x += (b._tx - b.x) * bk;
-            b.y += (b._ty - b.y) * bk;
-          } else { b.x += b.vx * dt; b.y += b.vy * dt; }
+            b._tx = wrapPos(b._tx + b.vx * dt);
+            b._ty = wrapPos(b._ty + b.vy * dt);
+            b.x += wd(b._tx - b.x) * bk;
+            b.y += wd(b._ty - b.y) * bk;
+          } else {
+            b.x = wrapPos(b.x + b.vx * dt);
+            b.y = wrapPos(b.y + b.vy * dt);
+          }
         });
         G.gems.forEach(function (g) { g.t += dt * 5; });
         G.meteors.forEach(function (m) { if (m.t > 0) m.t -= dt; });
         updateFx(dt);
         var camTarget = local.permaDead && remote && !remote.dead
           ? remote.player : local.player;
-        var camK = 1 - Math.exp(-dt * 7);
-        cam.x += (camTarget.x - cam.x) * camK;
-        cam.y += (camTarget.y - cam.y) * camK;
+        cam.x = wrapPos(camTarget.x);
+        cam.y = wrapPos(camTarget.y);
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 26);
         if (G.bannerT > 0) {
           G.bannerT -= dt;
@@ -14698,8 +14788,8 @@
       G.heroes.forEach(function (h) {
         var hp4 = h.player;
         if (!isFinite(hp4.x) || !isFinite(hp4.y)) { hp4.x = ARENA / 2; hp4.y = ARENA / 2; }
-        hp4.x = clamp(hp4.x, 34, ARENA - 34);
-        hp4.y = clamp(hp4.y, 34, ARENA - 34);
+        hp4.x = wrapPos(hp4.x);
+        hp4.y = wrapPos(hp4.y);
         if (!isFinite(hp4.hp)) hp4.hp = hp4.maxHp;
       });
       if (!isFinite(cam.x) || !isFinite(cam.y)) { cam.x = p.x; cam.y = p.y; }
@@ -14757,8 +14847,8 @@
         ctx.stroke();
         var lp = G.localHero ? G.localHero.player : G.player;
         (G.heroes || []).forEach(function (h) {
-          var sx = (h.player.x - lp.x) * view.zoom + view.w / 2;
-          var sy = (h.player.y - lp.y) * view.zoom + view.h / 2;
+          var sx = (wd(h.player.x - lp.x)) * view.zoom + view.w / 2;
+          var sy = (wd(h.player.y - lp.y)) * view.zoom + view.h / 2;
           if (sx < -60 || sx > view.w + 60 ||
               sy < -60 || sy > view.h + 60) return;
           ctx.fillStyle = charById(h.charId).accent;
@@ -14849,13 +14939,14 @@
         }
         G.enemies.forEach(function (e) {
           e.wob += dt * 7;
-          var dx = G.player.x - e.x, dy = G.player.y - e.y;
+          var dx = wd(G.player.x - e.x), dy = wd(G.player.y - e.y);
           var d = Math.hypot(dx, dy) || 1;
           if (d > 320) { e.x += (dx / d) * e.speed * 0.55 * dt; e.y += (dy / d) * e.speed * 0.55 * dt; }
           else {
             e.x += (-dy / d) * 42 * dt;
             e.y += (dx / d) * 42 * dt;
           }
+          wrapEnt(e);
         });
         updateFx(dt);
         cam.x = G.player.x + Math.sin(menuT * 0.35) * 60;
