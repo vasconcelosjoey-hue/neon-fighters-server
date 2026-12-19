@@ -84,11 +84,18 @@ function cleanNumber(value, max) {
 }
 
 function rankingPayload() {
-  return rankingEntries
+  const sorted = rankingEntries
     .slice()
-    .sort((a, b) => b.score - a.score || b.kills - a.kills || b.phase - a.phase)
-    .slice(0, MAX_RANKING_ENTRIES)
-    .map((entry, index) => ({ position: index + 1, ...entry }));
+    .sort((a, b) => b.score - a.score || b.kills - a.kills || b.phase - a.phase);
+  const kept = [];
+  const counts = { solo: 0, multiplayer: 0 };
+  for (const entry of sorted) {
+    const mode = entry.mode === 'multiplayer' ? 'multiplayer' : 'solo';
+    if (counts[mode] >= MAX_RANKING_ENTRIES) continue;
+    counts[mode] += 1;
+    kept.push({ position: counts[mode], ...entry, mode });
+  }
+  return kept;
 }
 
 function sendJson(res, status, payload) {
@@ -268,9 +275,7 @@ const server = http.createServer((req, res) => {
         createdAt: new Date().toISOString(),
       };
       rankingEntries.push(entry);
-      rankingEntries = rankingPayload()
-        .slice(0, MAX_RANKING_ENTRIES)
-        .map(({ position, ...rest }) => rest);
+      rankingEntries = rankingPayload().map(({ position, ...rest }) => rest);
       saveRanking();
       sendJson(res, 201, { ok: true, entry, ranking: rankingPayload() });
     });

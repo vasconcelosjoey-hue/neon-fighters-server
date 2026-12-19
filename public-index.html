@@ -1189,7 +1189,19 @@
         text-align:center;
       }
       .rank-card .lead{margin-bottom:clamp(6px,1.4vh,10px)}
+      .rank-tabs{display:flex; flex:none; gap:8px; margin:0 0 clamp(6px,1.4vh,10px)}
+      .rank-tab{
+        flex:1; min-height:44px; padding:8px 10px; cursor:pointer;
+        font-family:"Cinzel",serif; font-weight:800; letter-spacing:1.6px;
+        font-size:clamp(13px,3.6vw,16px); color:var(--muted);
+        background:rgba(8,12,24,.66); border:2px solid #3c4f74; border-radius:10px;
+      }
+      .rank-tab.active{
+        color:#2a1500; border-color:#f4e5ba;
+        background:linear-gradient(180deg,#fdf0c2,#d9a441 62%,#9a6a1e);
+      }
       .rank-status{
+        flex:none;
         margin:0 0 clamp(6px,1.4vh,10px); min-height:1.45em;
         font-size:clamp(13px,min(3.6vw,2.6vh),16px); line-height:1.45;
         font-weight:700; color:var(--bone);
@@ -2314,7 +2326,11 @@
       <section class="overlay" id="rankOverlay" aria-label="Ranking online do NEON FIGHTERS">
         <div class="card rank-card">
           <h2>RANKING</h2>
-          <p class="lead">Até 100 resultados, da maior pontuação para a menor, em qualquer aparelho. O mesmo nome pode aparecer quantas vezes quiser: cada partida salva é um resultado próprio, sem substituir nenhum outro.</p>
+          <p class="lead">Rankings separados: quem joga sozinho e quem joga em dupla, até 100 resultados em cada um, da maior pontuação para a menor. O mesmo nome pode aparecer quantas vezes quiser: cada partida salva é um resultado próprio, sem substituir nenhum outro.</p>
+          <div class="rank-tabs" role="tablist" aria-label="Ranking solo ou multiplayer">
+            <button class="rank-tab active" id="rankTabSolo" type="button" role="tab" aria-selected="true">SOLO</button>
+            <button class="rank-tab" id="rankTabMp" type="button" role="tab" aria-selected="false">MULTIPLAYER</button>
+          </div>
           <p class="rank-status" id="rankStatus" aria-live="polite"></p>
           <div class="rank-list" id="rankList" role="list" aria-label="Ranking com até 100 nomes, da maior pontuação para a menor"></div>
           <div class="btn-row">
@@ -3132,13 +3148,21 @@
        vitória. A cada 40 segundos a fase sobe e a horda fica mais
        forte, para sempre — a graça é o ranking entre amigos.
        O equilíbrio é o contrário de overpower: o poder do jogador
-       tem teto (40 powerups com nível máximo próprio, com crescimento que
+       tem teto (41 powerups com nível máximo próprio, com crescimento que
        desacelera a cada nível), enquanto vida, dano e velocidade
        dos inimigos escalam sem teto e mais rápido que esse poder.
        Resultado: sempre chega a fase em que o herói cai e o
        resultado vai para o ranking. Chefes surgem a cada 3 fases,
        revezando os seis chefes, cada retorno mais forte. */
     var BOSS_EVERY = 3;
+    /* Ressuscitação em dupla: quem cai tem DOWN_TIME segundos para
+       o parceiro chegar perto do corpo; dentro do raio, são
+       REVIVE_CHANNEL segundos de contagem (o relógio da queda
+       pausa durante a contagem). Se o tempo acabar antes, o herói
+       caído não volta mais nesta partida. */
+    var DOWN_TIME = 30;
+    var REVIVE_CHANNEL = 5;
+    var REVIVE_RADIUS = 150;
     function endlessHpMul(phase) {
       var ph = Math.max(0, phase - 1);
       return (1 + ph * 0.58 + ph * ph * 0.055) *
@@ -3199,7 +3223,7 @@
     };
     var nextEntId = 1;
 
-    /* Os 40 powerups são definidos em POWERUPS, mais abaixo.
+    /* Os 41 powerups são definidos em POWERUPS, mais abaixo.
        A evolução do ataque básico é separada e também entra no
        sorteio uniforme, sem raridade nem peso por personagem. */
 
@@ -3257,7 +3281,7 @@
       return CHARACTERS[0];
     }
 
-    /* Ícones desenhados (SVG próprio) para os 40 powerups
+    /* Ícones desenhados (SVG próprio) para os 41 powerups
        e para as 6 armas principais. */
     var ICON_ART = {
       blaster:'<path d="M40 4l14 14-26 26-8-8z"/><path d="M20 36l8 8M14 42l8 8-6 10-10-6z" stroke="#fff" stroke-width="5"/><circle cx="18" cy="46" r="4" fill="#fff"/>',
@@ -3303,6 +3327,7 @@
       projspeed:'<path d="M4 16h28M4 32h36M4 48h24" stroke-width="7"/><path d="M38 20l18 12-18 12z"/>',
       duration:'<circle cx="32" cy="34" r="24" fill="none" stroke-width="6"/><path d="M32 20v15l11 7M24 4h16" stroke-width="6" fill="none"/>',
       executor:'<path d="M32 5c13 0 22 9 22 21 0 8-4 13-9 16v10H19V42c-5-3-9-8-9-16C10 14 19 5 32 5z"/><circle cx="23" cy="27" r="5" fill="#14102e"/><circle cx="41" cy="27" r="5" fill="#14102e"/><path d="M32 33l-3 6h6z" fill="#14102e"/><path d="M26 52v-6M32 52v-6M38 52v-6" stroke="#14102e" stroke-width="3"/>',
+      fatal:'<circle cx="32" cy="32" r="20" fill="none" stroke-width="5"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke-width="6"/><path d="M24 24l16 16M40 24L24 40" stroke="#fff" stroke-width="6"/>',
       critexplode:'<path d="M32 4l6 17 18-6-11 15 17 7-18 4 5 18-14-12-12 14 2-18-18-3 15-10L10 15l18 4z"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
       clone:'<circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="46" cy="22" r="9" opacity=".65"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".65"/>',
       knock:'<path d="M8 32h34M34 14l20 18-20 18z"/><path d="M8 14v36" stroke="#fff" stroke-width="6"/>',
@@ -4300,6 +4325,7 @@
           freezeChance: 0, freezeLvl: 0, burnChance: 0, burnLvl: 0,
           poisonChance: 0, poisonLvl: 0, critExplodeLvl: 0, furyLvl: 0,
           knockMul: 1, durationMul: 1, reviveCharges: 0, reviveUsed: 0,
+          fatalChance: 0,
           laserLvl: 0, mineLvl: 0, turretLvl: 0, cloneLvl: 0,
           collectR: 34
         },
@@ -4317,7 +4343,8 @@
         pendingLevels: 0, orbAngle: 0,
         powerTimers: { laser: 1.2, mine: 1.4, turret: 2.2, clone: 3.2 },
         repeatShots: [], regenShieldCd: 0,
-        dead: false, reviveT: 0,
+        dead: false, downT: 0, reviveProg: 0, permaDead: false,
+        choosing: false, _choices: null, _choiceSeq: -1,
         input: { x: 0, y: 0 }, isLocal: false
       };
     }
@@ -4350,7 +4377,9 @@
       var best = null, bd = Infinity;
       for (var i = 0; i < G.heroes.length; i++) {
         var h = G.heroes[i];
-        if (h.dead) continue;
+        /* Caído ou escolhendo powerups (inatingível): a horda e
+           os cristais vão para o parceiro que segue lutando. */
+        if (h.dead || h.choosing) continue;
         var d = dist2(x, y, h.player.x, h.player.y);
         if (d < bd) { bd = d; best = h; }
       }
@@ -4382,6 +4411,7 @@
         powerTimers: hero.powerTimers, repeatShots: hero.repeatShots,
         regenShieldCd: 0,
         heroes: [hero], localHero: hero, remoteHero: null, _ctx: hero,
+        mpMatch: false,
         enemies: [], bullets: [], ebullets: [], gems: [], particles: [],
         mines: [], turrets: [], clones: [],
         texts: [], bolts: [], rings: [], meteors: [], slashes: [], beams: [],
@@ -6117,6 +6147,27 @@
       var crit = !isUlt && !isDot && G.stats.critChance > 0 &&
         Math.random() < G.stats.critChance;
       if (crit) { dmg *= G.stats.critMul; color = '#ffffff'; }
+      /* Golpe Fatal (one-hit KO): só no ataque básico, nunca na
+         ultimate nem em dano contínuo. Inimigo comum e elite
+         caem de um golpe; chefe perde 4% da vida máxima em vez
+         de morrer, para nenhum chefe virar piada. */
+      var fatal = false;
+      if (isBasic && !isDot && G.stats.fatalChance > 0 &&
+          Math.random() < G.stats.fatalChance) {
+        fatal = true;
+        crit = false;
+        color = '#ff2e63';
+        if (e.boss) {
+          dmg += e.maxHp * 0.04;
+          floatText(e.x, e.y - e.r - 26, 'GOLPE FATAL!', '#ff2e63', true);
+        } else {
+          dmg = Math.max(dmg, e.hp);
+          floatText(e.x, e.y - e.r - 26, 'KO!', '#ff2e63', true);
+        }
+        burst(e.x, e.y, '#ff2e63', e.boss ? 30 : 20, 320);
+        G.rings.push({ x: e.x, y: e.y, r: 12, maxR: e.r + 46,
+          life: 0.32, color: '#ff2e63' });
+      }
       e.hp -= dmg;
       if (!e.boss) {
         var knock = isBasic ? G.stats.knockMul : 1;
@@ -6291,6 +6342,9 @@
 
     function hurtPlayer(dmg) {
       var p = G.player;
+      /* Escolhendo os 2 powerups no multiplayer: inatingível até
+         terminar de escolher, sem pausar a tela do parceiro. */
+      if (G._ctx && G._ctx.choosing) return;
       if (G.invincT > 0) return; /* invencível: nenhum dano passa */
       if (p.invuln > 0 || G.mode !== 'playing') return;
       if (G.stats.dodge > 0 && Math.random() < G.stats.dodge) {
@@ -6376,14 +6430,22 @@
           p.hp = 0;
           G.invincT = 0;
           if (MP.active && G.heroes.some(function (h) { return h !== hero && !h.dead; })) {
+            /* Caiu, mas não morreu de vez: o parceiro vivo tem
+               DOWN_TIME segundos para chegar perto do corpo e
+               ficar REVIVE_CHANNEL segundos ressuscitando. Se o
+               tempo acabar, não volta mais nesta partida. */
             hero.dead = true;
-            hero.reviveT = 12;
+            hero.permaDead = false;
+            hero.downT = DOWN_TIME;
+            hero.reviveProg = 0;
+            hero.choosing = false;
             p.moving = false;
             floatText(p.x, p.y - 44, charById(hero.charId).name + ' CAIU!', '#f2a7b3', true);
             burst(p.x, p.y, '#63c7d6', 34, 300);
-            if (MP.isHost) {
-              mpToast(charById(hero.charId).name + ' caiu! Renasce em 12 segundos se o parceiro sobreviver.');
-            }
+            showBanner(charById(hero.charId).name + ' CAIU!',
+              'Parceiro: chegue perto do corpo e fique ' + REVIVE_CHANNEL +
+              's para ressuscitar (' + DOWN_TIME + 's no relógio)', false);
+            AudioSys.gameOver();
           } else {
             gameOver();
           }
@@ -6411,13 +6473,14 @@
           (1 + Math.min(0.45, (p.level - 1) * 0.025)));
         G.pendingLevels++;
       }
-      if (G.pendingLevels > 0 && G.mode === 'playing') openLevelUp(G._ctx);
+      if (G.pendingLevels > 0 && G.mode === 'playing' &&
+          !(G._ctx && G._ctx.choosing)) openLevelUp(G._ctx);
     }
 
-    /* ---------------- Powerups (40) + evolução do básico ---------------- */
+    /* ---------------- Powerups (41) + evolução do básico ---------------- */
     /* Ao subir de nível aparecem 4 opções TOTALMENTE aleatórias,
        sem raridade, sem peso e sem ajuda por personagem. O jogador
-       escolhe 2. São 40 powerups; a evolução do ataque básico
+       escolhe 2. São 41 powerups; a evolução do ataque básico
        (níveis 1 a 5) é separada e entra no mesmo sorteio uniforme.
        Nenhum powerup altera dano/efeito da ultimate — Carga de
        ultimate só acelera o enchimento da barra. Exceção: o
@@ -6464,9 +6527,9 @@
          'Ataque básico 3% mais rápido.'],
         function (lvl) { G.stats.rateMul *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
       powerDef('speed', 'Velocidade', 5, '#57c46a', 'speed',
-        ['Anda 6% mais rápido.', 'Anda 5% mais rápido.', 'Anda 4% mais rápido.',
-         'Anda 3% mais rápido.', 'Anda 2% mais rápido.'],
-        function (lvl) { G.player.speed *= 1 + [0.06,0.05,0.04,0.03,0.02][lvl-1]; }),
+        ['Anda 7% mais rápido.', 'Anda 6% mais rápido.', 'Anda 5% mais rápido.',
+         'Anda 4% mais rápido.', '★ Anda 3% mais rápido.'],
+        function (lvl) { G.player.speed *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
       powerDef('hp', 'Vida máxima', 5, '#d98a97', 'hp',
         ['+18 de vida máxima e cura 18.', '+16 de vida máxima e cura 16.',
          '+14 de vida máxima e cura 14.', '+12 de vida máxima e cura 12.',
@@ -6634,6 +6697,19 @@
          '★ Bônus de execução sobe para +75%.'],
         function (lvl) {
           G.stats.executorBonus += [0.20,0.17,0.15,0.13,0.10][lvl-1];
+        }),
+      /* Golpe Fatal: chance de o ataque básico matar de um golpe
+         só (one-hit KO), diferente do Executor (bônus em quem já
+         está fraco) e da Fúria (dano com a própria vida baixa).
+         Chefe nunca morre de um golpe: perde 4% da vida máxima. */
+      powerDef('fatal', 'Golpe Fatal', 5, '#ff2e63', 'fatal',
+        ['1,5% de chance de matar o inimigo de um golpe só (one-hit KO). Chefe perde 4% da vida máxima.',
+         'Chance de one-hit KO sobe para 2,7%.',
+         'Chance de one-hit KO sobe para 3,8%.',
+         'Chance de one-hit KO sobe para 4,8%.',
+         '★ Chance de one-hit KO sobe para 5,7%.'],
+        function (lvl) {
+          G.stats.fatalChance += [0.015,0.012,0.011,0.010,0.009][lvl-1];
         }),
       powerDef('critexplode', 'Crítico explosivo', 5, '#ffd166', 'critexplode',
         'Críticos do ataque básico explodem em área.',
@@ -6851,49 +6927,58 @@
       if (lead) {
         var pending = MP.active && !MP.isHost
           ? (MP.guestPending || 1)
-          : ((MP.levelHero || G.localHero).pendingLevels || 1);
+          : (G.localHero.pendingLevels || 1);
         lead.textContent = choiceLeadText(pending);
       }
     }
 
     function openLevelUp(hero) {
       hero = hero || G._ctx || G.localHero;
-      selectedPicks = [];
+      if (!hero || hero.dead || hero.choosing) return;
+      if (hero === G.localHero) selectedPicks = [];
       withHero(hero, function () {
-        G.mode = 'levelup';
-        keys = {};
-        releaseFloatingStick();
+        /* Solo pausa como sempre. No multiplayer a batalha NÃO
+           pausa: quem evoluiu fica parado e inatingível até
+           escolher os 2 powerups, e o parceiro segue lutando e
+           se movimentando livremente na tela dele. */
+        if (!MP.active) G.mode = 'levelup';
+        hero.choosing = true;
         AudioSys.levelUp();
         burst(G.player.x, G.player.y, '#d9a441', 34, 300);
         G.rings.push({ x: G.player.x, y: G.player.y, r: 16, maxR: 130, life: 0.45, color: '#d9a441' });
-        currentChoices = pickUpgrades();
+        hero._choices = pickUpgrades();
+        if (hero === G.localHero) currentChoices = hero._choices;
       });
       choiceSession++;
       var session = choiceSession;
+      hero._choiceSeq = session;
       MP.levelHero = hero;
       MP.choiceSeq = session;
       var lead = document.querySelector('#levelOverlay .lead');
       if (MP.active && MP.isHost && hero !== G.localHero) {
+        /* A escolha é do parceiro, no aparelho dele: manda as
+           opções e avisa aqui sem travar a batalha. */
         mpSend({ k: 'levelup', seq: session,
           level: hero.player.level - hero.pendingLevels + 1,
           pending: hero.pendingLevels,
-          choices: choiceDescriptors(currentChoices) });
-        mpShowWait('NÍVEL DO PARCEIRO!',
-          charById(hero.charId).name + ' subiu de nível e está escolhendo 2 powerups. A batalha aguarda…',
-          null, null);
+          choices: choiceDescriptors(hero._choices) });
+        mpToast(charById(hero.charId).name +
+          ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
         needsRender = true;
         updateHUD(true);
         mpSendSnapshot(true);
         return;
       }
+      keys = {};
+      releaseFloatingStick();
       $('newLevelNum').textContent = hero.player.level - hero.pendingLevels + 1;
       if (lead) lead.textContent = choiceLeadText(hero.pendingLevels);
-      renderChoices(currentChoices, function (i) { chooseUpgrade(i, session); });
+      renderChoices(hero._choices, function (i) { chooseUpgrade(i, session); });
       $('levelOverlay').classList.add('show');
       choiceArmAt = performance.now() + 450;
       needsRender = true;
       if (MP.active && MP.isHost) {
-        mpSend({ k: 'wait_choice', name: charById(hero.charId).name });
+        mpSend({ k: 'partner_levelup', name: charById(hero.charId).name });
         mpSendSnapshot(true);
       }
       updateHUD(true);
@@ -6914,12 +6999,17 @@
         MP.guestChoiceSeq = -1;
         selectedPicks = [];
         $('levelOverlay').classList.remove('show');
-        mpShowWait('POWERUPS ESCOLHIDOS', 'Aplicando os seus 2 powerups…', null, null);
+        mpToast('Powerups escolhidos!');
         mpSend({ k: 'choose', seq: seq, picks: picks });
         return;
       }
-      if (G.mode !== 'levelup' || !currentChoices[i]) return;
-      if (session !== undefined && (session !== choiceSession || choiceHandled === session)) return;
+      if (!currentChoices[i]) return;
+      if (MP.active ? !G.localHero.choosing : G.mode !== 'levelup') return;
+      /* Sessão por herói: os dois podem evoluir ao mesmo tempo,
+         cada um escolhendo na sua tela sem travar o outro. */
+      if (session !== undefined &&
+          (session !== G.localHero._choiceSeq ||
+           choiceHandled === session)) return;
       selectedPicks.push(i);
       markChoiceSelected(i);
       AudioSys.click();
@@ -6930,39 +7020,42 @@
       applyUpgradeChoices(picks2);
     }
 
-    function applyUpgradeChoices(indexes) {
-      var hero = MP.levelHero || G.localHero;
+    function applyUpgradeChoices(indexes, hero) {
+      hero = hero || MP.levelHero || G.localHero;
+      var choices = hero._choices || currentChoices;
       var valid = [];
       (indexes || []).forEach(function (i) {
-        i = clamp(i | 0, 0, currentChoices.length - 1);
-        if (valid.indexOf(i) < 0 && currentChoices[i]) valid.push(i);
+        i = clamp(i | 0, 0, choices.length - 1);
+        if (valid.indexOf(i) < 0 && choices[i]) valid.push(i);
       });
       if (!valid.length) return;
       withHero(hero, function () {
-        valid.forEach(function (i) { currentChoices[i].apply(); });
+        valid.forEach(function (i) { choices[i].apply(); });
         hero.pendingLevels = Math.max(0, hero.pendingLevels - 1);
         G.pendingLevels = hero.pendingLevels;
       });
+      hero._choices = null;
       AudioSys.click();
-      $('levelOverlay').classList.remove('show');
-      mpHideWait();
-      if (hero.pendingLevels > 0) { openLevelUp(hero); return; }
-      var other = G.heroes.filter(function (h) {
-        return h !== hero && h.pendingLevels > 0;
-      })[0];
-      if (other) { openLevelUp(other); return; }
-      MP.levelHero = null;
-      G.mode = 'playing';
-      lastTs = 0;
-      needsRender = true;
-      AudioSys.ensureMusic();
-      G.heroes.forEach(function (h) {
-        h.player.invuln = Math.max(h.player.invuln, 0.6);
-      });
-      if (MP.active && MP.isHost) {
-        mpSend({ k: 'levelup_done' });
+      if (hero === G.localHero) $('levelOverlay').classList.remove('show');
+      /* Subiu mais de um nível de uma vez: escolhe de novo, ainda
+         inatingível, sem pausar o parceiro. */
+      if (hero.pendingLevels > 0 && !hero.dead) {
+        hero.choosing = false;
+        openLevelUp(hero);
+        return;
+      }
+      hero.choosing = false;
+      hero.player.invuln = Math.max(hero.player.invuln, 0.6);
+      if (MP.levelHero === hero) MP.levelHero = null;
+      if (!MP.active) {
+        G.mode = 'playing';
+        lastTs = 0;
+        AudioSys.ensureMusic();
+      } else if (MP.isHost) {
+        if (hero !== G.localHero) mpSend({ k: 'levelup_done' });
         mpSendSnapshot(true);
       }
+      needsRender = true;
       updateHUD(true);
     }
 
@@ -7525,24 +7618,60 @@
       G.heroes.forEach(function (h) {
         if (h.dead) {
           h.player.moving = false;
-          h.reviveT -= dt;
-          if (h.reviveT <= 0 && G.mode === 'playing') {
-            var partner = G.heroes.filter(function (o) { return o !== h && !o.dead; })[0];
-            if (partner) {
-              h.dead = false;
-              h.player.x = clamp(partner.player.x + 70, 34, ARENA - 34);
-              h.player.y = clamp(partner.player.y, 34, ARENA - 34);
-              h.player.hp = Math.round(h.player.maxHp * 0.5);
-              h.player.invuln = 2;
-              floatText(h.player.x, h.player.y - 44,
-                charById(h.charId).name + ' RENASCEU!', '#9fe8b0', true);
-              burst(h.player.x, h.player.y, '#57c46a', 30, 280);
-              AudioSys.heal();
-              if (MP.active && MP.isHost) {
-                mpToast(charById(h.charId).name + ' renasceu ao lado do parceiro!');
+          /* Ressuscitação pelo parceiro: dentro do raio do corpo
+             a contagem de REVIVE_CHANNEL segundos anda (e o
+             relógio da queda pausa); longe, o progresso recua
+             devagar e o relógio corre. Tempo esgotado = fora da
+             partida de vez, o parceiro segue sozinho. */
+          if (MP.active && !h.permaDead && G.mode === 'playing') {
+            var rescuer = G.heroes.filter(function (o) {
+              return o !== h && !o.dead;
+            })[0];
+            var nearBody = rescuer && !rescuer.choosing &&
+              dist2(h.player.x, h.player.y,
+                rescuer.player.x, rescuer.player.y) <=
+                REVIVE_RADIUS * REVIVE_RADIUS;
+            if (nearBody) {
+              h.reviveProg += dt;
+              if (h.reviveProg >= REVIVE_CHANNEL) {
+                h.dead = false;
+                h.downT = 0;
+                h.reviveProg = 0;
+                h.player.hp = Math.round(h.player.maxHp * 0.5);
+                h.player.invuln = 2;
+                floatText(h.player.x, h.player.y - 44,
+                  charById(h.charId).name + ' RESSUSCITOU!', '#9fe8b0', true);
+                burst(h.player.x, h.player.y, '#57c46a', 40, 320);
+                G.rings.push({ x: h.player.x, y: h.player.y, r: 16,
+                  maxR: 190, life: 0.5, color: '#9fe8b0' });
+                showBanner('RESSUSCITADO!',
+                  charById(h.charId).name + ' voltou para a batalha!', false);
+                AudioSys.heal();
+                AudioSys.phaseUp();
+                if (h.pendingLevels > 0) openLevelUp(h);
+              }
+            } else {
+              h.reviveProg = Math.max(0, h.reviveProg - dt * 0.5);
+              h.downT -= dt;
+              if (h.downT <= 0) {
+                h.downT = 0;
+                h.reviveProg = 0;
+                h.permaDead = true;
+                floatText(h.player.x, h.player.y - 44,
+                  charById(h.charId).name + ' NÃO VOLTOU…', '#f2a7b3', true);
+                burst(h.player.x, h.player.y, '#54688f', 26, 220);
+                showBanner(charById(h.charId).name + ' NÃO VOLTOU',
+                  'Fora da partida — sobreviva pelo ranking!', false);
+                AudioSys.gameOver();
               }
             }
           }
+          return;
+        }
+        if (h.choosing) {
+          /* Escolhendo os powerups: parado e inatingível; o
+             parceiro continua lutando sem pausa nenhuma. */
+          h.player.moving = false;
           return;
         }
         if (h === G.localHero) updateHero(h, dt, localVec.x, localVec.y);
@@ -7604,7 +7733,8 @@
       updateFx(dt);
 
       /* Câmera segue o jogador local (ou o parceiro, se ele caiu) */
-      var camTarget = G.localHero.dead && G.remoteHero && !G.remoteHero.dead
+      var camTarget = G.localHero.permaDead && G.remoteHero &&
+          !G.remoteHero.dead
         ? G.remoteHero.player : G.localHero.player;
       var camK = 1 - Math.exp(-dt * 7);
       cam.x += (camTarget.x - cam.x) * camK;
@@ -8323,7 +8453,7 @@
           }
         }
         /* Cristais de energia NUNCA somem com o tempo: só saem ao serem pegas. */
-        if (!hero.dead && d2 < (hero.stats.collectR || 34) * (hero.stats.collectR || 34)) {
+        if (!hero.dead && !hero.choosing && d2 < (hero.stats.collectR || 34) * (hero.stats.collectR || 34)) {
           G.gems.splice(i, 1);
           withHero(hero, function () {
             if (g.kind === 'heart') {
@@ -9035,11 +9165,109 @@
         ctx.font = '800 21px "Cinzel", serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-        var reviveTxt = 'RENASCE EM ' + Math.max(0, Math.ceil(h.reviveT)) + 's';
+        var reviveTxt = h.permaDead ? 'FORA DA PARTIDA'
+          : (h.reviveProg > 0
+            ? 'RESSUSCITANDO ' +
+              Math.max(0, Math.ceil(REVIVE_CHANNEL - h.reviveProg)) + 's'
+            : 'CAIU! ' + Math.max(0, Math.ceil(h.downT)) + 's');
         ctx.strokeText(reviveTxt, p.x, p.y - 128);
-        ctx.fillStyle = '#f2a7b3';
+        ctx.fillStyle = h.reviveProg > 0 ? '#9fe8b0' : '#f2a7b3';
         ctx.fillText(reviveTxt, p.x, p.y - 128);
       }
+    }
+    /* Corpo caído: círculo do raio de ressuscitação e arco da
+       contagem de 5 segundos enchendo ao redor do corpo. */
+    function drawDownedMarker(h, now) {
+      if (!h.dead || h.permaDead || G.mode === 'over') return;
+      var p = h.player;
+      var pulse = 0.5 + Math.sin(now * 0.008) * 0.18;
+      ctx.save();
+      ctx.fillStyle = 'rgba(99,199,214,' + (0.05 + pulse * 0.05) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, REVIVE_RADIUS, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(99,199,214,.55)';
+      ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+      ctx.lineDashOffset = -now * 0.04;
+      ctx.beginPath(); ctx.arc(p.x, p.y, REVIVE_RADIUS, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      if (h.reviveProg > 0) {
+        var frac = clamp(h.reviveProg / REVIVE_CHANNEL, 0, 1);
+        ctx.strokeStyle = '#9fe8b0'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, REVIVE_RADIUS - 12, -Math.PI / 2,
+          -Math.PI / 2 + frac * Math.PI * 2);
+        ctx.stroke();
+      }
+      /* Relógio da queda esvaziando sobre a cabeça */
+      var bw2 = 120, bx2 = p.x - bw2 / 2, by2 = p.y - 118;
+      ctx.fillStyle = 'rgba(5,8,15,.82)';
+      rr(bx2 - 2, by2 - 2, bw2 + 4, 13, 6); ctx.fill();
+      ctx.fillStyle = h.reviveProg > 0 ? '#57c46a' : '#d64550';
+      var tfrac = h.reviveProg > 0
+        ? clamp(h.reviveProg / REVIVE_CHANNEL, 0, 1)
+        : clamp(h.downT / DOWN_TIME, 0, 1);
+      if (tfrac > 0) { rr(bx2, by2, Math.max(5, bw2 * tfrac), 9, 4); ctx.fill(); }
+      ctx.restore();
+    }
+    /* Escolhendo powerups: anel dourado = inatingível agora. */
+    function drawChoosingAura(h, now) {
+      if (!h.choosing || h.dead || G.mode === 'over') return;
+      var p = h.player;
+      ctx.save();
+      ctx.fillStyle = 'rgba(217,164,65,.12)';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 4, 66, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,227,140,.9)'; ctx.lineWidth = 3.5;
+      ctx.setLineDash([10, 8]); ctx.lineDashOffset = -now * 0.03;
+      ctx.beginPath(); ctx.arc(p.x, p.y - 4, 62, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '800 16px "Cinzel", serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
+      ctx.strokeText('★ ESCOLHENDO…', p.x, p.y - 92);
+      ctx.fillStyle = '#ffe98a';
+      ctx.fillText('★ ESCOLHENDO…', p.x, p.y - 92);
+      ctx.restore();
+    }
+    /* Seta na borda da tela apontando para o parceiro fora da
+       vista: vermelha para o corpo caído (ressuscitar), azul
+       para o parceiro vivo quando você caiu. */
+    function drawPartnerArrow(now) {
+      if (!MP.active || !G.remoteHero || G.mode === 'over') return;
+      var target = null, label = '', color = '#63c7d6';
+      if (G.remoteHero.dead && !G.remoteHero.permaDead &&
+          !G.localHero.dead) {
+        target = G.remoteHero.player;
+        label = 'RESSUSCITE! ' +
+          Math.max(0, Math.ceil(G.remoteHero.downT)) + 's';
+        color = '#ff5c7a';
+      } else if (G.localHero.dead && !G.localHero.permaDead &&
+          !G.remoteHero.dead) {
+        target = G.remoteHero.player;
+        label = charById(G.remoteHero.charId).name;
+      } else return;
+      var left = view.camX - view.vw / 2, right = view.camX + view.vw / 2;
+      var top = view.camY - view.vh / 2, bottom = view.camY + view.vh / 2;
+      if (target.x > left + 60 && target.x < right - 60 &&
+          target.y > top + 60 && target.y < bottom - 60) return;
+      var ax = clamp(target.x, left + 86, right - 86);
+      var ay = clamp(target.y, top + 86, bottom - 86);
+      var ang = Math.atan2(target.y - ay, target.x - ax);
+      var bob = Math.sin(now * 0.01) * 6;
+      ax += Math.cos(ang) * bob; ay += Math.sin(ang) * bob;
+      ctx.save();
+      ctx.translate(ax, ay); ctx.rotate(ang);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(5,8,15,.9)'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(30, 0); ctx.lineTo(-14, -17); ctx.lineTo(-6, 0);
+      ctx.lineTo(-14, 17); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.font = '800 17px "Cinzel", serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(5,8,15,.92)';
+      ctx.strokeText(label, ax, ay - 30);
+      ctx.fillStyle = color;
+      ctx.fillText(label, ax, ay - 30);
+      ctx.restore();
     }
     /* Bolha do escudo de um herói */
     function drawShieldBubble(h) {
@@ -9348,6 +9576,8 @@
       }
       drawShieldBubble(h);
       drawInvincAura(h, now);
+      drawChoosingAura(h, now);
+      drawDownedMarker(h, now);
       drawHeroBars(h, true);
       drawUltAura(h, now);
     }
@@ -9938,12 +10168,15 @@
         }
         drawShieldBubble(G.localHero);
         drawInvincAura(G.localHero, now);
+        drawChoosingAura(G.localHero, now);
+        drawDownedMarker(G.localHero, now);
         drawHeroBars(G.localHero, MP.active);
       }
 
       drawUltAura(G.localHero, now);
       /* O parceiro, no mesmo mundo */
       if (MP.active && G.remoteHero) drawRemoteHero(G.remoteHero, now);
+      drawPartnerArrow(now);
 
       /* Cortes da katana / ultimate */
       G.slashes.forEach(function (sl) {
@@ -10684,6 +10917,8 @@
        Toque na tela, perda momentânea de foco, rotação, entrada ou
        saída de tela cheia e gestos do navegador nunca pausam. */
     function pauseGame() {
+      /* Escolhendo powerups a pausa não abre por cima da escolha. */
+      if ($('levelOverlay').classList.contains('show')) return;
       if (MP.active && !MP.isHost) { mpSend({ k: 'pause_req' }); return; }
       if (G.mode !== 'playing') return;
       G.mode = 'paused';
@@ -10732,6 +10967,8 @@
       releaseFloatingStick();
       $('quitOverlay').classList.remove('show');
       $('pauseOverlay').classList.remove('show');
+      $('levelOverlay').classList.remove('show');
+      if (G.localHero) G.localHero.choosing = false;
       burst(G.localHero.player.x, G.localHero.player.y, '#63c7d6', 60, 360);
       burst(G.localHero.player.x, G.localHero.player.y, '#c93a54', 40, 280);
       G.shake = 14;
@@ -10814,7 +11051,9 @@
       if (k === 'p') togglePause();
       if (k === 'm') toggleSound();
       if (k === 'f') toggleFullscreen();
-      if (G.mode === 'levelup' && (k === '1' || k === '2' || k === '3' || k === '4')) {
+      if ((G.mode === 'levelup' ||
+          $('levelOverlay').classList.contains('show')) &&
+          (k === '1' || k === '2' || k === '3' || k === '4')) {
         chooseUpgrade(parseInt(k, 10) - 1);
       }
       if (G.mode === 'select' && k >= '1' && k <= '6') {
@@ -11356,8 +11595,26 @@
       var sub = '';
       if (!mpSocketOpen()) sub = 'Desconectado — tentando reconectar…';
       else if (!MP.partnerPresent) sub = 'Parceiro desconectado — aguardando voltar…';
-      else if (G.remoteHero && G.remoteHero.dead) {
-        sub = remoteName + ' caiu — renasce em ' + Math.max(0, Math.ceil(G.remoteHero.reviveT)) + 's';
+      else if (G.localHero.dead && !G.localHero.permaDead) {
+        sub = G.localHero.reviveProg > 0
+          ? 'Ressuscitando… ' +
+            Math.max(0, Math.ceil(REVIVE_CHANNEL - G.localHero.reviveProg)) + 's'
+          : 'Você caiu! ' + remoteName + ' tem ' +
+            Math.max(0, Math.ceil(G.localHero.downT)) +
+            's para chegar perto e ressuscitar você';
+      } else if (G.localHero.permaDead) {
+        sub = 'Você está fora da partida — torcendo por ' + remoteName + '!';
+      } else if (G.remoteHero && G.remoteHero.permaDead) {
+        sub = remoteName + ' não voltou — você segue sozinho pelo ranking';
+      } else if (G.remoteHero && G.remoteHero.dead) {
+        sub = G.remoteHero.reviveProg > 0
+          ? 'Ressuscitando ' + remoteName + '… ' +
+            Math.max(0, Math.ceil(REVIVE_CHANNEL - G.remoteHero.reviveProg)) + 's'
+          : remoteName + ' caiu! Chegue perto do corpo e fique ' +
+            REVIVE_CHANNEL + 's (' +
+            Math.max(0, Math.ceil(G.remoteHero.downT)) + 's restantes)';
+      } else if (G.remoteHero && G.remoteHero.choosing) {
+        sub = remoteName + ' está escolhendo powerups (inatingível)';
       } else if (G.remoteHero) {
         sub = remoteName + ': ' + Math.max(0, Math.ceil(G.remoteHero.player.hp)) +
           '/' + G.remoteHero.player.maxHp + ' de vida' +
@@ -11745,7 +12002,12 @@
       MP.state = 'idle';
       MP.code = '';
       MP.partnerPresent = false;
-      if (G.mode === 'paused' || G.mode === 'levelup') {
+      if (G.localHero.dead) {
+        gameOver();
+      } else if (G.localHero.choosing) {
+        /* Sozinho agora: a escolha aberta pausa como no solo. */
+        G.mode = 'levelup';
+      } else if (G.mode === 'paused' || G.mode === 'levelup') {
         if (G.localHero.pendingLevels > 0) openLevelUp(G.localHero);
         else G.mode = 'playing';
       }
@@ -12071,11 +12333,15 @@
           break;
         case 'levelup':
           if (!MP.isHost) {
+            /* Evolução sem pausa: a batalha continua na tela do
+               parceiro; aqui só abre a escolha e o herói fica
+               parado e inatingível até escolher os 2. */
             MP.guestChoiceSeq = d.seq;
             MP.guestPending = d.pending || 1;
             selectedPicks = [];
             MP.waitingChoice = false;
-            G.mode = 'levelup';
+            if (G.localHero) G.localHero.choosing = true;
+            keys = {};
             releaseFloatingStick();
             $('newLevelNum').textContent = d.level;
             var lead = document.querySelector('#levelOverlay .lead');
@@ -12089,36 +12355,37 @@
           }
           break;
         case 'wait_choice':
+        case 'partner_levelup':
           if (!MP.isHost) {
-            MP.waitingChoice = true;
-            G.mode = 'levelup';
-            releaseFloatingStick();
-            mpShowWait('NÍVEL DO PARCEIRO!',
-              (d.name || 'O parceiro') +
-                ' subiu de nível e está escolhendo 2 powerups. A batalha aguarda…',
-              null, null);
+            /* O parceiro evoluiu: nada pausa aqui — ele fica
+               inatingível escolhendo e você segue lutando. */
+            MP.waitingChoice = false;
+            mpToast((d.name || 'O parceiro') +
+              ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
           }
           break;
         case 'choose':
-          if (MP.isHost && G.mode === 'levelup' &&
-              d.seq === MP.choiceSeq && MP.levelHero &&
-              MP.levelHero !== G.localHero) {
-            applyUpgradeChoices(Array.isArray(d.picks) ? d.picks : [d.i]);
+          if (MP.isHost && G.remoteHero && G.remoteHero.choosing &&
+              d.seq === G.remoteHero._choiceSeq) {
+            applyUpgradeChoices(Array.isArray(d.picks) ? d.picks : [d.i],
+              G.remoteHero);
           }
           break;
         case 'levelup_done':
           if (!MP.isHost) {
             MP.waitingChoice = false;
-            mpHideWait();
+            if (G.localHero) G.localHero.choosing = false;
             $('levelOverlay').classList.remove('show');
             if (G.mode === 'levelup') G.mode = 'playing';
-            lastTs = 0;
             needsRender = true;
           }
           break;
         case 'gameover':
           if (!MP.isHost) {
             G.mode = 'over';
+            $('levelOverlay').classList.remove('show');
+            if (G.localHero) G.localHero.choosing = false;
+            MP.guestChoiceSeq = -1;
             G.score = d.score; G.phase = d.phase;
             G.kills = d.kills; G.time = d.time;
             setOverTitle();
@@ -12233,6 +12500,7 @@
       MP.localCharId = selectedChar.id;
       MP.remoteCharId = isHost ? guestCharId : hostCharId;
       resetGame();
+      G.mpMatch = true;
       var cx = ARENA / 2, cy = ARENA / 2;
       var heroes = [makeHero(hostChar, cx - 95, cy), makeHero(guestChar, cx + 95, cy)];
       heroes[0].player.face = 1;
@@ -12299,7 +12567,9 @@
                h.ultActive.dashGraceT || 0), 2)]
           : null,
         iv: mpRound(h.invincT || 0, 2),
-        dead: h.dead ? 1 : 0, rv: mpRound(h.reviveT, 1),
+        dead: h.dead ? 1 : 0, rv: mpRound(h.downT, 1),
+        pd: h.permaDead ? 1 : 0, rp: mpRound(h.reviveProg || 0, 2),
+        ch: h.choosing ? 1 : 0,
         inv: mpRound(p.invuln, 2), hf: mpRound(p.hurtFlash, 2),
         spd: Math.round(p.speed), oa: mpRound(h.orbAngle, 3),
         wp: h.weapons, pl: h.powerLvls
@@ -12493,7 +12763,10 @@
         : null;
       h.invincT = d.iv || 0;
       h.dead = !!d.dead;
-      h.reviveT = d.rv;
+      h.downT = d.rv;
+      h.permaDead = !!d.pd;
+      h.reviveProg = d.rp || 0;
+      h.choosing = !!d.ch;
       h.orbAngle = d.oa;
       if (d.wp) h.weapons = d.wp;
       if (d.pl) h.powerLvls = d.pl;
@@ -12700,7 +12973,9 @@
         }
       });
       /* Modo do mundo manda nas telas do convidado. */
-      if (d.mode === 'playing') {
+      if (d.mode === 'playing' || d.mode === 'levelup') {
+        /* Evolução em dupla não pausa ninguém: 'levelup' no
+           estado é tratado como batalha normal. */
         if (G.mode !== 'playing') {
           $('pauseOverlay').classList.remove('show');
           $('overOverlay').classList.remove('show');
@@ -12715,8 +12990,6 @@
           $('pauseOverlay').classList.add('show');
           releaseFloatingStick();
         }
-      } else if (d.mode === 'levelup') {
-        if (G.mode === 'playing') G.mode = 'levelup';
       } else if (d.mode === 'over') {
         G.mode = 'over';
       }
@@ -12742,7 +13015,7 @@
         var local = G.localHero, remote = G.remoteHero;
         /* Previsão do próprio herói: responde ao dedo na hora e o
            estado do anfitrião corrige com suavidade. */
-        if (!local.dead) {
+        if (!local.dead && !local.choosing && MP.guestChoiceSeq < 0) {
           var vec = localInputVector();
           var mlen = Math.hypot(vec.x, vec.y);
           local.player.moving = mlen > 0.12;
@@ -12807,7 +13080,8 @@
           if (h.player.invuln > 0) h.player.invuln -= dt;
           if (h.invincT > 0) h.invincT = Math.max(0, h.invincT - dt);
           if (h.player.hurtFlash > 0) h.player.hurtFlash -= dt;
-          if (h.dead && h.reviveT > 0) h.reviveT -= dt;
+          if (h.dead && !h.permaDead && h.downT > 0 &&
+              !(h.reviveProg > 0)) h.downT -= dt;
           if (h.ultActive) {
             h.ultActive.t -= dt;
             h.ultActive.spin += dt;
@@ -12846,7 +13120,7 @@
         G.gems.forEach(function (g) { g.t += dt * 5; });
         G.meteors.forEach(function (m) { if (m.t > 0) m.t -= dt; });
         updateFx(dt);
-        var camTarget = local.dead && remote && !remote.dead
+        var camTarget = local.permaDead && remote && !remote.dead
           ? remote.player : local.player;
         var camK = 1 - Math.exp(-dt * 7);
         cam.x += (camTarget.x - cam.x) * camK;
@@ -13033,15 +13307,64 @@
        salvamento substitui outro resultado, mesmo com o mesmo
        nome — nem aqui, nem na mescla, nem na restauração. */
     var RANK_SEED = [
+      { name: 'JOEY', score: 2386862, kills: 11683, phase: 20,
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
+        date: '2026-12-18T17:12:38.400Z' },
+      { name: 'JOEY', score: 1695487, kills: 7094, phase: 25,
+        level: 0, time: 0, character: 'ERIC', mode: 'solo',
+        date: '2026-12-18T15:54:39.149Z' },
+      { name: 'JOEY', score: 1560302, kills: 6005, phase: 32,
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
+        date: '2026-12-19T17:14:32.153Z' },
+      { name: 'JOEY', score: 1505398, kills: 5411, phase: 29,
+        level: 0, time: 0, character: 'JOEY', mode: 'solo',
+        date: '2026-12-19T17:45:03.388Z' },
+      { name: 'JOEY', score: 1145356, kills: 4800, phase: 27,
+        level: 0, time: 0, character: 'ERIC', mode: 'solo',
+        date: '2026-12-19T12:00:17.441Z' },
       { name: 'JOEY', score: 1031281, kills: 6756, phase: 15,
-        level: 0, time: 0, character: 'MARJORY',
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
         date: '2026-12-17T15:00:00.000Z' },
       { name: 'JOEY', score: 1026922, kills: 5502, phase: 21,
-        level: 0, time: 0, character: 'MABELLY',
-        date: '2026-12-18T01:47:25.934Z' }
+        level: 0, time: 0, character: 'MABELLY', mode: 'solo',
+        date: '2026-12-18T01:47:25.934Z' },
+      { name: 'JOEY', score: 1022811, kills: 6132, phase: 17,
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
+        date: '2026-12-19T15:55:12.845Z' },
+      { name: 'JOEY', score: 989246, kills: 6122, phase: 16,
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
+        date: '2026-12-19T15:35:16.906Z' },
+      { name: 'CYANX', score: 886317, kills: 5371, phase: 17,
+        level: 0, time: 0, character: 'MARJORY', mode: 'solo',
+        date: '2026-12-18T13:35:44.937Z' },
+      { name: 'JOEY', score: 836172, kills: 3485, phase: 25,
+        level: 0, time: 0, character: 'PÂMELLA', mode: 'solo',
+        date: '2026-12-18T16:54:41.854Z' },
+      { name: 'CYANX', score: 641558, kills: 4103, phase: 17,
+        level: 0, time: 0, character: 'ERIC', mode: 'solo',
+        date: '2026-12-18T16:41:00.456Z' },
+      { name: 'JOEY', score: 634022, kills: 2618, phase: 28,
+        level: 0, time: 0, character: 'MABELLY', mode: 'solo',
+        date: '2026-12-19T11:23:57.725Z' },
+      { name: 'JOEY', score: 561143, kills: 2652, phase: 25,
+        level: 0, time: 0, character: 'PÂMELLA', mode: 'solo',
+        date: '2026-12-18T14:43:39.702Z' },
+      { name: 'JOEY', score: 459010, kills: 2665, phase: 18,
+        level: 0, time: 0, character: 'JOEY', mode: 'solo',
+        date: '2026-12-18T12:50:45.207Z' },
+      { name: 'JORYX', score: 368245, kills: 2762, phase: 15,
+        level: 0, time: 0, character: 'JOEY', mode: 'solo',
+        date: '2026-12-18T15:32:23.797Z' },
+      { name: 'JOEY', score: 167181, kills: 1752, phase: 10,
+        level: 0, time: 0, character: 'ERIC', mode: 'solo',
+        date: '2026-12-18T12:10:17.179Z' },
+      { name: 'EU', score: 108880, kills: 1489, phase: 8,
+        level: 0, time: 0, character: 'STELLA', mode: 'solo',
+        date: '2026-12-18T13:06:02.816Z' }
     ];
     var rankState = {
-      returnTo: 'menu', loading: false, loadPromise: null,
+      returnTo: 'menu', viewMode: 'solo',
+      loading: false, loadPromise: null,
       saving: false, pending: null, saved: false, savedKey: '',
       entries: null, seedRestoreTried: {}, known: [], restoreTried: {},
       shareFile: null, shareBlob: null, shareUrl: '',
@@ -13137,23 +13460,43 @@
         level: rankNum(raw.level != null ? raw.level : raw.nivel),
         time: rankNum(raw.time != null ? raw.time : (raw.tempo != null ? raw.tempo : raw.duration)),
         character: character || '—',
+        /* Ranking separado: resultado antigo sem modo é solo. */
+        mode: String(raw.mode || '').toLowerCase() === 'multiplayer'
+          ? 'multiplayer' : 'solo',
         date: raw.date || raw.createdAt || raw.created_at || raw.data || ''
       };
     }
     function rankSort(entries) {
       /* Prioridade da colocação: a pontuação, maior primeiro.
-         Abates e fase só desempatam pontuações iguais. */
-      return entries.slice().sort(function (a, b) {
+         Abates e fase só desempatam pontuações iguais. Guarda
+         até 100 resultados de CADA ranking (solo e multiplayer),
+         para um não empurrar o outro para fora da lista. */
+      var sorted = entries.slice().sort(function (a, b) {
         if (b.score !== a.score) return b.score - a.score;
         if (b.kills !== a.kills) return b.kills - a.kills;
         if (b.phase !== a.phase) return b.phase - a.phase;
         return String(a.date).localeCompare(String(b.date));
-      }).slice(0, RANK_LIMIT);
+      });
+      var counts = { solo: 0, multiplayer: 0 };
+      return sorted.filter(function (e) {
+        var m = e.mode === 'multiplayer' ? 'multiplayer' : 'solo';
+        counts[m]++;
+        return counts[m] <= RANK_LIMIT;
+      });
+    }
+    function rankModeEntries(entries, mode) {
+      return rankSort((entries || []).filter(function (e) {
+        return (e.mode === 'multiplayer' ? 'multiplayer' : 'solo') === mode;
+      }));
+    }
+    function rankModeLabel(mode) {
+      return mode === 'multiplayer' ? 'MULTIPLAYER' : 'SOLO';
     }
     function rankSignature(entry) {
       return rankUpperName(entry.name) + '|' + entry.score + '|' +
         entry.kills + '|' + entry.phase + '|' +
-        String(entry.character || '').toUpperCase();
+        String(entry.character || '').toUpperCase() + '|' +
+        (entry.mode === 'multiplayer' ? 'multiplayer' : 'solo');
     }
     /* Mescla a base permanente (RANK_SEED) com a lista do
        servidor: o que já foi salvo um dia nunca some da tela,
@@ -13191,7 +13534,7 @@
           name: entry.name, nickname: entry.name,
           score: entry.score, points: entry.score,
           kills: entry.kills, phase: entry.phase,
-          character: entry.character, mode: 'solo',
+          character: entry.character, mode: entry.mode || 'solo',
           time: entry.time, tempo: entry.time,
           level: entry.level, nivel: entry.level,
           date: entry.date, createdAt: entry.date
@@ -13236,7 +13579,7 @@
           name: entry.name, nickname: entry.name,
           score: entry.score, points: entry.score,
           kills: entry.kills, phase: entry.phase,
-          character: entry.character, mode: 'solo',
+          character: entry.character, mode: entry.mode || 'solo',
           time: entry.time, tempo: entry.time,
           level: entry.level, nivel: entry.level,
           date: entry.date, createdAt: entry.date
@@ -13285,7 +13628,9 @@
     }
     function rankKeyOf(entry) {
       return entry.id ? 'id:' + entry.id
-        : rankUpperName(entry.name) + '|' + entry.score + '|' + entry.character;
+        : rankUpperName(entry.name) + '|' + entry.score + '|' +
+          entry.character + '|' +
+          (entry.mode === 'multiplayer' ? 'multiplayer' : 'solo');
     }
     function rankRenderState(msg, kind, spin) {
       var list = $('rankList');
@@ -13295,6 +13640,36 @@
       box.innerHTML = (spin ? '<span><span class="mp-spin" aria-hidden="true"></span>' : '<span>') +
         String(msg).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
       list.appendChild(box);
+    }
+    function rankSyncTabs() {
+      var solo = rankState.viewMode !== 'multiplayer';
+      $('rankTabSolo').classList.toggle('active', solo);
+      $('rankTabSolo').setAttribute('aria-selected', solo ? 'true' : 'false');
+      $('rankTabMp').classList.toggle('active', !solo);
+      $('rankTabMp').setAttribute('aria-selected', solo ? 'false' : 'true');
+    }
+    function rankRenderCurrent(entries, offline) {
+      var mode = rankState.viewMode;
+      var list = rankModeEntries(entries, mode);
+      rankSyncTabs();
+      if (!list.length) {
+        rankSetStatus('rankStatus', offline
+          ? 'Servidor indisponível agora; mostrando o ranking permanente salvo no jogo.'
+          : '', offline ? 'wait' : '', false);
+        rankRenderState(mode === 'multiplayer'
+          ? 'O ranking multiplayer ainda está vazio. Jogue em dupla e seja a primeira pessoa a salvar um resultado!'
+          : 'O ranking solo ainda está vazio. Jogue uma partida e seja a primeira pessoa a salvar um resultado!',
+          '', false);
+        return;
+      }
+      rankSetStatus('rankStatus',
+        (offline ? 'Servidor indisponível agora; mostrando o ranking permanente. ' : '') +
+        (list.length === 1
+          ? '1 resultado salvo no ranking ' + rankModeLabel(mode) + '.'
+          : list.length + ' melhores resultados do ranking ' +
+            rankModeLabel(mode) + '.'),
+        offline ? 'wait' : 'ok', false);
+      rankRender(list);
     }
     function rankRender(entries) {
       var list = $('rankList');
@@ -13366,35 +13741,23 @@
       rankState.loadPromise = rankRequest('GET').then(function (data) {
         var entries = rankEntriesFrom(data);
         if (!entries) throw new Error('resposta inesperada do servidor');
+        rankState.offline = false;
         rankRestorePermanent(entries);
         entries = rankAbsorb(entries);
         rankState.entries = entries;
         if (!silent || $('rankOverlay').classList.contains('show')) {
-          if (!entries.length) {
-            rankSetStatus('rankStatus', '', '');
-            rankRenderState(
-              'O ranking ainda está vazio. Jogue uma partida e seja a primeira pessoa a salvar um resultado!',
-              '', false);
-          } else {
-            rankSetStatus('rankStatus',
-              entries.length === 1
-                ? '1 resultado salvo no ranking online.'
-                : entries.length + ' melhores resultados do ranking online.',
-              'ok', false);
-            rankRender(entries);
-          }
+          rankRenderCurrent(entries, false);
         }
         return entries;
       }).catch(function () {
         /* Servidor indisponível: o ranking permanente embutido no
            jogo continua visível — nunca aparece apagado. */
+        rankState.offline = true;
         var seedEntries = rankMergePermanent([]);
+        if (!rankState.entries) rankState.entries = seedEntries;
         if (!silent || $('rankOverlay').classList.contains('show')) {
           if (seedEntries.length) {
-            rankSetStatus('rankStatus',
-              'Servidor indisponível agora; mostrando o ranking permanente salvo no jogo.',
-              'wait', false);
-            rankRender(seedEntries);
+            rankRenderCurrent(seedEntries, true);
           } else {
             rankSetStatus('rankStatus',
               'Não foi possível carregar o ranking agora. Verifique a conexão e toque em ATUALIZAR.',
@@ -13415,6 +13778,10 @@
     }
     function openRanking(from) {
       rankState.returnTo = from === 'over' ? 'over' : 'menu';
+      if (rankState.returnTo === 'over' && rankState.pending) {
+        rankState.viewMode = rankState.pending.mode;
+      }
+      rankSyncTabs();
       /* Da tela inicial, o retorno é o menu principal; do fim de
          jogo, volta para a tela de resultado (salvar continua lá). */
       $('rankBackBtn').textContent = rankState.returnTo === 'over'
@@ -13453,7 +13820,8 @@
       var p = rankState.pending;
       return 'NEON FIGHTERS — ' + rankUpperName(name) +
         ' chegou até a fase ' + p.phase +
-        (position ? ' em ' + position + 'º lugar' : '') +
+        (position ? ' em ' + position + 'º lugar no ranking ' +
+          (p.mode === 'multiplayer' ? 'multiplayer' : 'solo') : '') +
         ' · ' + fmtNum(p.score) + ' pontos. Jogue também: ' + RANK_GAME_URL;
     }
     function rankShareCanFiles(file) {
@@ -13613,8 +13981,9 @@
       rankImgIcon(g, 'star', W / 2, 218, 13, GOLD);
 
       /* posição */
-      var pillText = position ? position + 'º LUGAR NO RANKING'
-        : 'RANKING ONLINE';
+      var pillText = position
+        ? position + 'º LUGAR · ' + rankModeLabel(p.mode)
+        : 'RANKING ' + rankModeLabel(p.mode);
       g.font = '800 ' + (pillText.length > 26 ? 36 : 46) + 'px ' + CINZEL;
       var pillW = Math.min(860, g.measureText(pillText).width + 150);
       var pillGrad = g.createLinearGradient(0, 244, 0, 320);
@@ -13779,7 +14148,7 @@
         phase: Math.max(1, Math.floor(G.phase) || 1),
         character: selectedChar.name,
         characterId: selectedChar.id,
-        mode: MP.active ? 'multiplayer' : 'solo',
+        mode: (MP.active || G.mpMatch) ? 'multiplayer' : 'solo',
         time: Math.max(0, Math.floor(G.time) || 0),
         level: G.localHero && G.localHero.player ? G.localHero.player.level : 1
       };
@@ -13807,12 +14176,16 @@
       input.disabled = false;
       btn.disabled = false;
       btn.textContent = 'SALVAR NO RANKING';
-      rankSetStatus('rankSaveStatus', '', '', false);
+      rankSetStatus('rankSaveStatus',
+        'Resultado do ranking ' +
+          rankModeLabel(rankState.pending.mode) + '.', '', false);
     }
     function rankPositionIn(entries) {
       if (!entries || !rankState.savedKey) return 0;
-      for (var i = 0; i < entries.length; i++) {
-        if (rankKeyOf(entries[i]) === rankState.savedKey) return i + 1;
+      var mode = rankState.pending ? rankState.pending.mode : 'solo';
+      var list = rankModeEntries(entries, mode);
+      for (var i = 0; i < list.length; i++) {
+        if (rankKeyOf(list[i]) === rankState.savedKey) return i + 1;
       }
       return 0;
     }
@@ -13859,13 +14232,17 @@
         rankState.saved = true;
         var entry = data && data.entry ? rankNormalizeEntry(data.entry) : null;
         rankState.savedKey = entry ? rankKeyOf(entry)
-          : name + '|' + payload.score + '|' + payload.character;
+          : name + '|' + payload.score + '|' + payload.character +
+            '|' + payload.mode;
+        rankState.viewMode = payload.mode;
         btn.textContent = 'SALVO ✓';
         btn.disabled = true;
         input.disabled = true;
         $('rankSaveBox').classList.add('saved');
         var entries = rankEntriesFrom(data);
-        var position = rankNum(data && (data.rank != null ? data.rank : data.position));
+        /* A posição que vale é dentro do ranking do modo jogado
+           (solo ou multiplayer), não a geral do servidor. */
+        var position = 0;
         if (!entries && entry) {
           /* Sem lista na resposta: o resultado salvo entra na
              união da sessão para nunca ser perdido nem trocado. */
@@ -13879,11 +14256,12 @@
              está na lista ordenada, a posição dela prevalece. */
           var sortedPosition = rankPositionIn(entries);
           if (sortedPosition) position = sortedPosition;
-          if ($('rankOverlay').classList.contains('show')) rankRender(entries);
+          if ($('rankOverlay').classList.contains('show')) rankRenderCurrent(entries, false);
         }
         rankSetStatus('rankSaveStatus',
-          position ? '✓ ' + position + 'º lugar no ranking'
-            : '✓ Salvo no ranking',
+          position ? '✓ ' + position + 'º lugar no ranking ' +
+              rankModeLabel(payload.mode)
+            : '✓ Salvo no ranking ' + rankModeLabel(payload.mode),
           'ok', false);
         rankShowShare(name, position);
         try { AudioSys.click(); } catch (err) { /* ignora */ }
@@ -13894,7 +14272,8 @@
             var pos = rankPositionIn(fresh);
             if (pos) {
               rankSetStatus('rankSaveStatus',
-                '✓ ' + pos + 'º lugar no ranking', 'ok', false);
+                '✓ ' + pos + 'º lugar no ranking ' +
+                  rankModeLabel(payload.mode), 'ok', false);
               if ($('rankShareBox').classList.contains('show') &&
                   !rankState.shareUsed) {
                 rankShowShare(name, pos);
@@ -13911,6 +14290,18 @@
           'Sem conexão. Tente de novo.', 'err', false);
       });
     }
+    bindTap($('rankTabSolo'), function () {
+      rankState.viewMode = 'solo';
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+      rankRenderCurrent(rankState.entries || rankMergePermanent([]),
+        !!rankState.offline);
+    });
+    bindTap($('rankTabMp'), function () {
+      rankState.viewMode = 'multiplayer';
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+      rankRenderCurrent(rankState.entries || rankMergePermanent([]),
+        !!rankState.offline);
+    });
     bindTap($('rankingBtn'), function () { openRanking('menu'); });
     bindTap($('rankingBtnOver'), function () { openRanking('over'); });
     bindTap($('rankBackBtn'), closeRanking);
