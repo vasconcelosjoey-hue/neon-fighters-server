@@ -2053,6 +2053,19 @@
       .stick.show{transition:opacity .07s ease}
       .stick .knob{will-change:transform; opacity:.94}
       @media (prefers-reduced-motion:reduce){ .stick,.stick.show{transition:none} }
+
+      /* Rodapé da tela inicial: crédito do criador, sempre visível
+         sem empurrar título nem menu para fora da tela. */
+      #menuOverlay{padding-bottom:max(34px, calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px) + 30px))}
+      .arcade-creator{
+        position:absolute; z-index:2; left:12px; right:12px;
+        bottom:max(8px, calc(env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px)));
+        margin:0; text-align:center; pointer-events:none;
+        font-family:"Cinzel",serif; font-weight:700;
+        font-size:clamp(11px,min(3.4vw,2dvh),14px); line-height:1.25;
+        letter-spacing:.08em; color:#cdbb8d;
+        text-shadow:0 2px 0 #000, 0 0 14px rgba(0,0,0,.85);
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -2145,6 +2158,7 @@
           </nav>
           <p class="arcade-credit">FASES SEM FIM · SOBREVIVA PELO RANKING</p>
         </div>
+        <footer class="arcade-creator">Jogo criado por Joey Vasconcelos</footer>
       </section>
 
       <!-- Transição ao iniciar -->
@@ -3213,9 +3227,17 @@
       connectPhase: '',
       seq: 0, lastSnapSeq: -1, snapT: 0, inputT: 0,
       lastSnapAt: 0, lastInputAt: 0, staleWarned: false,
-      levelHero: null,      /* herói escolhendo melhoria agora (anfitrião) */
-      choiceSeq: 0,         /* identifica cada escolha de melhoria */
-      guestChoiceSeq: -1,
+      /* Escolha de powerups é INDEPENDENTE por jogador: cada herói
+         guarda as próprias opções/sessão (_choices/_choiceSeq) e a
+         tela deste aparelho guarda só a escolha local. Nada aqui
+         aponta para "o herói da vez" — era isso que fazia o
+         anfitrião aplicar os 2 picks dele no parceiro e depois
+         escolher mais 2 na mesma tela. */
+      guestChoiceSeq: -1,       /* sessão aberta NESTE aparelho (convidado) */
+      guestChoiceHandledSeq: -1,/* última sessão já enviada ao anfitrião */
+      guestChoiceSnapSeq: -1,   /* snapshot do anfitrião ao abrir a escolha */
+      guestChoiceRequestAt: 0,  /* trava anti-spam do pedido de reenvio */
+      guestPending: 0,
       waitingChoice: false,
       bannerSeq: 0, banner: null, lastBannerSeq: 0,
       textQueue: [], burstQueue: [], sfxQueue: [],
@@ -4344,6 +4366,8 @@
         powerTimers: { laser: 1.2, mine: 1.4, turret: 2.2, clone: 3.2 },
         repeatShots: [], regenShieldCd: 0,
         dead: false, downT: 0, reviveProg: 0, permaDead: false,
+        /* Escolha própria deste herói: opções e sessão só dele,
+           nunca compartilhadas com o parceiro. */
         choosing: false, _choices: null, _choiceSeq: -1,
         input: { x: 0, y: 0 }, isLocal: false
       };
@@ -4378,12 +4402,16 @@
       for (var i = 0; i < G.heroes.length; i++) {
         var h = G.heroes[i];
         /* Caído ou escolhendo powerups (inatingível): a horda e
-           os cristais vão para o parceiro que segue lutando. */
+           os cristais vão para o parceiro que segue lutando. Se
+           NINGUÉM está lutando (os dois escolhendo, por exemplo),
+           devolve null: a horda espera sem amontoar em cima de
+           quem está escolhendo — antes caía no herói local e a
+           tela voltava cercada de inimigos. */
         if (h.dead || h.choosing) continue;
         var d = dist2(x, y, h.player.x, h.player.y);
         if (d < bd) { bd = d; best = h; }
       }
-      return best || G.localHero;
+      return best;
     }
     function randomLivingHero() {
       var alive = livingHeroes();
@@ -6439,6 +6467,9 @@
             hero.downT = DOWN_TIME;
             hero.reviveProg = 0;
             hero.choosing = false;
+            hero._choices = null;
+            hero._choiceSeq = -1;
+            if (hero === G.localHero) clearLocalChoiceUI();
             p.moving = false;
             floatText(p.x, p.y - 44, charById(hero.charId).name + ' CAIU!', '#f2a7b3', true);
             burst(p.x, p.y, '#63c7d6', 34, 300);
@@ -6841,10 +6872,17 @@
       return picks;
     }
 
+    /* Estado da tela de escolha DESTE aparelho — e só dele.
+       currentChoices/selectedPicks/localChoiceSeq pertencem ao
+       jogador local; a escolha do parceiro vive em
+       remoteHero._choices/_choiceSeq no anfitrião e nunca toca
+       nestas variáveis. É essa separação que impede escolher
+       4 powerups numa tela só ou escolher pelo amigo. */
     var currentChoices = [];
     var selectedPicks = [];
-    var choiceSession = 0;
-    var choiceHandled = -1;
+    var choiceSession = 0;      /* gerador de sessões (anfitrião/solo) */
+    var localChoiceSeq = -1;    /* sessão aberta nesta tela */
+    var localChoiceHandledSeq = -1;
     var choiceArmAt = 0;
     function choiceLeadText(pending) {
       var base = selectedPicks.length >= 1
@@ -6932,131 +6970,228 @@
       }
     }
 
+    /* Fecha/limpa somente a escolha desta tela. Não mexe no
+       parceiro: se ele ainda está escolhendo no aparelho dele,
+       a sessão dele continua intacta. */
+    function clearLocalChoiceUI() {
+      selectedPicks = [];
+      currentChoices = [];
+      localChoiceSeq = -1;
+      MP.guestChoiceSeq = -1;
+      $('levelOverlay').classList.remove('show');
+    }
+    /* Abre a escolha do jogador local (anfitrião, convidado ou
+       solo). Os botões nascem amarrados a ESTA sessão: um toque
+       atrasado de uma tela antiga não escolhe na tela nova. */
+    function showLocalChoices(seq, level, pending, choices) {
+      selectedPicks = [];
+      currentChoices = (choices || []).slice(0, 4);
+      localChoiceSeq = seq;
+      keys = {};
+      releaseFloatingStick();
+      $('newLevelNum').textContent = level;
+      var lead = document.querySelector('#levelOverlay .lead');
+      if (lead) lead.textContent = choiceLeadText(pending || 1);
+      renderChoices(currentChoices, function (i) {
+        chooseUpgrade(i, seq);
+      });
+      $('levelOverlay').classList.add('show');
+      choiceArmAt = performance.now() + 450;
+      needsRender = true;
+    }
+    /* Manda (ou remanda, sem sortear de novo) as opções do
+       parceiro para o aparelho dele. Nunca abre nem altera a
+       tela de escolha do anfitrião. */
+    function sendRemoteLevelUp(hero) {
+      if (!MP.active || !MP.isHost || !hero ||
+          hero === G.localHero || !hero.choosing || !hero._choices) {
+        return false;
+      }
+      return mpSend({ k: 'levelup', seq: hero._choiceSeq,
+        snapSeq: MP.seq,
+        level: hero.player.level - hero.pendingLevels + 1,
+        pending: hero.pendingLevels,
+        choices: choiceDescriptors(hero._choices) });
+    }
+    /* Volta da escolha sem tomar dano de graça: 3 segundos de
+       invencibilidade (barra amarela sobre a cabeça) E uma onda
+       que empurra e desacelera quem amontoou ao redor enquanto
+       escolhia. Sem dano na onda — é respiro, não powerup. */
+    function grantLevelUpProtection(hero) {
+      var p = hero.player;
+      hero.invincT = Math.max(hero.invincT || 0, 3);
+      if (G._ctx === hero) G.invincT = Math.max(G.invincT || 0, 3);
+      p.invuln = Math.max(p.invuln || 0, 0.6);
+      var radius = 370;
+      G.enemies.forEach(function (e) {
+        if (!e || e.dead || e.hp <= 0) return;
+        var dx = e.x - p.x, dy = e.y - p.y;
+        var d = Math.hypot(dx, dy);
+        var reach = radius + e.r;
+        if (d >= reach) return;
+        var ux = d > 1 ? dx / d : (Math.random() < 0.5 ? -1 : 1);
+        var uy = d > 1 ? dy / d : 0;
+        var fall = clamp(1 - d / reach, 0, 1);
+        var push = e.boss ? 110 : 300 + 430 * fall;
+        e.kx += ux * push;
+        e.ky += uy * push;
+        e.touchCd = Math.max(e.touchCd || 0, 0.9);
+        if (!e.boss) {
+          e.slowT = Math.max(e.slowT || 0, 0.65);
+          e.slowFactor = Math.min(e.slowFactor || 0.62, 0.45);
+        }
+      });
+      G.rings.push({ x: p.x, y: p.y, r: 24, maxR: radius,
+        life: 0.55, color: '#ffe98a' });
+      burst(p.x, p.y, '#ffe98a', 36, 360);
+      floatText(p.x, p.y - 46, '★ INVENCÍVEL 3s!', '#fff3b0', true);
+    }
+
     function openLevelUp(hero) {
       hero = hero || G._ctx || G.localHero;
-      if (!hero || hero.dead || hero.choosing) return;
-      if (hero === G.localHero) selectedPicks = [];
+      if (!hero || hero.dead || hero.choosing ||
+          hero.pendingLevels <= 0) return false;
+      var session = ++choiceSession;
       withHero(hero, function () {
         /* Solo pausa como sempre. No multiplayer a batalha NÃO
            pausa: quem evoluiu fica parado e inatingível até
            escolher os 2 powerups, e o parceiro segue lutando e
-           se movimentando livremente na tela dele. */
+           se movimentando livremente na tela dele. Os dois podem
+           estar escolhendo ao mesmo tempo, cada um com as suas
+           opções e a sua sessão. */
         if (!MP.active) G.mode = 'levelup';
+        G.pendingLevels = hero.pendingLevels;
         hero.choosing = true;
+        hero._choiceSeq = session;
+        hero._choices = pickUpgrades();
         AudioSys.levelUp();
         burst(G.player.x, G.player.y, '#d9a441', 34, 300);
         G.rings.push({ x: G.player.x, y: G.player.y, r: 16, maxR: 130, life: 0.45, color: '#d9a441' });
-        hero._choices = pickUpgrades();
-        if (hero === G.localHero) currentChoices = hero._choices;
       });
-      choiceSession++;
-      var session = choiceSession;
-      hero._choiceSeq = session;
-      MP.levelHero = hero;
-      MP.choiceSeq = session;
-      var lead = document.querySelector('#levelOverlay .lead');
       if (MP.active && MP.isHost && hero !== G.localHero) {
         /* A escolha é do parceiro, no aparelho dele: manda as
-           opções e avisa aqui sem travar a batalha. */
-        mpSend({ k: 'levelup', seq: session,
-          level: hero.player.level - hero.pendingLevels + 1,
-          pending: hero.pendingLevels,
-          choices: choiceDescriptors(hero._choices) });
+           opções e avisa aqui SEM tocar na tela local — se o
+           anfitrião também estiver escolhendo, os cards e os
+           picks dele ficam exatamente como estavam. */
+        sendRemoteLevelUp(hero);
         mpToast(charById(hero.charId).name +
           ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
         needsRender = true;
         updateHUD(true);
         mpSendSnapshot(true);
-        return;
+        return true;
       }
-      keys = {};
-      releaseFloatingStick();
-      $('newLevelNum').textContent = hero.player.level - hero.pendingLevels + 1;
-      if (lead) lead.textContent = choiceLeadText(hero.pendingLevels);
-      renderChoices(hero._choices, function (i) { chooseUpgrade(i, session); });
-      $('levelOverlay').classList.add('show');
-      choiceArmAt = performance.now() + 450;
-      needsRender = true;
+      showLocalChoices(session,
+        hero.player.level - hero.pendingLevels + 1,
+        hero.pendingLevels, hero._choices);
       if (MP.active && MP.isHost) {
         mpSend({ k: 'partner_levelup', name: charById(hero.charId).name });
         mpSendSnapshot(true);
       }
       updateHUD(true);
+      return true;
     }
 
     function chooseUpgrade(i, session) {
-      /* Sem trava de relógio: o toque precisa começar no card
-         (bindTap) e a sessão impede escolha duplicada. */
-      if (selectedPicks.indexOf(i) >= 0) return;
+      /* Só a sessão aberta NESTA tela aceita toque/tecla. Card de
+         uma tela antiga, sessão do parceiro ou toque atrasado
+         depois de fechar: tudo ignorado. */
+      if (session === undefined) session = localChoiceSeq;
+      if (session < 0 || session !== localChoiceSeq) return;
+      if (!$('levelOverlay').classList.contains('show')) return;
+      i = Number(i);
+      if (!isFinite(i) || Math.floor(i) !== i ||
+          i < 0 || i >= currentChoices.length) return;
+      if (selectedPicks.indexOf(i) >= 0 ||
+          selectedPicks.length >= 2) return;
       if (MP.active && !MP.isHost) {
-        if (MP.guestChoiceSeq < 0) return;
+        /* Convidado: escolhe só os 2 dele e manda para o
+           anfitrião aplicar no herói dele. */
+        if (MP.guestChoiceSeq !== session) return;
         selectedPicks.push(i);
         markChoiceSelected(i);
         AudioSys.click();
         if (selectedPicks.length < 2) return;
-        var seq = MP.guestChoiceSeq;
         var picks = selectedPicks.slice();
-        MP.guestChoiceSeq = -1;
-        selectedPicks = [];
-        $('levelOverlay').classList.remove('show');
-        mpToast('Powerups escolhidos!');
-        mpSend({ k: 'choose', seq: seq, picks: picks });
+        MP.guestChoiceHandledSeq = session;
+        clearLocalChoiceUI();
+        mpToast('Powerups escolhidos! Invencível por 3s ao voltar!');
+        mpSend({ k: 'choose', seq: session, picks: picks });
         return;
       }
-      if (!currentChoices[i]) return;
-      if (MP.active ? !G.localHero.choosing : G.mode !== 'levelup') return;
-      /* Sessão por herói: os dois podem evoluir ao mesmo tempo,
-         cada um escolhendo na sua tela sem travar o outro. */
-      if (session !== undefined &&
-          (session !== G.localHero._choiceSeq ||
-           choiceHandled === session)) return;
+      var hero = G.localHero;
+      if (!hero || !hero.choosing ||
+          hero._choiceSeq !== session ||
+          localChoiceHandledSeq === session) return;
+      if (!MP.active && G.mode !== 'levelup') return;
       selectedPicks.push(i);
       markChoiceSelected(i);
       AudioSys.click();
       if (selectedPicks.length < 2) return;
-      choiceHandled = choiceSession;
+      localChoiceHandledSeq = session;
       var picks2 = selectedPicks.slice();
       selectedPicks = [];
-      applyUpgradeChoices(picks2);
+      /* Herói EXPLÍCITO: os picks desta tela são do jogador
+         local, mesmo que o parceiro tenha evoluído no meio. */
+      if (!applyUpgradeChoices(picks2, hero, session)) {
+        showLocalChoices(session,
+          hero.player.level - hero.pendingLevels + 1,
+          hero.pendingLevels, hero._choices);
+      }
     }
 
-    function applyUpgradeChoices(indexes, hero) {
-      hero = hero || MP.levelHero || G.localHero;
-      var choices = hero._choices || currentChoices;
+    function applyUpgradeChoices(indexes, hero, seq) {
+      /* Sem herói explícito, sem sessão válida ou sem exatamente
+         2 picks distintos das opções DESTE herói: nada aplica.
+         É a trava que impede um jogador de escolher pelo outro. */
+      if (!hero || hero.dead || !hero.choosing || !hero._choices) {
+        return false;
+      }
+      if (seq !== undefined && seq !== hero._choiceSeq) return false;
+      var choices = hero._choices;
+      if (!Array.isArray(indexes) || indexes.length !== 2) return false;
       var valid = [];
-      (indexes || []).forEach(function (i) {
-        i = clamp(i | 0, 0, choices.length - 1);
-        if (valid.indexOf(i) < 0 && choices[i]) valid.push(i);
-      });
-      if (!valid.length) return;
+      for (var n = 0; n < indexes.length; n++) {
+        var idx = Number(indexes[n]);
+        if (!isFinite(idx) || Math.floor(idx) !== idx ||
+            idx < 0 || idx >= choices.length ||
+            valid.indexOf(idx) >= 0) return false;
+        valid.push(idx);
+      }
+      var appliedSeq = hero._choiceSeq;
       withHero(hero, function () {
         valid.forEach(function (i) { choices[i].apply(); });
         hero.pendingLevels = Math.max(0, hero.pendingLevels - 1);
         G.pendingLevels = hero.pendingLevels;
       });
       hero._choices = null;
-      AudioSys.click();
-      if (hero === G.localHero) $('levelOverlay').classList.remove('show');
-      /* Subiu mais de um nível de uma vez: escolhe de novo, ainda
-         inatingível, sem pausar o parceiro. */
-      if (hero.pendingLevels > 0 && !hero.dead) {
-        hero.choosing = false;
-        openLevelUp(hero);
-        return;
-      }
+      hero._choiceSeq = -1;
       hero.choosing = false;
-      hero.player.invuln = Math.max(hero.player.invuln, 0.6);
-      if (MP.levelHero === hero) MP.levelHero = null;
+      AudioSys.click();
+      /* Subiu mais de um nível de uma vez: escolhe de novo, ainda
+         inatingível, sem pausar nem bagunçar a tela do parceiro.
+         A proteção de 3s vem quando terminar de escolher tudo. */
+      if (hero.pendingLevels > 0 && !hero.dead &&
+          openLevelUp(hero)) {
+        return true;
+      }
+      if (hero.pendingLevels <= 0 && !hero.dead) {
+        grantLevelUpProtection(hero);
+      }
+      if (hero === G.localHero) clearLocalChoiceUI();
       if (!MP.active) {
         G.mode = 'playing';
         lastTs = 0;
         AudioSys.ensureMusic();
       } else if (MP.isHost) {
-        if (hero !== G.localHero) mpSend({ k: 'levelup_done' });
+        if (hero !== G.localHero) {
+          mpSend({ k: 'levelup_done', seq: appliedSeq });
+        }
         mpSendSnapshot(true);
       }
       needsRender = true;
       updateHUD(true);
+      return true;
     }
 
     /* ---------------- Fases ---------------- */
@@ -7707,11 +7842,16 @@
         }
       }
 
-      /* --- Surgimento da horda (mais numerosa em dupla) --- */
-      G.spawnT -= dt;
+      /* --- Surgimento da horda (mais numerosa em dupla) ---
+         Se ninguém está lutando (os dois escolhendo powerups),
+         não nasce inimigo novo enquanto leem os cards. */
+      var anyoneFighting = G.heroes.some(function (h) {
+        return !h.dead && !h.choosing;
+      });
+      if (anyoneFighting) G.spawnT -= dt;
       var cap = Math.min(IS_COARSE ? 64 : 118, 30 + G.phase * 11);
       if (MP.active) cap = Math.min(IS_COARSE ? 84 : 150, Math.round(cap * 1.45));
-      if (G.spawnT <= 0 && G.enemies.length < cap) {
+      if (anyoneFighting && G.spawnT <= 0 && G.enemies.length < cap) {
         var batch = Math.min(16, 1 + Math.floor(G.phase / 2) +
           (Math.random() < Math.min(0.85, 0.3 + G.phase * 0.07) ? 1 : 0) +
           (G.phase >= 6 && Math.random() < 0.5 ? 1 : 0) +
@@ -7797,8 +7937,24 @@
         }
         if (!frozen) e.wob += dt * 7; /* congelado: nem a animação anda */
 
-        /* Cada inimigo persegue o herói vivo mais próximo dele. */
+        /* Cada inimigo persegue o herói vivo mais próximo dele.
+           Sem alvo lutando (os dois escolhendo powerups, ou um
+           escolhendo e o outro caído), a horda só desliza com o
+           empurrão que já tinha: não amontoa em cima de quem está
+           inatingível, não atira, não explode e não usa poder de
+           chefe até alguém voltar para a batalha. */
         var targetHero = nearestHero(e.x, e.y);
+        if (!targetHero) {
+          e.vx = frozen ? 0 : e.kx;
+          e.vy = frozen ? 0 : e.ky;
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.kx *= Math.pow(0.0018, dt);
+          e.ky *= Math.pow(0.0018, dt);
+          e.x = clamp(e.x, 26, ARENA - 26);
+          e.y = clamp(e.y, 26, ARENA - 26);
+          continue;
+        }
         var p = targetHero.player;
         var dx = p.x - e.x, dy = p.y - e.y;
         var d = Math.hypot(dx, dy) || 1;
@@ -8434,8 +8590,10 @@
         g.x += g.vx * dt; g.y += g.vy * dt;
         g.vx *= Math.pow(0.02, dt); g.vy *= Math.pow(0.02, dt);
         /* Quem coleta é o herói vivo mais próximo: vida, escudo,
-           experiência e ultimate vão para ele. */
+           experiência e ultimate vão para ele. Se os dois estão
+           escolhendo, o cristal espera no chão. */
         var hero = nearestHero(g.x, g.y);
+        if (!hero) continue;
         var p = hero.player;
         var d2 = dist2(g.x, g.y, p.x, p.y);
         var d = Math.sqrt(d2) || 1;
@@ -10683,6 +10841,11 @@
     /* ---------------- Fluxo do jogo ---------------- */
     function resetGame() {
       G = freshState();
+      clearLocalChoiceUI();
+      localChoiceHandledSeq = -1;
+      MP.guestChoiceHandledSeq = -1;
+      MP.guestChoiceSnapSeq = -1;
+      MP.guestPending = 0;
       cam.x = G.player.x; cam.y = G.player.y;
       hideBossBar();
       $('banner').classList.remove('show');
@@ -10967,8 +11130,12 @@
       releaseFloatingStick();
       $('quitOverlay').classList.remove('show');
       $('pauseOverlay').classList.remove('show');
-      $('levelOverlay').classList.remove('show');
-      if (G.localHero) G.localHero.choosing = false;
+      clearLocalChoiceUI();
+      G.heroes.forEach(function (h) {
+        h.choosing = false;
+        h._choices = null;
+        h._choiceSeq = -1;
+      });
       burst(G.localHero.player.x, G.localHero.player.y, '#63c7d6', 60, 360);
       burst(G.localHero.player.x, G.localHero.player.y, '#c93a54', 40, 280);
       G.shake = 14;
@@ -11991,10 +12158,17 @@
       MP.intentionalClose = true;
       if (MP.reconnectTimer) { clearTimeout(MP.reconnectTimer); MP.reconnectTimer = null; }
       if (MP.ws) { try { MP.ws.close(); } catch (err) { /* ignora */ } MP.ws = null; }
-      if (MP.levelHero && MP.levelHero !== G.localHero) {
-        MP.levelHero = null;
-        $('levelOverlay').classList.remove('show');
+      /* A escolha do parceiro some com ele; a do anfitrião, se
+         estiver aberta, continua aberta e intocada. */
+      if (G.remoteHero) {
+        G.remoteHero.choosing = false;
+        G.remoteHero._choices = null;
+        G.remoteHero._choiceSeq = -1;
       }
+      if (!G.localHero.choosing) clearLocalChoiceUI();
+      MP.guestChoiceHandledSeq = -1;
+      MP.guestChoiceSnapSeq = -1;
+      MP.guestPending = 0;
       G.heroes = [G.localHero];
       G.remoteHero = null;
       MP.active = false;
@@ -12038,8 +12212,10 @@
       MP.remoteCharId = null;
       MP.partnerPresent = false;
       MP.reconnecting = false;
-      MP.levelHero = null;
-      MP.guestChoiceSeq = -1;
+      clearLocalChoiceUI();
+      MP.guestChoiceHandledSeq = -1;
+      MP.guestChoiceSnapSeq = -1;
+      MP.guestPending = 0;
       MP.waitingChoice = false;
       ARENA = ARENA_SOLO;
       resetGame();
@@ -12151,7 +12327,12 @@
           if (MP.started) {
             mpToast('O parceiro voltou para a partida!');
             mpUnfreeze();
-            if (MP.isHost) mpSendSnapshot(true);
+            if (MP.isHost) {
+              /* Se ele caiu no meio da escolha, remanda as MESMAS
+                 opções dele (sem sortear de novo). */
+              sendRemoteLevelUp(G.remoteHero);
+              mpSendSnapshot(true);
+            }
           }
           mpUpdateHud();
           return;
@@ -12268,7 +12449,10 @@
           }
           if (MP.started) {
             mpUnfreeze();
-            if (MP.isHost) mpSendSnapshot(true);
+            if (MP.isHost) {
+              sendRemoteLevelUp(G.remoteHero);
+              mpSendSnapshot(true);
+            }
           }
           mpUpdateHud();
           break;
@@ -12332,33 +12516,48 @@
           }
           break;
         case 'levelup':
-          if (!MP.isHost) {
+          if (!MP.isHost && MP.started) {
             /* Evolução sem pausa: a batalha continua na tela do
-               parceiro; aqui só abre a escolha e o herói fica
-               parado e inatingível até escolher os 2. */
-            MP.guestChoiceSeq = d.seq;
+               parceiro; aqui só abre a escolha DESTE jogador e o
+               herói dele fica parado e inatingível até escolher
+               os 2. Reenvio da mesma sessão com a tela aberta é
+               ignorado para não apagar o primeiro pick. */
+            var guestSeq = Number(d.seq);
+            if (!isFinite(guestSeq)) break;
+            if (MP.guestChoiceSeq === guestSeq &&
+                $('levelOverlay').classList.contains('show')) break;
+            MP.guestChoiceSeq = guestSeq;
+            MP.guestChoiceSnapSeq = isFinite(Number(d.snapSeq))
+              ? Number(d.snapSeq) : -1;
             MP.guestPending = d.pending || 1;
-            selectedPicks = [];
+            /* O anfitrião remandou: ele ainda não aplicou esta
+               sessão, então ela volta a poder ser escolhida. */
+            if (MP.guestChoiceHandledSeq === guestSeq) {
+              MP.guestChoiceHandledSeq = -1;
+            }
             MP.waitingChoice = false;
             if (G.localHero) G.localHero.choosing = true;
-            keys = {};
-            releaseFloatingStick();
-            $('newLevelNum').textContent = d.level;
-            var lead = document.querySelector('#levelOverlay .lead');
-            if (lead) lead.textContent = choiceLeadText(MP.guestPending);
-            renderChoices(d.choices || [], function (i) { chooseUpgrade(i); });
             mpHideWait();
-            $('levelOverlay').classList.add('show');
-            choiceArmAt = performance.now() + 450;
+            showLocalChoices(guestSeq, d.level, MP.guestPending,
+              d.choices || []);
             AudioSys.levelUp();
-            needsRender = true;
+          }
+          break;
+        case 'choice_req':
+          /* Convidado percebeu pelo snapshot que está escolhendo
+             mas não tem a tela: remanda as mesmas opções dele. */
+          if (MP.isHost && G.remoteHero && G.remoteHero.choosing &&
+              (d.seq === undefined ||
+               Number(d.seq) === G.remoteHero._choiceSeq)) {
+            sendRemoteLevelUp(G.remoteHero);
           }
           break;
         case 'wait_choice':
         case 'partner_levelup':
           if (!MP.isHost) {
             /* O parceiro evoluiu: nada pausa aqui — ele fica
-               inatingível escolhendo e você segue lutando. */
+               inatingível escolhendo e você segue lutando. A sua
+               tela de escolha, se estiver aberta, não é tocada. */
             MP.waitingChoice = false;
             mpToast((d.name || 'O parceiro') +
               ' subiu de nível e está escolhendo os powerups (inatingível) — continue lutando!');
@@ -12366,26 +12565,44 @@
           break;
         case 'choose':
           if (MP.isHost && G.remoteHero && G.remoteHero.choosing &&
-              d.seq === G.remoteHero._choiceSeq) {
-            applyUpgradeChoices(Array.isArray(d.picks) ? d.picks : [d.i],
-              G.remoteHero);
+              Number(d.seq) === G.remoteHero._choiceSeq) {
+            /* Aplica SOMENTE no herói do convidado. Se os picks
+               vierem inválidos, remanda as mesmas opções para
+               ele escolher de verdade no aparelho dele. */
+            if (!applyUpgradeChoices(
+                  Array.isArray(d.picks) ? d.picks : [d.i],
+                  G.remoteHero, Number(d.seq))) {
+              sendRemoteLevelUp(G.remoteHero);
+            }
           }
           break;
         case 'levelup_done':
           if (!MP.isHost) {
+            /* Done de uma sessão antiga não fecha uma escolha
+               nova já aberta. Ao fechar, limpa TAMBÉM a sessão:
+               era a sessão esquecida aqui que travava a previsão
+               de movimento do convidado ("não anda direito"). */
+            if (MP.guestChoiceSeq >= 0 && d.seq !== undefined &&
+                Number(d.seq) !== MP.guestChoiceSeq) break;
             MP.waitingChoice = false;
+            if (d.seq !== undefined) {
+              MP.guestChoiceHandledSeq = Number(d.seq);
+            }
+            clearLocalChoiceUI();
             if (G.localHero) G.localHero.choosing = false;
-            $('levelOverlay').classList.remove('show');
             if (G.mode === 'levelup') G.mode = 'playing';
             needsRender = true;
+            mpUpdateHud();
           }
           break;
         case 'gameover':
           if (!MP.isHost) {
             G.mode = 'over';
-            $('levelOverlay').classList.remove('show');
-            if (G.localHero) G.localHero.choosing = false;
-            MP.guestChoiceSeq = -1;
+            clearLocalChoiceUI();
+            MP.guestChoiceHandledSeq = -1;
+            MP.guestChoiceSnapSeq = -1;
+            MP.guestPending = 0;
+            G.heroes.forEach(function (h) { h.choosing = false; });
             G.score = d.score; G.phase = d.phase;
             G.kills = d.kills; G.time = d.time;
             setOverTitle();
@@ -12481,8 +12698,10 @@
       MP.partnerPresent = true;
       MP.localReady = true;
       MP.remoteReady = true;
-      MP.levelHero = null;
-      MP.guestChoiceSeq = -1;
+      clearLocalChoiceUI();
+      MP.guestChoiceHandledSeq = -1;
+      MP.guestChoiceSnapSeq = -1;
+      MP.guestPending = 0;
       MP.waitingChoice = false;
       MP.modeBeforeFreeze = null;
       MP.lastSnapSeq = -1;
@@ -12570,6 +12789,8 @@
         dead: h.dead ? 1 : 0, rv: mpRound(h.downT, 1),
         pd: h.permaDead ? 1 : 0, rp: mpRound(h.reviveProg || 0, 2),
         ch: h.choosing ? 1 : 0,
+        cs: h.choosing ? h._choiceSeq : -1,
+        cp: h.pendingLevels || 0,
         inv: mpRound(p.invuln, 2), hf: mpRound(p.hurtFlash, 2),
         spd: Math.round(p.speed), oa: mpRound(h.orbAngle, 3),
         wp: h.weapons, pl: h.powerLvls
@@ -12767,6 +12988,8 @@
       h.permaDead = !!d.pd;
       h.reviveProg = d.rp || 0;
       h.choosing = !!d.ch;
+      h._srvChoiceSeq = isFinite(Number(d.cs)) ? Number(d.cs) : -1;
+      h._srvPendingLevels = d.cp || 0;
       h.orbAngle = d.oa;
       if (d.wp) h.weapons = d.wp;
       if (d.pl) h.powerLvls = d.pl;
@@ -12833,6 +13056,30 @@
       mpApplyHeroSnap(G.heroes[0], d.heroes[0], G.heroes[0] === G.localHero);
       mpApplyHeroSnap(G.heroes[1], d.heroes[1], G.heroes[1] === G.localHero);
       loadHero(G.localHero);
+      /* Reconcilia a escolha do convidado com o anfitrião:
+         - anfitrião diz que não está mais escolhendo: fecha a
+           tela e limpa a sessão, liberando o movimento;
+         - anfitrião diz que está escolhendo uma sessão que este
+           aparelho não tem aberta (mensagem perdida/reconexão):
+           pede o reenvio das mesmas opções, no máximo 1x/s. */
+      var localSnap = d.heroes[G.localHero === G.heroes[0] ? 0 : 1];
+      if (localSnap) {
+        if (!localSnap.ch && MP.guestChoiceSeq >= 0 &&
+            d.seq > MP.guestChoiceSnapSeq) {
+          MP.guestChoiceHandledSeq = MP.guestChoiceSeq;
+          clearLocalChoiceUI();
+          G.localHero.choosing = false;
+        }
+        var srvChoiceSeq = Number(localSnap.cs);
+        if (localSnap.ch && isFinite(srvChoiceSeq) &&
+            srvChoiceSeq >= 0 &&
+            MP.guestChoiceSeq !== srvChoiceSeq &&
+            MP.guestChoiceHandledSeq !== srvChoiceSeq &&
+            Date.now() - MP.guestChoiceRequestAt > 1000) {
+          MP.guestChoiceRequestAt = Date.now();
+          mpSend({ k: 'choice_req', seq: srvChoiceSeq });
+        }
+      }
       /* Câmera do convidado sempre sobre o herói dele no mapa
          dobrado: se ficou longe (início, reconexão), volta já. */
       if (!isFinite(cam.x) || !isFinite(cam.y) ||
