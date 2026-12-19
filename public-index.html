@@ -2166,18 +2166,19 @@
       /* Paisagem / tablet / notebook: ícone à esquerda bem maior,
          textos grandes ocupando a altura do card. */
       #levelOverlay .choice{
-        gap:clamp(12px,2.6vw,30px);
-        padding:clamp(12px,2.6dvh,30px) clamp(14px,2.4vw,34px);
+        gap:calc(clamp(12px,2.6vw,30px) * var(--fit,1));
+        padding:calc(clamp(12px,2.6dvh,30px) * var(--fit,1)) calc(clamp(14px,2.4vw,34px) * var(--fit,1));
       }
       #levelOverlay .choice .glyph{
-        width:min(17vw,17dvh,158px); height:min(17vw,17dvh,158px);
-        min-width:56px; min-height:56px;
+        width:calc(min(14.5vw,14.5dvh,132px) * var(--fit,1));
+        height:calc(min(14.5vw,14.5dvh,132px) * var(--fit,1));
+        min-width:34px; min-height:34px;
       }
-      #levelOverlay .choice .body{gap:clamp(4px,1dvh,10px)}
-      #levelOverlay .choice .kind{font-size:clamp(12.5px,min(4cqw,2.6dvh),19px); letter-spacing:1.4px}
-      #levelOverlay .choice .name{font-size:clamp(20px,min(8.2cqw,5.2dvh),42px); line-height:1.12}
-      #levelOverlay .choice .pips{font-size:clamp(17px,min(5cqw,3.6dvh),28px); letter-spacing:.22em; line-height:1.15}
-      #levelOverlay .choice .desc{font-size:clamp(16.5px,min(5.6cqw,3.7dvh),28px); line-height:1.34}
+      #levelOverlay .choice .body{gap:calc(clamp(4px,1dvh,10px) * var(--fit,1))}
+      #levelOverlay .choice .kind{font-size:calc(clamp(12.5px,min(4cqw,2.6dvh),19px) * var(--fit,1)); letter-spacing:1.4px}
+      #levelOverlay .choice .name{font-size:calc(clamp(20px,min(8.2cqw,5.2dvh),42px) * var(--fit,1)); line-height:1.12}
+      #levelOverlay .choice .pips{font-size:calc(clamp(17px,min(5cqw,3.6dvh),28px) * var(--fit,1)); letter-spacing:.22em; line-height:1.15}
+      #levelOverlay .choice .desc{font-size:calc(clamp(16.5px,min(5.6cqw,3.7dvh),28px) * var(--fit,1)); line-height:1.34}
 
       /* Celular em retrato: ícone grande no topo, nome, estrelas
          e frase grandes, distribuídos pela altura inteira do
@@ -2189,36 +2190,38 @@
         #levelOverlay .choice{
           flex-direction:column; align-items:center; text-align:center;
           justify-content:flex-start;
-          padding:clamp(10px,1.8dvh,20px) clamp(10px,3vw,18px);
-          gap:clamp(4px,1dvh,12px);
+          padding:calc(clamp(10px,1.8dvh,20px) * var(--fit,1)) calc(clamp(10px,3vw,18px) * var(--fit,1));
+          gap:calc(clamp(4px,1dvh,12px) * var(--fit,1));
         }
         #levelOverlay .choice .glyph{
           align-self:center;
-          width:min(48cqw,15.5dvh,126px); height:min(48cqw,15.5dvh,126px);
-          min-width:58px; min-height:58px;
+          width:calc(min(40cqw,12.5dvh,104px) * var(--fit,1));
+          height:calc(min(40cqw,12.5dvh,104px) * var(--fit,1));
+          min-width:34px; min-height:34px;
         }
         #levelOverlay .choice .body{
           flex:1 1 auto; width:100%; align-items:center;
           justify-content:space-evenly;
-          gap:clamp(3px,.9dvh,9px);
+          gap:calc(clamp(3px,.9dvh,9px) * var(--fit,1));
         }
-        #levelOverlay .choice .kind{font-size:clamp(12px,min(7.6cqw,2.5dvh),18px); letter-spacing:1.2px}
-        #levelOverlay .choice .name{font-size:clamp(17px,min(11.4cqw,3.9dvh),30px); line-height:1.14}
-        #levelOverlay .choice .pips{font-size:clamp(17px,min(10cqw,3.4dvh),27px); letter-spacing:.2em; line-height:1.15}
-        #levelOverlay .choice .desc{font-size:clamp(15px,min(9.2cqw,3.1dvh),23px); line-height:1.36}
+        #levelOverlay .choice .kind{font-size:calc(clamp(12px,min(7.6cqw,2.5dvh),18px) * var(--fit,1)); letter-spacing:1.2px}
+        #levelOverlay .choice .name{font-size:calc(clamp(17px,min(11.4cqw,3.9dvh),30px) * var(--fit,1)); line-height:1.14}
+        #levelOverlay .choice .pips{font-size:calc(clamp(17px,min(10cqw,3.4dvh),27px) * var(--fit,1)); letter-spacing:.2em; line-height:1.15}
+        #levelOverlay .choice .desc{font-size:calc(clamp(15px,min(9.2cqw,3.1dvh),23px) * var(--fit,1)); line-height:1.36}
       }
       /* Paisagem baixa (celular deitado): continua grande, sem
          estourar a altura. */
       @media (max-height:560px) and (orientation:landscape){
-        #levelOverlay .choice{gap:clamp(10px,2vw,20px); padding:10px clamp(12px,2vw,22px)}
+        #levelOverlay .choice{gap:calc(clamp(10px,2vw,20px) * var(--fit,1)); padding:calc(10px * var(--fit,1)) calc(clamp(12px,2vw,22px) * var(--fit,1))}
         #levelOverlay .choice .glyph{
-          width:min(15vw,24dvh,104px); height:min(15vw,24dvh,104px);
-          min-width:52px; min-height:52px;
+          width:calc(min(13vw,20dvh,92px) * var(--fit,1));
+          height:calc(min(13vw,20dvh,92px) * var(--fit,1));
+          min-width:32px; min-height:32px;
         }
-        #levelOverlay .choice .kind{font-size:clamp(11px,min(3.6cqw,3dvh),15px)}
-        #levelOverlay .choice .name{font-size:clamp(17px,min(7.4cqw,6dvh),30px)}
-        #levelOverlay .choice .pips{font-size:clamp(15px,min(4.6cqw,4.4dvh),22px)}
-        #levelOverlay .choice .desc{font-size:clamp(14.5px,min(5cqw,4.4dvh),21px); line-height:1.3}
+        #levelOverlay .choice .kind{font-size:calc(clamp(11px,min(3.6cqw,3dvh),15px) * var(--fit,1))}
+        #levelOverlay .choice .name{font-size:calc(clamp(17px,min(7.4cqw,6dvh),30px) * var(--fit,1))}
+        #levelOverlay .choice .pips{font-size:calc(clamp(15px,min(4.6cqw,4.4dvh),22px) * var(--fit,1))}
+        #levelOverlay .choice .desc{font-size:calc(clamp(14.5px,min(5cqw,4.4dvh),21px) * var(--fit,1)); line-height:1.3}
       }
 
       /* Ranking em dupla: botão de reserva (só aparece se o
@@ -2255,6 +2258,45 @@
       @media (max-width:700px){
         #bossbar{max-width:calc(100vw - 64px)}
         #bossbar .boss-pct{font-size:14px}
+      }
+
+      /* ============================================================
+         CARDS DE PODER SEM VAZAR (19/12/2026, pedido do Joey)
+         - O texto aparece COMPLETO dentro do card: nada invade o
+           container (overflow:hidden) e o ajuste automático
+           (fitChoices, no JS) reduz texto e ícone dos 4 cards
+           juntos, na mesma proporção, até tudo caber — mantendo
+           o mesmo alinhamento em todos.
+         - Palavra NUNCA quebra: sem overflow-wrap:anywhere e sem
+           hífen; nome com dois nomes quebra só no espaço, um nome
+           em cima e outro embaixo, sempre a palavra inteira.
+         - Sem o "Nv 1/5" repetido: as estrelas já mostram o
+           nível. Linha de tipo vazia nem ocupa espaço.
+         ============================================================ */
+      #levelOverlay .choice{overflow:hidden}
+      #levelOverlay .choice .body{min-width:0; min-height:0; max-width:100%}
+      #levelOverlay .choice .kind,
+      #levelOverlay .choice .name,
+      #levelOverlay .choice .desc{
+        max-width:100%;
+        overflow-wrap:normal; word-break:normal; hyphens:none;
+      }
+      #levelOverlay .choice .name{text-wrap:balance}
+      #levelOverlay .choice .kind:empty{display:none}
+      #levelOverlay .choice .pips{white-space:nowrap}
+      /* Card marcado: selo de escolhido no canto. Tocar de novo
+         desmarca para trocar um pick feito sem querer. */
+      #levelOverlay .choice{position:relative}
+      #levelOverlay .choice.selected::after{
+        content:"✓";
+        position:absolute; top:6px; right:6px; z-index:2;
+        width:1.7em; height:1.7em; border-radius:50%;
+        display:grid; place-items:center;
+        font-size:clamp(14px,4.5cqw,22px); font-weight:900; line-height:1;
+        color:#2a1a08; background:linear-gradient(180deg,#fff3b0,#ffd166);
+        border:2px solid rgba(42,26,8,.65);
+        box-shadow:0 2px 6px rgba(0,0,0,.55);
+        pointer-events:none;
       }
     </style>
   </head>
@@ -6771,6 +6813,13 @@
           (1 + Math.min(0.45, (p.level - 1) * 0.025)));
         G.pendingLevels++;
       }
+      /* Sincroniza JÁ com o herói: sem isto, openLevelUp lia o
+         pendingLevels velho do herói (a cópia só acontecia no
+         fim do withHero), recusava abrir, e os cards só
+         apareciam no PRÓXIMO cristal coletado — era o delay
+         entre evoluir e os cards aparecerem. Agora evoluiu,
+         os cards abrem na hora. */
+      if (G._ctx) G._ctx.pendingLevels = G.pendingLevels;
       if (G.pendingLevels > 0 && G.mode === 'playing' &&
           !(G._ctx && G._ctx.choosing)) openLevelUp(G._ctx);
     }
@@ -7153,11 +7202,97 @@
     var localChoiceSeq = -1;    /* sessão aberta nesta tela */
     var localChoiceHandledSeq = -1;
     var choiceArmAt = 0;
+    var choiceFinalizeTimer = 0;
     function choiceLeadText(pending) {
-      var base = selectedPicks.length >= 1
-        ? 'Escolha mais 1 powerup.'
-        : 'Escolha 2 dos 4 powerups.';
+      /* Marcou sem querer? Toca de novo no card marcado para
+         desmarcar e escolher outro — vale também na janelinha
+         depois do 2º pick, antes de aplicar. */
+      var base = selectedPicks.length >= 2
+        ? 'Escolhidos! Toque num marcado para trocar.'
+        : selectedPicks.length === 1
+          ? 'Escolha mais 1. Toque no marcado para trocar.'
+          : 'Escolha 2 dos 4 powerups.';
       return pending > 1 ? base + ' (' + pending + ' níveis restantes)' : base;
+    }
+    function refreshChoiceLead() {
+      var lead = document.querySelector('#levelOverlay .lead');
+      if (!lead) return;
+      var pending = MP.active && !MP.isHost
+        ? (MP.guestPending || 1)
+        : (G.localHero ? G.localHero.pendingLevels || 1 : 1);
+      lead.textContent = choiceLeadText(pending);
+    }
+    function cancelChoiceFinalize() {
+      if (choiceFinalizeTimer) {
+        clearTimeout(choiceFinalizeTimer);
+        choiceFinalizeTimer = 0;
+      }
+    }
+    /* Ajuste inteligente dos cards: se algum texto ou o ícone
+       passar da borda do card, reduz TODOS os cards juntos, na
+       mesma proporção (--fit multiplica fontes, ícone, respiros
+       e padding no CSS), até o conteúdo inteiro caber dentro do
+       container. Assim os 4 cards mantêm o mesmo alinhamento e
+       tamanho de letra, nenhuma palavra quebra e nada some. */
+    function fitChoices() {
+      var box = $('choices');
+      if (!box) return;
+      var cards = box.querySelectorAll('.choice');
+      if (!cards.length) return;
+      /* Mede o conteúdo de cada card e calcula de uma vez a
+         redução necessária (sem testar degrau por degrau, para
+         os cards aparecerem na hora, sem delay). Confere no
+         máximo mais duas vezes, com folga de segurança. */
+      function neededScale() {
+        var scale = 1;
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i].getBoundingClientRect();
+          if (!card.width || !card.height) continue;
+          var top = Infinity, bottom = -Infinity;
+          var left = Infinity, right = -Infinity;
+          var parts = cards[i].querySelectorAll('.glyph,.kind,.name,.pips,.desc');
+          for (var j = 0; j < parts.length; j++) {
+            if (!parts[j].textContent && !parts[j].querySelector('svg')) continue;
+            var r = parts[j].getBoundingClientRect();
+            if (!r.width && !r.height) continue;
+            if (r.top < top) top = r.top;
+            if (r.bottom > bottom) bottom = r.bottom;
+            if (r.left < left) left = r.left;
+            if (r.right > right) right = r.right;
+          }
+          if (bottom === -Infinity) continue;
+          var availH = card.height - 4, availW = card.width - 4;
+          if (bottom - top > availH) {
+            scale = Math.min(scale, availH / (bottom - top));
+          }
+          if (right - left > availW) {
+            scale = Math.min(scale, availW / (right - left));
+          }
+        }
+        return scale;
+      }
+      var fit = 1;
+      box.style.setProperty('--fit', '1');
+      for (var pass = 0; pass < 3 && fit > 0.4; pass++) {
+        var scale = neededScale();
+        if (scale >= 0.999) break;
+        fit = Math.max(0.4, Math.floor(fit * scale * 0.99 * 100) / 100);
+        box.style.setProperty('--fit', String(fit));
+      }
+    }
+    var fitChoicesQueued = false;
+    function queueFitChoices() {
+      if (fitChoicesQueued) return;
+      fitChoicesQueued = true;
+      requestAnimationFrame(function () {
+        fitChoicesQueued = false;
+        if ($('levelOverlay').classList.contains('show')) fitChoices();
+      });
+    }
+    window.addEventListener('resize', queueFitChoices);
+    window.addEventListener('orientationchange', queueFitChoices);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(queueFitChoices);
     }
     function renderChoices(list, onPick) {
       var box = $('choices');
@@ -7187,11 +7322,12 @@
         body.className = 'body';
         var kindEl = document.createElement('span');
         kindEl.className = 'kind';
-        /* Sem o "POWERUP" repetido em todo card: só o nível
-           (e MÁXIMO/ÚNICO quando vale), bem legível. */
+        /* Sem "POWERUP" e sem "Nv 1/5" repetidos em todo card:
+           as estrelas já mostram o nível do poder. Só fica o
+           tipo quando existe (Ataque básico/Recompensa) e o
+           aviso MÁXIMO/ÚNICO quando vale. */
         var kindParts = [];
         if (kind) kindParts.push(kind);
-        if (maxLvl) kindParts.push('Nv ' + (lvl + 1) + '/' + maxLvl);
         if (isMaxEvo) kindParts.push('★ MÁXIMO');
         else if (maxLvl === 1) kindParts.push('ÚNICO');
         kindEl.textContent = kindParts.join(' · ');
@@ -7232,23 +7368,29 @@
     function markChoiceSelected(i) {
       var btns = document.querySelectorAll('#choices .choice');
       if (btns[i]) {
+        /* NÃO desabilita: tocar de novo no card marcado
+           desmarca, para trocar um pick feito sem querer. */
         btns[i].classList.add('selected');
-        btns[i].disabled = true;
+        btns[i].disabled = false;
         btns[i].setAttribute('aria-pressed', 'true');
       }
-      var lead = document.querySelector('#levelOverlay .lead');
-      if (lead) {
-        var pending = MP.active && !MP.isHost
-          ? (MP.guestPending || 1)
-          : (G.localHero.pendingLevels || 1);
-        lead.textContent = choiceLeadText(pending);
+      refreshChoiceLead();
+    }
+    function unmarkChoiceSelected(i) {
+      var btns = document.querySelectorAll('#choices .choice');
+      if (btns[i]) {
+        btns[i].classList.remove('selected');
+        btns[i].disabled = false;
+        btns[i].setAttribute('aria-pressed', 'false');
       }
+      refreshChoiceLead();
     }
 
     /* Fecha/limpa somente a escolha desta tela. Não mexe no
        parceiro: se ele ainda está escolhendo no aparelho dele,
        a sessão dele continua intacta. */
     function clearLocalChoiceUI() {
+      cancelChoiceFinalize();
       selectedPicks = [];
       currentChoices = [];
       localChoiceSeq = -1;
@@ -7259,6 +7401,7 @@
        solo). Os botões nascem amarrados a ESTA sessão: um toque
        atrasado de uma tela antiga não escolhe na tela nova. */
     function showLocalChoices(seq, level, pending, choices) {
+      cancelChoiceFinalize();
       selectedPicks = [];
       currentChoices = (choices || []).slice(0, 4);
       localChoiceSeq = seq;
@@ -7271,7 +7414,8 @@
         chooseUpgrade(i, seq);
       });
       $('levelOverlay').classList.add('show');
-      choiceArmAt = performance.now() + 450;
+      fitChoices();
+      choiceArmAt = Date.now();
       needsRender = true;
     }
     /* Manda (ou remanda, sem sortear de novo) as opções do
@@ -7324,7 +7468,11 @@
 
     function openLevelUp(hero) {
       hero = hero || G._ctx || G.localHero;
-      if (!hero || hero.dead || hero.choosing ||
+      if (!hero) return false;
+      /* Herói em contexto: o nível pendente válido é o do G
+         (pode ter acabado de subir neste quadro). */
+      if (hero === G._ctx) hero.pendingLevels = G.pendingLevels;
+      if (hero.dead || hero.choosing ||
           hero.pendingLevels <= 0) return false;
       var session = ++choiceSession;
       withHero(hero, function () {
@@ -7339,21 +7487,29 @@
         hero.choosing = true;
         hero._choiceSeq = session;
         hero._choices = pickUpgrades();
-        AudioSys.levelUp();
-        burst(G.player.x, G.player.y, '#d9a441', 34, 300);
-        G.rings.push({ x: G.player.x, y: G.player.y, r: 16, maxR: 130, life: 0.45, color: '#d9a441' });
       });
+      /* Cards NA HORA, sem delay: primeiro mostra/manda as
+         opções; som, partículas e HUD vêm depois, fora do
+         caminho de abertura. */
       if (MP.active && MP.isHost && hero !== G.localHero) {
         /* A escolha é do parceiro, no aparelho dele: manda as
            opções e avisa aqui SEM tocar na tela local — se o
            anfitrião também estiver escolhendo, os cards e os
            picks dele ficam exatamente como estavam. */
         sendRemoteLevelUp(hero);
+        /* Se a mensagem se perder no caminho, remanda rapidinho
+           as MESMAS opções (o convidado ignora se já abriu):
+           nada de esperar o próximo snapshot para os cards
+           aparecerem na tela dele. */
+        setTimeout(function () {
+          if (MP.active && MP.isHost && hero.choosing &&
+              hero._choiceSeq === session) sendRemoteLevelUp(hero);
+        }, 250);
         /* Sem aviso na tela de quem está lutando: o parceiro
            evoluir não pode atrapalhar a visão (pedido do Joey). */
         needsRender = true;
-        updateHUD(true);
         mpSendSnapshot(true);
+        updateHUD(true);
         return true;
       }
       showLocalChoices(session,
@@ -7363,7 +7519,14 @@
         mpSend({ k: 'partner_levelup', name: charById(hero.charId).name });
         mpSendSnapshot(true);
       }
-      updateHUD(true);
+      setTimeout(function () {
+        AudioSys.levelUp();
+        withHero(hero, function () {
+          burst(G.player.x, G.player.y, '#d9a441', 34, 300);
+          G.rings.push({ x: G.player.x, y: G.player.y, r: 16, maxR: 130, life: 0.45, color: '#d9a441' });
+        });
+        updateHUD(true);
+      }, 0);
       return true;
     }
 
@@ -7374,45 +7537,73 @@
       if (session === undefined) session = localChoiceSeq;
       if (session < 0 || session !== localChoiceSeq) return;
       if (!$('levelOverlay').classList.contains('show')) return;
+      /* Sem trava de tempo: os cards respondem na hora. Se o
+         dedo que já estava na tela marcar sem querer, tocar de
+         novo no card marcado desmarca e troca. */
       i = Number(i);
       if (!isFinite(i) || Math.floor(i) !== i ||
           i < 0 || i >= currentChoices.length) return;
-      if (selectedPicks.indexOf(i) >= 0 ||
-          selectedPicks.length >= 2) return;
-      if (MP.active && !MP.isHost) {
-        /* Convidado: escolhe só os 2 dele e manda para o
-           anfitrião aplicar no herói dele. */
+      var isGuest = MP.active && !MP.isHost;
+      var hero = G.localHero;
+      if (isGuest) {
         if (MP.guestChoiceSeq !== session) return;
-        selectedPicks.push(i);
-        markChoiceSelected(i);
+      } else {
+        if (!hero || !hero.choosing ||
+            hero._choiceSeq !== session ||
+            localChoiceHandledSeq === session) return;
+        if (!MP.active && G.mode !== 'levelup') return;
+      }
+      /* Tocou num card já marcado: DESMARCA. É a saída para o
+         pick feito sem querer — desmarca e escolhe outro. Vale
+         também depois do 2º pick, na janelinha antes de
+         aplicar: desmarcar cancela a aplicação. */
+      var at = selectedPicks.indexOf(i);
+      if (at >= 0) {
+        selectedPicks.splice(at, 1);
+        cancelChoiceFinalize();
+        unmarkChoiceSelected(i);
         AudioSys.click();
-        if (selectedPicks.length < 2) return;
-        var picks = selectedPicks.slice();
-        MP.guestChoiceHandledSeq = session;
-        clearLocalChoiceUI();
-        mpToast('Powerups escolhidos! Invencível por 3s ao voltar!');
-        mpSend({ k: 'choose', seq: session, picks: picks });
         return;
       }
-      var hero = G.localHero;
-      if (!hero || !hero.choosing ||
-          hero._choiceSeq !== session ||
-          localChoiceHandledSeq === session) return;
-      if (!MP.active && G.mode !== 'levelup') return;
+      if (selectedPicks.length >= 2) return;
       selectedPicks.push(i);
       markChoiceSelected(i);
       AudioSys.click();
       if (selectedPicks.length < 2) return;
-      localChoiceHandledSeq = session;
-      var picks2 = selectedPicks.slice();
-      selectedPicks = [];
-      /* Herói EXPLÍCITO: os picks desta tela são do jogador
-         local, mesmo que o parceiro tenha evoluído no meio. */
-      if (!applyUpgradeChoices(picks2, hero, session)) {
-        showLocalChoices(session,
-          hero.player.level - hero.pendingLevels + 1,
-          hero.pendingLevels, hero._choices);
-      }
+      /* Janelinha curta para trocar um pick sem querer antes de
+         valer de verdade. Se desmarcar, o temporizador cai e a
+         escolha continua aberta. */
+      cancelChoiceFinalize();
+      choiceFinalizeTimer = setTimeout(function () {
+        choiceFinalizeTimer = 0;
+        if (session !== localChoiceSeq ||
+            selectedPicks.length !== 2 ||
+            !$('levelOverlay').classList.contains('show')) return;
+        var picks = selectedPicks.slice();
+        if (isGuest) {
+          /* Convidado: manda só os 2 dele para o anfitrião
+             aplicar no herói dele. */
+          if (MP.guestChoiceSeq !== session) return;
+          MP.guestChoiceHandledSeq = session;
+          clearLocalChoiceUI();
+          mpToast('Powerups escolhidos! Invencível por 3s ao voltar!');
+          mpSend({ k: 'choose', seq: session, picks: picks });
+          return;
+        }
+        if (!hero || !hero.choosing ||
+            hero._choiceSeq !== session ||
+            localChoiceHandledSeq === session) return;
+        if (!MP.active && G.mode !== 'levelup') return;
+        localChoiceHandledSeq = session;
+        selectedPicks = [];
+        /* Herói EXPLÍCITO: os picks desta tela são do jogador
+           local, mesmo que o parceiro tenha evoluído no meio. */
+        if (!applyUpgradeChoices(picks, hero, session)) {
+          showLocalChoices(session,
+            hero.player.level - hero.pendingLevels + 1,
+            hero.pendingLevels, hero._choices);
+        }
+      }, 800);
     }
 
     function applyUpgradeChoices(indexes, hero, seq) {
@@ -11991,7 +12182,9 @@
         var dx = ev.clientX - d.x, dy = ev.clientY - d.y;
         if (dx * dx + dy * dy > 48 * 48) return; /* arrastou para longe */
         var now = Date.now();
-        if (now - last < 350) return;
+        /* Sem respiro entre toques: tocar de novo num card
+           marcado desmarca na hora, mesmo rápido. O disparo
+           duplicado do mesmo toque é barrado no click abaixo. */
         last = now;
         if (ev.cancelable) ev.preventDefault();
         try { fn(ev); } catch (err) { recoverScreen(); }
@@ -12002,7 +12195,7 @@
            Teclado e clique programatico tem detail 0 e valem. */
         if (ev.detail !== 0 && window.PointerEvent) return;
         var now = Date.now();
-        if (now - last < 350) return;
+        if (now - last < 120) return;
         last = now;
         try { fn(ev); } catch (err) { recoverScreen(); }
       });
@@ -13471,7 +13664,11 @@
             srvChoiceSeq >= 0 &&
             MP.guestChoiceSeq !== srvChoiceSeq &&
             MP.guestChoiceHandledSeq !== srvChoiceSeq &&
-            Date.now() - MP.guestChoiceRequestAt > 1000) {
+            (MP.guestChoiceRequestSeq !== srvChoiceSeq ||
+             Date.now() - MP.guestChoiceRequestAt > 400)) {
+          /* Primeira pedida desta sessão sai na hora (cards sem
+             delay); só as repetições têm respiro curto. */
+          MP.guestChoiceRequestSeq = srvChoiceSeq;
           MP.guestChoiceRequestAt = Date.now();
           mpSend({ k: 'choice_req', seq: srvChoiceSeq });
         }
