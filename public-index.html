@@ -80,11 +80,11 @@
       .px-btn[aria-pressed="true"]{border-color:var(--cyan); color:var(--cyan)}
 
       /* ---------- Stage ---------- */
-      main{position:relative; flex:1; min-height:0; overflow:hidden; background:#16233f; touch-action:none}
+      main{position:relative; flex:1; min-height:0; overflow:hidden; background:#24365c; touch-action:none}
       /* Fundo do canvas na cor do chão: mesmo se o navegador limpar
          o canvas num redimensionamento/tela cheia, nunca aparece
          uma área preta — aparece a cor da arena. */
-      canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; background:#16233f; image-rendering:auto; touch-action:none}
+      canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; background:#24365c; image-rendering:auto; touch-action:none}
       /* Sem vinheta nem scanlines sobre a arena: nenhuma camada
          decorativa pode cobrir o jogo de branco/preto nem custar
          quadros no notebook ou no celular. */
@@ -167,7 +167,7 @@
         padding:clamp(14px,3vmin,26px); text-align:center; border-radius:3px;
       }
       /* ---------- Tela inicial arcade (composição clássica, arte original) ---------- */
-      body.in-menu header, body.in-menu #hintbar, body.in-menu .stick{display:none}
+      body.in-menu header, body.in-menu .stick{display:none}
       #menuOverlay{
         background:
           radial-gradient(ellipse 90% 55% at 50% 34%, rgba(64,20,110,.55), transparent 70%),
@@ -688,7 +688,7 @@
 
       /* Cabeçalho: faixa de ferro com filete de latão */
       header{
-        background:linear-gradient(180deg,#1c2947,#101a30 78%);
+        background:linear-gradient(180deg,#2b4066,#101a30 78%);
         border-bottom:2px solid var(--gold2);
         box-shadow:0 3px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(236,228,210,.14);
       }
@@ -704,7 +704,7 @@
       }
       .px-btn[aria-pressed="true"]{border-color:var(--gold); color:var(--gold)}
 
-      main{background:#16233f}
+      main{background:#24365c}
       #bossbar .bname{font-family:"Cinzel",serif; font-weight:800; font-size:13px;
         letter-spacing:2.5px; color:#f0c9a8; text-shadow:0 2px 0 #2a050c, 0 0 16px rgba(201,58,84,.55)}
       #bossbar .bar{border:2px solid var(--gold2); background:#160a10;
@@ -786,7 +786,7 @@
       }
       #menuOverlay::before{
         left:0; right:0; bottom:0; height:27%; transform:none;
-        background:linear-gradient(180deg,#16233f,#0a1120 78%);
+        background:linear-gradient(180deg,#24365c,#0a1120 78%);
         clip-path:polygon(0 72%,7% 58%,13% 66%,18% 38%,21% 38%,21% 30%,24% 30%,24% 44%,
           31% 52%,38% 40%,44% 54%,52% 34%,55% 34%,55% 24%,58% 24%,58% 40%,66% 50%,
           73% 38%,79% 52%,85% 30%,88% 30%,88% 46%,94% 56%,100% 66%,100% 100%,0 100%);
@@ -1077,8 +1077,8 @@
         padding:5px 10px 6px; font-size:12px; line-height:1.35; font-weight:700; color:var(--bone);
         box-shadow:0 3px 0 rgba(0,0,0,.55);
       }
-      #mpHud.show{display:block}
-      body.mp-on #bossbar{top:88px}
+      #mpHud.show{display:none!important}
+      body.mp-on #bossbar{top:8px}
       #mpHud .dot{display:inline-block; width:9px; height:9px; border-radius:50%;
         background:#57c46a; margin-right:6px; box-shadow:0 0 8px rgba(87,196,106,.9)}
       #mpHud.off .dot{background:#d64550; box-shadow:0 0 8px rgba(214,69,80,.9)}
@@ -1238,7 +1238,7 @@
       .rank-pos{
         width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
         font-family:"Cinzel",serif; font-weight:800; font-size:16px; color:var(--bone);
-        background:radial-gradient(circle at 35% 28%, #3c4f74, #141f38 72%);
+        background:radial-gradient(circle at 35% 28%, #3c4f74, #223457 72%);
         border:2px solid #54688f;
       }
       .rank-row.top1 .rank-pos{color:#2a1500; border-color:#f4e5ba;
@@ -1533,7 +1533,7 @@
       /* ---------- Barra de EXP + indicador de ultimate automática ---------- */
       #expbar{flex:none; display:flex; align-items:center; gap:8px;
         padding:4px 10px; z-index:30;
-        background:linear-gradient(180deg,#141f38,#0d1528);
+        background:linear-gradient(180deg,#223457,#0d1528);
         border-bottom:2px solid var(--gold2);
         box-shadow:0 3px 0 rgba(0,0,0,.45)}
       body.in-menu #expbar{display:none}
@@ -2338,6 +2338,74 @@
         #bossbar .boss-row{gap:6px}
         #bossbar{padding:3px 9px 4px}
       }
+
+      /* ===== 20/12/2026: controle em SETA (arrastar igual) ===== */
+      .stick.arrow-pad{
+        border-radius:26%;
+        background:
+          radial-gradient(circle at 50% 50%, rgba(99,199,214,.16) 0 30%, rgba(13,20,38,.42) 62%),
+          linear-gradient(180deg, rgba(43,64,102,.55), rgba(16,26,48,.55));
+      }
+      .stick.arrow-pad .arrow{
+        position:absolute; width:0; height:0; z-index:1;
+        filter:drop-shadow(0 2px 2px rgba(0,0,0,.7));
+      }
+      .stick.arrow-pad .arrow-up{left:50%; top:7%; transform:translateX(-50%);
+        border-left:13px solid transparent; border-right:13px solid transparent;
+        border-bottom:19px solid rgba(244,229,186,.92)}
+      .stick.arrow-pad .arrow-down{left:50%; bottom:7%; transform:translateX(-50%);
+        border-left:13px solid transparent; border-right:13px solid transparent;
+        border-top:19px solid rgba(244,229,186,.92)}
+      .stick.arrow-pad .arrow-left{left:7%; top:50%; transform:translateY(-50%);
+        border-top:13px solid transparent; border-bottom:13px solid transparent;
+        border-right:19px solid rgba(244,229,186,.92)}
+      .stick.arrow-pad .arrow-right{right:7%; top:50%; transform:translateY(-50%);
+        border-top:13px solid transparent; border-bottom:13px solid transparent;
+        border-left:19px solid rgba(244,229,186,.92)}
+      .stick.arrow-pad .knob{
+        border-radius:18%;
+        clip-path:polygon(50% 0%, 100% 78%, 50% 58%, 0% 78%);
+        transform:translate(-50%,-50%) rotate(var(--arrow-rot,0deg));
+      }
+      .stick.arrow-pad.show .arrow{opacity:1}
+      /* ===== Cartão do ATAQUE BÁSICO em destaque inteiro ===== */
+      #levelOverlay .choice.basic-evo{
+        position:relative; overflow:hidden;
+        border:4px solid #ffd166!important;
+        background:
+          radial-gradient(circle at 18% 8%, rgba(255,209,102,.5), rgba(255,209,102,0) 46%),
+          radial-gradient(circle at 88% 92%, rgba(255,138,61,.42), rgba(255,138,61,0) 52%),
+          linear-gradient(160deg,#4a2c10 0%,#2a1a3e 52%,#12233f 100%)!important;
+        box-shadow:0 0 0 3px rgba(0,0,0,.65),0 0 26px rgba(255,209,102,.75),
+          inset 0 0 34px rgba(255,209,102,.28)!important;
+      }
+      #levelOverlay .choice.basic-evo::before{
+        content:"EVOLUÇÃO DA ARMA"; position:absolute; top:0; right:0; z-index:3;
+        background:linear-gradient(90deg,#d9a441,#ffd166); color:#2a1500;
+        font-family:"Cinzel",serif; font-weight:900; letter-spacing:.08em;
+        font-size:clamp(9px,2.6cqw,14px); padding:4px 12px 5px;
+        border-bottom-left-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,.55);
+        pointer-events:none; white-space:nowrap;
+      }
+      #levelOverlay .choice.basic-evo .kind{color:#ffd166!important}
+      #levelOverlay .choice.basic-evo .name{color:#fff3b0!important;
+        text-shadow:0 2px 0 rgba(0,0,0,.7),0 0 16px rgba(255,209,102,.65)}
+      #levelOverlay .choice.basic-evo .glyph{
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 0 0 3px rgba(255,209,102,.8),
+          0 0 22px rgba(255,209,102,.8)!important;
+      }
+      #levelOverlay .choice.basic-evo.selected{
+        outline:4px solid #fff3b0; outline-offset:-4px;
+        box-shadow:0 0 0 3px rgba(0,0,0,.65),0 0 38px rgba(255,209,102,.95),
+          inset 0 0 40px rgba(255,209,102,.4)!important;
+      }
+      #restartOverlay{z-index:58; background:rgba(4,7,15,.86)}
+      #restartOverlay .lead{max-width:42ch}
+      #restartOverlay .btn-row{flex-direction:column; align-items:stretch;
+        width:min(340px,100%); margin-inline:auto}
+      #restartOverlay .btn-row button{width:100%; white-space:normal; line-height:1.25;
+        min-height:clamp(42px,7dvh,54px)}
+      .boss-hint{display:none!important}
     </style>
   </head>
   <body class="in-menu">
@@ -2385,7 +2453,7 @@
           <span class="bname" id="bossName">KIBALANE</span>
           <span class="boss-pct" id="bossPct">100%</span>
         </div>
-        <div class="boss-hint" id="bossHint"></div>
+        <div class="boss-hint" id="bossHint" hidden></div>
       </div>
 
       <div id="banner" aria-live="polite">
@@ -2399,7 +2467,11 @@
 
       <!-- Controlador fixo: área de toque maior, só no rodapé central -->
       <div id="stickZone" aria-hidden="true">
-        <div class="stick" id="stickMove">
+        <div class="stick arrow-pad" id="stickMove">
+          <span class="arrow arrow-up"></span>
+          <span class="arrow arrow-down"></span>
+          <span class="arrow arrow-left"></span>
+          <span class="arrow arrow-right"></span>
           <div class="knob"></div><div class="cap">Mover</div>
         </div>
       </div>
@@ -2484,6 +2556,17 @@
       </section>
 
       <!-- Confirmação de saída: voltar ao menu perde o progresso -->
+      <section class="overlay" id="restartOverlay" aria-label="Confirmar reinício da partida">
+        <div class="card">
+          <h2>REINICIAR A PARTIDA?</h2>
+          <p class="lead">Tem certeza que quer reiniciar? O progresso desta partida será perdido.</p>
+          <div class="btn-row">
+            <button class="big-btn" id="restartConfirmBtn" type="button">SIM, REINICIAR</button>
+            <button class="ghost-btn" id="restartCancelBtn" type="button">CANCELAR</button>
+          </div>
+        </div>
+      </section>
+
       <section class="overlay" id="quitOverlay" aria-label="Confirmar volta ao menu principal">
         <div class="card" style="width:min(480px,100%)">
           <h2>MENU PRINCIPAL?</h2>
@@ -2630,12 +2713,6 @@
         </div>
       </section>
     </main>
-
-    <footer id="hintbar">
-      <b>Mover:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, setas ou o controlador fixo no rodapé &nbsp;·&nbsp;
-      <b>Ataque e mira automáticos</b> &nbsp;·&nbsp; <b>Ultimate automática</b> ao chegar a 100% &nbsp;·&nbsp;
-      <b>Pausar:</b> <kbd>P</kbd> &nbsp;·&nbsp; <b>Som:</b> <kbd>M</kbd> &nbsp;·&nbsp; <b>Mapa em loop:</b> ande reto e dê a volta
-    </footer>
     <script>
     'use strict';
     /* ============================================================
@@ -3483,14 +3560,14 @@
        dos inimigos escalam sem teto e mais rápido que esse poder.
        Resultado: sempre chega a fase em que o herói cai e o
        resultado vai para o ranking. Chefes surgem a cada 3 fases,
-       revezando os seis chefes, cada retorno mais forte. */
+       revezando os sete chefes, cada retorno mais forte. */
     var BOSS_EVERY = 3;
     /* Ressuscitação em dupla: quem cai tem DOWN_TIME segundos para
        o parceiro chegar perto do corpo; dentro do raio, são
        REVIVE_CHANNEL segundos de contagem (o relógio da queda
        pausa durante a contagem). Se o tempo acabar antes, o herói
        caído não volta mais nesta partida. */
-    var DOWN_TIME = 30;
+    var DOWN_TIME = 45;
     var REVIVE_CHANNEL = 5;
     var REVIVE_RADIUS = 150;
     function endlessHpMul(phase) {
@@ -3576,9 +3653,9 @@
        STELLA (criança pequena, brinquedos) e ERIC (motos/oficina).
        As estatísticas de equilíbrio são as mesmas de antes. */
     var CHARACTERS = [
-      { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos das Muletas', range:'Longo alcance',
-        trait:'Cabelo vermelho e muletas firmes: cada avanço vira um arco de energia.',
-        ultName:'MULETAS DE LUZ', ultDesc:'Duas muletas de luz orbitam ao redor dela, cortando quem encosta e lançando lanças nos inimigos.',
+      { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos Guiados das Muletas', range:'Longo alcance',
+        trait:'Arcos de luz marcam o inimigo e ricocheteiam guiados entre os próximos.',
+        ultName:'ARCO GUIADO DAS MULETAS', ultDesc:'Arcos de luz ricocheteiam guiados entre os inimigos marcados e cortes em X limpam a área.',
         weaponType:'blaster', icon:'crutch', ultIcon:'ultCrutch', hp:112, speed:250, dmgMul:1, crit:0.05, rate:0.30,
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
@@ -3588,9 +3665,9 @@
         weaponType:'shotgun', icon:'can', ultIcon:'ultOverdrive', hp:168, speed:216, dmgMul:1, crit:0.05, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
-      { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Chutes Giratórios', range:'Curto alcance',
-        trait:'Chutes velozes e precisos de Taekwondo, com muito crítico e ondas que alcançam longe.',
-        ultName:'CHUTE TORNADO', ultDesc:'Anéis de chute se expandem até longe, empurrando a horda e apagando os projéteis inimigos.',
+      { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Slashes de Taekwondo', range:'Curto alcance',
+        trait:'Slashes de área média que empurram a horda para longe dela.',
+        ultName:'TEMPESTADE DE SLASHES', ultDesc:'Slashes amplos giram ao redor dela com push forte, limpando a área e apagando projéteis inimigos.',
         weaponType:'katana', icon:'kick', ultIcon:'ultTornado', hp:108, speed:288, dmgMul:1, crit:0.14, rate:0.46,
         color:'#f0ead8', dark:'#23232e', light:'#ffffff', accent:'#d64550', trim:'#23232e',
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
@@ -3642,7 +3719,7 @@
       hp:'<path d="M32 56S8 40 8 24c0-8 6-13 13-13 5 0 9 3 11 7 2-4 6-7 11-7 7 0 13 5 13 13 0 16-24 32-24 32z"/><path d="M32 22v18M23 31h18" stroke="#fff" stroke-width="6"/>',
       regen:'<path d="M32 56C14 44 10 26 16 8c18 2 30 12 30 28 0 12-6 18-14 20z"/><path d="M20 46C26 32 34 22 44 14" stroke="#fff" stroke-width="4" fill="none"/>',
       magnet:'<path d="M14 6h15v24a3 3 0 003 3 3 3 0 003-3V6h15v24a18 18 0 11-36 0z"/><path d="M14 6h15v11H14zM35 6h15v11H35z" fill="#fff"/><path d="M32 46l3.5 6L32 58l-3.5-6z" fill="#7dff9a"/>',
-      area:'<circle cx="32" cy="32" r="10"/><circle cx="32" cy="32" r="17" fill="none" stroke-width="4" stroke-dasharray="6 5"/><path d="M14 14L6 6M6 14V6h8M50 14l8-8M58 14V6h-8M14 50l-8 8M6 50v8h8M50 50l8 8M58 50v8h-8" stroke-width="5" fill="none"/>',
+      gravity:'<circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="5" fill="#fff"/><ellipse cx="32" cy="32" rx="27" ry="11" fill="none" stroke-width="4" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="27" ry="11" fill="none" stroke-width="3" opacity=".65" transform="rotate(38 32 32)"/><circle cx="55" cy="20" r="5"/><circle cx="10" cy="46" r="4"/>',
       proj:'<path d="M8 14h30l10 6-10 6H8zM8 32h36l10 6-10 6H8zM8 50h24l9 5-9 5H8z"/>',
       pierce:'<path d="M4 27h34v10H4zM34 11l24 21-24 21z"/><path d="M16 12v40M27 12v40" stroke="#fff" stroke-width="5"/>',
       armor:'<path d="M22 6h20l4 8 10 6-5 10-4-3v31H17V27l-4 3-5-10 10-6z"/><path d="M32 16v34M20 34h24" stroke="#fff" stroke-width="4" fill="none"/><circle cx="32" cy="25" r="4" fill="#fff"/>',
@@ -3651,10 +3728,10 @@
       xp:'<path d="M32 4l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z"/>',
       double:'<path d="M6 14h26l14 9-14 9H6z" opacity=".55"/><path d="M14 34h26l14 9-14 9H14z"/><path d="M20 43h16" stroke="#fff" stroke-width="4"/>',
       ricochet:'<path d="M8 52L28 18l12 18 16-24" fill="none" stroke-width="7"/><circle cx="8" cy="52" r="6"/><circle cx="28" cy="18" r="6"/><circle cx="56" cy="12" r="6"/>',
-      chainboom:'<circle cx="22" cy="40" r="13"/><circle cx="45" cy="24" r="10"/><path d="M32 32l5-3M22 18l3 9M48 44l-8-8" stroke="#fff" stroke-width="5"/>',
+      luck:'<path d="M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z"/><circle cx="32" cy="30" r="6" fill="#fff"/><path d="M14 54c6-4 12-4 18 0s12 4 18 0" fill="none" stroke="#fff" stroke-width="4"/>',
       freeze:'<path d="M32 4v56M10 18l44 28M54 18L10 46M32 4l-8 10M32 4l8 10M32 60l-8-10M32 60l8-10" stroke-width="6" fill="none"/>',
       vamp:'<path d="M32 58S10 42 10 25c0-9 7-15 14-15 4 0 7 2 8 5 1-3 4-5 8-5 7 0 14 6 14 15 0 17-22 33-22 33z"/><path d="M24 28l5 12 5-12M42 28l-5 12" stroke="#fff" stroke-width="4" fill="none"/>',
-      secondary:'<circle cx="23" cy="32" r="16"/><circle cx="48" cy="19" r="10"/><circle cx="48" cy="46" r="10"/><circle cx="23" cy="32" r="6.5" fill="#fff"/><circle cx="48" cy="19" r="3.5" fill="#fff"/><circle cx="48" cy="46" r="3.5" fill="#fff"/>',
+      orbsOf:'<circle cx="32" cy="32" r="8" fill="#fff"/><circle cx="32" cy="9" r="7"/><circle cx="53" cy="45" r="7"/><circle cx="11" cy="45" r="7"/><path d="M32 16v8M47 40l-8-4M17 40l8-4" stroke-width="5"/>',
       laser:'<path d="M4 27h38v10H4zM40 13l21 19-21 19z"/><path d="M6 15h27M6 49h27" stroke="#fff" stroke-width="5"/>',
       mine:'<circle cx="32" cy="38" r="17"/><path d="M32 8v13M14 16l10 10M50 16L40 26M8 38h7M49 38h7" stroke-width="6"/><circle cx="32" cy="38" r="6" fill="#fff"/>',
       turret:'<path d="M14 56h36l-5-18H19z"/><circle cx="32" cy="28" r="13"/><path d="M40 22l18-8-3 12-13 3z"/><circle cx="32" cy="28" r="5" fill="#fff"/>',
@@ -3662,17 +3739,17 @@
       revive:'<ellipse cx="32" cy="7" rx="11" ry="4" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M20 24C12 16 4 16 2 24c6 1 9 4 11 8-4 0-7 2-8 5 6 3 12 1 16-4zM44 24c8-8 16-8 18 0-6 1-9 4-11 8 4 0 7 2 8 5-6 3-12 1-16-4z"/><path d="M32 58S16 46 16 33c0-7 5-11 10-11 3 0 5 2 6 4 1-2 3-4 6-4 5 0 10 4 10 11 0 13-16 25-16 25z"/><path d="M32 31v14M25 38h14" stroke="#fff" stroke-width="5"/>',
       regenshield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M20 34a13 13 0 0120-9M44 30a13 13 0 01-20 9" stroke="#fff" stroke-width="5" fill="none"/>',
       fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/><path d="M20 36l9 4M44 36l-9 4" stroke="#fff" stroke-width="5"/><circle cx="25" cy="45" r="3" fill="#fff"/><circle cx="39" cy="45" r="3" fill="#fff"/><path d="M24 55c5-3 11-3 16 0" stroke="#fff" stroke-width="4" fill="none"/>',
-      projspeed:'<path d="M4 16h28M4 32h36M4 48h24" stroke-width="7"/><path d="M38 20l18 12-18 12z"/>',
+      abilitycdr:'<circle cx="32" cy="34" r="22" fill="none" stroke-width="7"/><path d="M32 20v15l11 7M22 4h20M32 4v8" stroke-width="7" fill="none"/><path d="M52 14l6 8-10 2z"/>',
       duration:'<circle cx="32" cy="35" r="23" fill="none" stroke-width="8"/><path d="M32 21v15l11 7M23 4h18" stroke-width="7" fill="none"/><circle cx="32" cy="35" r="3.5" fill="#fff"/>',
-      executor:'<path d="M32 5c13 0 22 9 22 21 0 8-4 13-9 16v10H19V42c-5-3-9-8-9-16C10 14 19 5 32 5z"/><circle cx="23" cy="27" r="5" fill="#14102e"/><circle cx="41" cy="27" r="5" fill="#14102e"/><path d="M32 33l-3 6h6z" fill="#14102e"/><path d="M26 52v-6M32 52v-6M38 52v-6" stroke="#14102e" stroke-width="3"/>',
+      bossslayer:'<path d="M14 54L44 12l8 8L22 58l-12 3z"/><path d="M40 8l16 16M50 4l10 10" stroke="#fff" stroke-width="5"/><path d="M10 14l4 8 8 1-6 6 2 8-8-4-7 4 1-8-6-6 8-1z"/>',
       fatal:'<circle cx="32" cy="32" r="20" fill="none" stroke-width="5"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke-width="6"/><path d="M24 24l16 16M40 24L24 40" stroke="#fff" stroke-width="6"/>',
-      critexplode:'<path d="M32 4l6 17 18-6-11 15 17 7-18 4 5 18-14-12-12 14 2-18-18-3 15-10L10 15l18 4z"/><circle cx="32" cy="32" r="6" fill="#fff"/>',
+      secondwind:'<path d="M8 24h30a9 9 0 10-9-13M4 36h40a9 9 0 11-9 13M10 48h20" fill="none" stroke-width="7"/><path d="M46 10l12 10-14 4z"/>',
       clone:'<circle cx="46" cy="22" r="9" opacity=".6"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".6"/><circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="20" cy="21" r="2.2" fill="#14102e"/><circle cx="28" cy="21" r="2.2" fill="#14102e"/>',
       knock:'<path d="M8 32h34M34 14l20 18-20 18z"/><path d="M8 14v36" stroke="#fff" stroke-width="6"/>',
       burn:'<path d="M32 4c3 13 18 19 18 34a18 18 0 11-36 0c0-9 6-14 10-22 2 5 5 8 8 10C30 18 30 10 32 4z"/><circle cx="32" cy="42" r="6" fill="#fff"/>',
       poison:'<path d="M32 4c10 14 18 24 18 36a18 18 0 11-36 0c0-12 8-22 18-36z"/><circle cx="25" cy="40" r="4" fill="#fff"/><circle cx="39" cy="48" r="3" fill="#fff"/>',
       chainlightning:'<path d="M36 4L16 34h12l-5 26 24-34H34z"/><circle cx="12" cy="52" r="5"/><circle cx="54" cy="12" r="5"/>',
-      range:'<circle cx="18" cy="32" r="10"/><path d="M28 32h24M44 18l14 14-14 14" fill="none" stroke-width="6"/>',
+      collector:'<path d="M32 4l9 20 21 3-15 15 4 21-19-11-19 11 4-21L2 27l21-3z" opacity=".45"/><path d="M32 18l5 11 12 2-9 8 3 12-11-7-11 7 3-12-9-8 12-2z"/><circle cx="32" cy="36" r="4" fill="#fff"/>',
       /* Figurinhas dos ultimates (uma para cada herói) */
       ultStorm:'<path d="M32 4l5 16h-10zM32 60l-5-16h10zM4 32l16-5v10zM60 32l-16 5V27zM12 12l13 9-7 7zM52 52l-13-9 7-7zM52 12l-9 13-7-7zM12 52l9-13 7 7z"/><circle cx="32" cy="32" r="7" fill="#fff"/>',
       ultBlast:'<path d="M32 4l6 16 15-8-7 15 17 3-15 8 10 14-17-4-2 17-7-15-13 11 3-17-17 2 11-13L4 25l17-1-6-16 14 9z"/><circle cx="32" cy="32" r="8" fill="#fff"/>',
@@ -4611,7 +4688,213 @@
       }
     }
 
-    var ART = { heroes: {}, heroesSmall: {}, enemies: {},
+
+    /* Bonecos dos chefes: cada um com silhueta própria. */
+    function drawBossArt(g, kind, frame) {
+      var cx = 140, sway = frame ? 6 : -6;
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      function legs(boot, pants) {
+        [-1, 1].forEach(function (sd) {
+          var lx = cx + sd * 34 + (sd < 0 ? sway : -sway);
+          aRr(g, lx - 18, 196, 36, 38, 10, pants, 5);
+          aCurve(g, [lx - 20, 230, lx - 22, 252, lx - 12, 258, lx + 18, 258,
+            lx + 34, 250, lx + 26, 236, lx + 8, 230, lx - 20, 230], boot, 4.5);
+        });
+      }
+      function torso(top, bottom, emblem) {
+        aCurve(g, [cx - 70, 132, cx - 76, 190, cx - 42, 216, cx, 222,
+          cx + 42, 216, cx + 76, 190, cx + 70, 132, cx, 116, cx - 70, 132],
+          aGrad(g, cx, 168, 92, top, bottom), 5.5);
+        if (emblem) emblem();
+        aRr(g, cx - 52, 202, 104, 16, 7, '#10060c', 4.5);
+      }
+      function arms(color, hand) {
+        [-1, 1].forEach(function (sd) {
+          aLine(g, cx + sd * 72, 148, cx + sd * 98, sd > 0 ? 198 : 206 + sway,
+            OUTLINE, 36);
+          aLine(g, cx + sd * 72, 148, cx + sd * 98, sd > 0 ? 198 : 206 + sway,
+            color, 27);
+          aCirc(g, cx + sd * 100, sd > 0 ? 200 : 208 + sway, 16, hand, 4.5);
+        });
+      }
+      function head(skin, hair) {
+        aEll(g, cx, 92, 50, 52, aGrad(g, cx, 88, 64, skin, hair), 0, 5.5);
+      }
+      if (kind === 'kibalane') {
+        /* Leque gigante atrás da cabeça + capa verde-azulada */
+        for (var fi = -3; fi <= 3; fi++) {
+          var fa = -Math.PI / 2 + fi * 0.34;
+          aPoly(g, [cx, 108, cx + Math.cos(fa - 0.13) * 118,
+            108 + Math.sin(fa - 0.13) * 118,
+            cx + Math.cos(fa + 0.13) * 118, 108 + Math.sin(fa + 0.13) * 118],
+            fi % 2 ? '#14666b' : '#4fb3ad', 4);
+        }
+        aCurve(g, [cx - 86, 130, cx - 104, 214, cx - 80 + sway, 256,
+          cx, 238, cx + 80 - sway, 256, cx + 104, 214, cx + 86, 130,
+          cx, 114, cx - 86, 130], '#0b3d44', 5);
+        legs('#0b3d44', '#14666b'); arms('#14666b', '#eebd93');
+        torso('#2a8a8f', '#0e4a52', function () {
+          aPoly(g, [cx, 138, cx + 26, 176, cx, 202, cx - 26, 176], '#ffd166', 4);
+        });
+        head('#eebd93', '#8a5a34');
+        aCurve(g, [cx - 52, 78, cx - 40, 34, cx, 44, cx + 40, 34,
+          cx + 52, 78, cx + 30, 60, cx, 66, cx - 30, 60, cx - 52, 78],
+          '#241610', 4);
+        evilEyes(g, cx, 90, 21, '#4fb3ad', 9.5);
+        aCurve(g, [cx - 30, 124, cx, 114, cx + 30, 124, cx + 20, 144,
+          cx, 150, cx - 20, 144, cx - 30, 124], '#2b1208', 4);
+        fangs(g, cx, 122, 46, 4, true);
+      } else if (kind === 'binheca') {
+        /* Botas enormes, uma perna com tala, moicano laranja */
+        [-1, 1].forEach(function (sd) {
+          var lx = cx + sd * 38 + (sd < 0 ? sway : -sway);
+          aRr(g, lx - 17, 188, 34, 42, 10, sd < 0 ? '#8a5a34' : '#39445c', 5);
+          if (sd < 0) { aLine(g, lx - 20, 196, lx + 20, 196, '#cfd9e8', 6);
+            aLine(g, lx - 20, 216, lx + 20, 216, '#cfd9e8', 6); }
+          aCurve(g, [lx - 26, 226, lx - 30, 252, lx - 16, 260, lx + 26, 260,
+            lx + 46, 250, lx + 34, 232, lx + 8, 226, lx - 26, 226],
+            '#ff8a3d', 5);
+        });
+        arms('#b85c1e', '#c98a5e');
+        torso('#d97b3f', '#7a3a10', function () {
+          aCirc(g, cx, 168, 27, 'rgba(0,0,0,0)', 0.1);
+          g.strokeStyle = '#ffd166'; g.lineWidth = 9; g.stroke();
+          aCirc(g, cx, 168, 8, '#ffd166', 3);
+        });
+        head('#c98a5e', '#8a5a34');
+        aPoly(g, [cx - 14, 58, cx - 4, 8, cx + 8, 44, cx + 18, 14,
+          cx + 24, 60, cx, 48, cx - 14, 58], '#ff8a3d', 4);
+        evilEyes(g, cx, 90, 21, '#ffb03d', 9.5);
+        aCurve(g, [cx - 34, 122, cx, 112, cx + 34, 122, cx + 24, 146,
+          cx, 152, cx - 24, 146, cx - 34, 122], '#2b1208', 4);
+        fangs(g, cx, 120, 52, 5, true);
+      } else if (kind === 'wenston') {
+        /* Mago roxo: chapéu pontudo e cajado em espiral */
+        aCurve(g, [cx - 78, 128, cx - 92, 220, cx - 60 + sway, 258,
+          cx, 242, cx + 60 - sway, 258, cx + 92, 220, cx + 78, 128,
+          cx, 112, cx - 78, 128], '#2c1d47', 5);
+        arms('#4a2c7a', '#e0aa84');
+        torso('#6d4fa8', '#33224d', function () {
+          g.strokeStyle = '#c9a7f2'; g.lineWidth = 6;
+          g.beginPath();
+          for (var si2 = 0; si2 <= 40; si2++) {
+            var sa2 = si2 / 40 * Math.PI * 4, sr2 = 4 + si2 * 0.7;
+            var sx3 = cx + Math.cos(sa2) * sr2, sy3 = 168 + Math.sin(sa2) * sr2;
+            if (si2 === 0) g.moveTo(sx3, sy3); else g.lineTo(sx3, sy3);
+          }
+          g.stroke();
+        });
+        aLine(g, cx + 96, 252, cx + 84, 92, '#3a2416', 11);
+        aCirc(g, cx + 83, 76, 22, 'rgba(201,167,242,.35)', 0.1);
+        aCirc(g, cx + 83, 76, 15, aGrad(g, cx + 83, 76, 17, '#e6d4ff', '#6d4fa8'), 4);
+        head('#e0aa84', '#8a5a34');
+        aPoly(g, [cx - 58, 66, cx + 58, 66, cx + 34, 52, cx + 10, 2,
+          cx - 16, 40, cx - 40, 54], '#4a2c7a', 5);
+        aEll(g, cx, 68, 62, 13, '#33224d', 0, 4.5);
+        aPoly(g, [cx - 30, 118, cx, 196, cx + 30, 118, cx + 16, 108,
+          cx, 116, cx - 16, 108], '#d8d2c2', 4);
+        evilEyes(g, cx, 92, 20, '#c9a7f2', 9.5);
+      } else if (kind === 'patola') {
+        /* Pés gigantes de pisador, corpo largo e cabeça pequena */
+        [-1, 1].forEach(function (sd) {
+          var lx = cx + sd * 52 + (sd < 0 ? sway : -sway);
+          aRr(g, lx - 20, 176, 40, 40, 12, '#54452e', 5);
+          aEll(g, lx + sd * 8, 240, 58, 24, '#6e4525', 0, 5.5);
+          [-30, 0, 30].forEach(function (ox) {
+            aCirc(g, lx + sd * 8 + ox, 228, 11, '#8a5a34', 3.5);
+          });
+        });
+        arms('#7a6a4c', '#a8946e');
+        torso('#8a7a5c', '#4a3a24', function () {
+          aEll(g, cx, 180, 44, 32, '#a8946e', 0, 3.5);
+        });
+        aEll(g, cx, 96, 40, 42, aGrad(g, cx, 92, 52, '#a8946e', '#6e5c3e'), 0, 5);
+        aCurve(g, [cx - 40, 78, cx - 30, 44, cx, 54, cx + 30, 44,
+          cx + 40, 78, cx + 20, 62, cx, 68, cx - 20, 62, cx - 40, 78],
+          '#241610', 4);
+        evilEyes(g, cx, 94, 17, '#ffb03d', 9);
+        aCurve(g, [cx - 28, 124, cx, 114, cx + 28, 124, cx + 18, 144,
+          cx, 150, cx - 18, 144, cx - 28, 124], '#2b1208', 4);
+        fangs(g, cx, 142, 40, 4, false);
+      } else if (kind === 'ximba') {
+        /* Máscara verde em X e lâminas cruzadas */
+        legs('#17331f', '#2c5c3a'); arms('#2c5c3a', '#9db87a');
+        torso('#3a7a4a', '#17331f', function () {
+          aLine(g, cx - 30, 140, cx + 30, 196, '#d8ffd2', 13);
+          aLine(g, cx + 30, 140, cx - 30, 196, '#d8ffd2', 13);
+        });
+        aPoly(g, [cx - 104, 120, cx - 60, 196, cx - 84, 204, cx - 118, 132],
+          '#cfd9e8', 4);
+        aPoly(g, [cx + 104, 120, cx + 60, 196, cx + 84, 204, cx + 118, 132],
+          '#cfd9e8', 4);
+        head('#9db87a', '#5c6e3a');
+        aLine(g, cx - 44, 52, cx + 44, 128, '#57ff8a', 17);
+        aLine(g, cx + 44, 52, cx - 44, 128, '#57ff8a', 17);
+        evilEyes(g, cx, 90, 21, '#57ff8a', 9.5);
+        aCurve(g, [cx - 28, 126, cx, 116, cx + 28, 126, cx + 18, 146,
+          cx, 152, cx - 18, 146, cx - 28, 126], '#14240f', 4);
+        fangs(g, cx, 124, 42, 4, true);
+      } else if (kind === 'biel') {
+        /* Cabeça-olhão gigante e braços tentáculo */
+        [-1, 1].forEach(function (sd) {
+          aCurve(g, [cx + sd * 66, 150, cx + sd * 112, 176 + sway * sd,
+            cx + sd * 96, 224, cx + sd * 118, 252, cx + sd * 84, 238,
+            cx + sd * 74, 196, cx + sd * 58, 168, cx + sd * 66, 150],
+            '#7a3a10', 5);
+          aCirc(g, cx + sd * 104, 206, 10, '#ffb03d', 3.5);
+          aCirc(g, cx + sd * 92, 232, 8, '#ffb03d', 3);
+        });
+        legs('#4a2c18', '#7a3a10');
+        torso('#b85c1e', '#5c2c0c', function () {
+          aCirc(g, cx, 168, 20, '#fff3cf', 4);
+          aCirc(g, cx, 168, 10, '#ff8a3d', 3);
+          aCirc(g, cx, 168, 4.5, '#160a10', 0.1);
+        });
+        aEll(g, cx, 88, 64, 62, aGrad(g, cx, 84, 72, '#fff3cf', '#d8c8a8'), 0, 6);
+        aCirc(g, cx, 88, 34, '#ff8a3d', 5);
+        aCirc(g, cx, 88, 17, '#160a10', 3.5);
+        aCirc(g, cx - 7, 80, 6, '#ffffff', 0.1);
+        [-40, -18, 6, 30].forEach(function (ox) {
+          aLine(g, cx + ox, 52, cx + ox - 8, 88, '#c93a54', 4);
+        });
+        aCurve(g, [cx - 34, 140, cx, 130, cx + 34, 140, cx + 22, 162,
+          cx, 168, cx - 22, 162, cx - 34, 140], '#2b1208', 4);
+        fangs(g, cx, 138, 50, 5, true);
+      } else if (kind === 'max') {
+        /* MAX DO SEAD: uniforme azul-marinho/amarelo, boné,
+           óculos escuros, distintivo e megafone */
+        legs('#10182e', '#1c2a4a'); arms('#1c2a4a', '#c98a5e');
+        torso('#24365c', '#10182e', function () {
+          aPoly(g, [cx - 44, 128, cx + 44, 128, cx + 30, 168, cx, 150,
+            cx - 30, 168], '#ffd166', 4);
+          aPoly(g, [cx - 52, 140, cx - 34, 136, cx - 36, 162, cx - 52, 166],
+            '#ffd166', 3.5);
+          aCirc(g, cx - 43, 150, 6, '#fff3b0', 2.5);
+          aRr(g, cx + 18, 176, 34, 12, 4, '#ffd166', 3);
+        });
+        /* Megafone na mão direita */
+        g.save(); g.translate(cx + 104, 186); g.rotate(-0.5);
+        aPoly(g, [0, -8, 44, -30, 44, 30, 0, 8], '#ffd166', 4.5);
+        aEll(g, 44, 0, 9, 30, '#fff3b0', 0, 4);
+        aRr(g, -16, -9, 18, 18, 5, '#24365c', 4);
+        g.restore();
+        head('#c98a5e', '#8a5a34');
+        aCurve(g, [cx - 52, 66, cx - 48, 30, cx, 22, cx + 48, 30,
+          cx + 52, 66, cx, 56, cx - 52, 66], '#1c2a4a', 5);
+        aEll(g, cx, 68, 58, 12, '#ffd166', 0, 4.5);
+        aCirc(g, cx, 42, 11, '#ffd166', 3.5);
+        aRr(g, cx - 44, 80, 38, 20, 8, '#0c101d', 4);
+        aRr(g, cx + 6, 80, 38, 20, 8, '#0c101d', 4);
+        aLine(g, cx - 6, 88, cx + 6, 88, '#0c101d', 6);
+        aLine(g, cx - 36, 84, cx - 18, 96, 'rgba(255,255,255,.65)', 4);
+        aLine(g, cx + 14, 84, cx + 32, 96, 'rgba(255,255,255,.65)', 4);
+        aCurve(g, [cx - 26, 128, cx, 118, cx + 26, 128, cx + 16, 146,
+          cx, 152, cx - 16, 146, cx - 26, 128], '#2b1208', 4);
+        fangs(g, cx, 126, 38, 3, true);
+      }
+    }
+
+    var ART = { heroes: {}, heroesSmall: {}, enemies: {}, bosses: {}, bossesSmall: {},
       enemiesSmall: {}, portraits: {} };
     /* Versão reduzida de um sprite (metade do tamanho): no
        celular o desenho na tela tem ~60px, então reduzir a
@@ -4656,6 +4939,15 @@
       crop.getContext('2d').drawImage(pc, 32, 14, 216, 252, 0, 0, 216, 252);
       ART.portraits[c.id] = crop.toDataURL('image/png');
     });
+    ['kibalane', 'binheca', 'wenston', 'patola', 'ximba', 'biel', 'max']
+      .forEach(function (kind) {
+        ART.bosses[kind] = [0, 1].map(function (frame) {
+          var cv = artCanvas(280, 280);
+          drawBossArt(cv.getContext('2d'), kind, frame);
+          return cv;
+        });
+        ART.bossesSmall[kind] = ART.bosses[kind].map(smallSprite);
+      });
     ['slime', 'bat', 'spitter', 'bomber', 'brute', 'boss'].forEach(function (type) {
       ART.enemies[type] = [0, 1].map(function (frame) {
         var cv = artCanvas(280, 280);
@@ -4694,11 +4986,13 @@
           dmgMul: c.dmgMul, rateMul: 1, extraProj: 0, magnet: 150, armor: 0, armorPct: 0, regen: 0,
           critChance: c.crit, critMul: 2, projSpeedMul: 1, projSizeMul: 1,
           splashMul: 1, areaMul: 1, rangeMul: 1, pierceBonus: 0, ricochet: 0,
-          dodge: 0, executorBonus: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
+          dodge: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
           ultChargeMul: 1, shieldBonus: 0, regenShieldCap: 0, regenShieldRate: 0,
-          repeatVolleys: 0, chainBoomChance: 0, chainBoomLvl: 0,
+          repeatVolleys: 0,
           freezeChance: 0, freezeLvl: 0, burnChance: 0, burnLvl: 0,
-          poisonChance: 0, poisonLvl: 0, critExplodeLvl: 0, furyLvl: 0,
+          poisonChance: 0, poisonLvl: 0, furyLvl: 0,
+          gravityLvl: 0, luckLvl: 0, abilityCdrMul: 1,
+          bossSlayerBonus: 0, secondWindLvl: 0, collectorLvl: 0,
           knockMul: 1, durationMul: 1, reviveCharges: 0, reviveUsed: 0,
           fatalChance: 0,
           laserLvl: 0, mineLvl: 0, turretLvl: 0, cloneLvl: 0,
@@ -4716,6 +5010,7 @@
           shockwave: 2.8, plasma: 2.0
         },
         pendingLevels: 0, orbAngle: 0, kickSide: 1,
+        secondWindCd: 0, secondWindT: 0,
         powerTimers: { laser: 1.2, mine: 1.4, turret: 2.2, clone: 3.2 },
         repeatShots: [], regenShieldCd: 0,
         dead: false, downT: 0, reviveProg: 0, permaDead: false,
@@ -4728,7 +5023,7 @@
     var CTX_FIELDS = ['charId', 'player', 'ult', 'ultMax',
       'ultActive', 'invincT', 'shieldHp', 'shieldMaxHp', 'stats', 'weapons', 'powerLvls',
       'timers', 'pendingLevels', 'orbAngle', 'powerTimers', 'repeatShots',
-      'regenShieldCd', 'kickSide'];
+      'regenShieldCd', 'kickSide', 'secondWindCd', 'secondWindT'];
     function saveHero(h) {
       if (!h) return;
       for (var i = 0; i < CTX_FIELDS.length; i++) h[CTX_FIELDS[i]] = G[CTX_FIELDS[i]];
@@ -4924,7 +5219,7 @@
       return e;
     }
 
-    /* Seis chefes com identidade e poderes próprios, revezando a
+    /* Sete chefes com identidade e poderes próprios, revezando a
        cada 3 fases, sem fim — nada de só o disparo vermelho grande:
        fase 3  KIBALANE: leque com brechas + avanço avisado
        fase 6  BINHECA SEM CANELA: avanço + anel de choque
@@ -4952,8 +5247,11 @@
         hint: 'Tiros em X + teleporte: fuja do círculo roxo!',
         hp: 13600, dmg: 63 },
       { kind: 'biel', debut: 18, name: 'BIEL OIÃO',
-        hint: 'Olhão mirado + espiral: não fique na mira!',
-        hp: 25000, dmg: 78, speed: 62, r: 62 }
+        hint: '',
+        hp: 25000, dmg: 78, speed: 62, r: 62 },
+      { kind: 'max', debut: 21, name: 'MAX DO SEAD',
+        hint: '',
+        hp: 34000, dmg: 88, speed: 60, r: 58 }
     ];
     function bossDefForPhase(phase) {
       if (phase < BOSS_EVERY || phase % BOSS_EVERY !== 0) return null;
@@ -4972,8 +5270,9 @@
        a dica curta pulsando como alerta. */
     var bossAlertTimer = 0;
     function bossAlert(hint) {
+      /* Sem nome/dica do poder: só o pulso visual da placa. */
       var bb = $('bossbar');
-      $('bossHint').textContent = hint || '';
+      $('bossHint').textContent = '';
       bb.classList.add('show');
       bb.classList.add('alert');
       if (bossAlertTimer) clearTimeout(bossAlertTimer);
@@ -4986,7 +5285,7 @@
       $('bossName').textContent = name;
       setBossPct(1);
       $('bossbar').classList.add('show');
-      if (hint) bossAlert(hint);
+      bossAlert('');
     }
     function hideBossBar() {
       var bb = $('bossbar');
@@ -5019,9 +5318,9 @@
       boss.r = (def.r || 54) + Math.min(10, cycle * 2);
       boss.xp = 60 + cycle * 15;
       boss.abilityCd = 2.6;
-      boss.bossHint = (cycle > 0 ? 'Voltou mais forte! ' : '') + def.hint;
+      boss.bossHint = '';
       G.boss = boss;
-      showBossBar(displayName + ' · FASE ' + G.phase, boss.bossHint);
+      showBossBar(displayName + ' · FASE ' + G.phase, '');
       AudioSys.bossAlarm();
       G.shake = Math.max(G.shake, 7);
     }
@@ -5037,15 +5336,19 @@
       var dx = wd(p.x - e.x), dy = wd(p.y - e.y);
       var d = Math.hypot(dx, dy) || 1;
       var cycles = {
-        kibalane: ['fan', 'charge', 'summon', 'fan', 'charge'],
-        binheca: ['charge', 'ring', 'fan', 'charge', 'summon'],
-        wenston: ['spiral', 'teleport', 'summon', 'spiral', 'teleport'],
-        patola: ['zones', 'ring', 'summon', 'zones', 'charge'],
-        ximba: ['cross', 'teleport', 'summon', 'cross', 'fan'],
-        biel: ['aimed', 'spiral', 'zones', 'aimed', 'teleport', 'ring', 'summon']
+        kibalane: ['fan', 'charge', 'summon'],
+        binheca: ['charge', 'ring', 'stomp'],
+        wenston: ['spiral', 'teleport', 'pull', 'summon'],
+        patola: ['zones', 'ring', 'charge'],
+        ximba: ['cross', 'teleport', 'fan'],
+        biel: ['aimed', 'spiral', 'zones', 'ring'],
+        max: ['megaphone', 'siren', 'formation', 'charge']
       };
       var cycle = cycles[e.bossKind] || cycles.kibalane;
-      var ab = cycle[e.abilityIdx % cycle.length];
+      /* Sorteia sem repetir a anterior: menos previsível. */
+      var options = cycle.filter(function (o) { return o !== e.lastAbility; });
+      var ab = options[Math.floor(Math.random() * options.length)] || cycle[0];
+      e.lastAbility = ab;
       e.abilityIdx++;
       var dmgMul = e.abilityMul || 1;
       if (ab === 'fan') {
@@ -5056,8 +5359,10 @@
           bossBullet(e, base + (bi / n) * Math.PI * 2, 245,
             19 * dmgMul);
         }
-        floatText(e.x, e.y - 90, 'LEQUE!', '#f2a7b3', true);
         AudioSys.shoot('nova');
+        if (e.bossKind === 'kibalane') {
+          e.pendingAbility = 'fan2'; e.pendingT = 0.55;
+        }
       } else if (ab === 'charge') {
         if (d < 210) { e.abilityCd = 1.1; return; }
         e.windupT = 0.7;
@@ -5065,13 +5370,11 @@
         G.hazards.push({ kind: 'line', x: e.x, y: e.y,
           dx: e.chargeDx, dy: e.chargeDy, len: 760, w: 92,
           t: 0.7, maxT: 0.7, dmg: 0 });
-        floatText(e.x, e.y - 90, 'VAI AVANÇAR!', '#f2a7b3', true);
         AudioSys.bossAlarm();
       } else if (ab === 'spiral') {
         e.spiralT = e.bossKind === 'biel' ? 2.6 : 2.2;
         e.spiralA = Math.random() * Math.PI * 2;
         e.spiralTick = 0;
-        floatText(e.x, e.y - 90, 'ESPIRAL!', '#c9a7f2', true);
         AudioSys.shoot('nova');
       } else if (ab === 'teleport') {
         var ta = Math.random() * Math.PI * 2;
@@ -5079,15 +5382,23 @@
         var ty = wrapPos(p.y + Math.sin(ta) * 300);
         G.hazards.push({ kind: 'teleport', x: tx, y: ty, r: 120,
           t: 0.85, maxT: 0.85, dmg: 22 * dmgMul, bossRef: e });
-        floatText(e.x, e.y - 90, 'TELEPORTE!', '#c9a7f2', true);
         AudioSys.tone(320, 0.3, 'sawtooth', 0.14, 0, 980);
       } else if (ab === 'zones') {
-        G.heroes.forEach(function (h) {
+        G.heroes.forEach(function (h, hi2) {
           if (h.dead) return;
+          /* PATOLA: pisadas em sequência sobre os heróis. */
+          var zt = e.bossKind === 'patola' ? 0.8 + hi2 * 0.35 : 0.95;
           G.hazards.push({ kind: 'zone',
-            x: wrapPos(h.player.x + rand(-40, 40)),
-            y: wrapPos(h.player.y + rand(-40, 40)),
-            r: 118, t: 0.95, maxT: 0.95, dmg: 26 * dmgMul });
+            x: wrapPos(h.player.x + rand(-30, 30)),
+            y: wrapPos(h.player.y + rand(-30, 30)),
+            r: e.bossKind === 'patola' ? 132 : 118,
+            t: zt, maxT: zt, dmg: 26 * dmgMul });
+          if (e.bossKind === 'patola') {
+            G.hazards.push({ kind: 'zone',
+              x: wrapPos(h.player.x + rand(-90, 90)),
+              y: wrapPos(h.player.y + rand(-90, 90)),
+              r: 118, t: zt + 0.45, maxT: zt + 0.45, dmg: 26 * dmgMul });
+          }
         });
         var extra = e.bossKind === 'biel' ? 3 : 2;
         for (var zi = 0; zi < extra; zi++) {
@@ -5097,15 +5408,16 @@
             y: wrapPos(p.y + Math.sin(za) * zd),
             r: 118, t: 1.1, maxT: 1.1, dmg: 26 * dmgMul });
         }
-        floatText(e.x, e.y - 90, 'IMPACTOS!', '#ffb03d', true);
         AudioSys.bossAlarm();
       } else if (ab === 'ring') {
         G.hazards.push({ kind: 'ring', x: e.x, y: e.y, r: 60,
           maxR: 560, speed: 270, t: 2.2, maxT: 2.2,
           dmg: 24 * dmgMul, hitIds: [] });
-        floatText(e.x, e.y - 90, 'ANEL DE CHOQUE!', '#8fc3d8', true);
         G.rings.push({ x: e.x, y: e.y, r: 30, maxR: 150, life: 0.4, color: '#8fc3d8' });
         AudioSys.explosion();
+        if (e.bossKind === 'binheca') {
+          e.pendingAbility = 'ring2'; e.pendingT = 0.8;
+        }
       } else if (ab === 'cross') {
         /* XIMBA: tiros em X — 4 braços diagonais que giram um
            pouco a cada uso, 3 tiros por braço em velocidades
@@ -5117,8 +5429,8 @@
           bossBullet(e, ca, 265, 17 * dmgMul);
           bossBullet(e, ca, 320, 17 * dmgMul);
         }
-        floatText(e.x, e.y - 90, 'TIROS EM X!', '#9fe8b0', true);
         AudioSys.shoot('nova');
+        e.pendingAbility = 'cross2'; e.pendingT = 0.5; e.pendingN = 2;
       } else if (ab === 'aimed') {
         /* BIEL OIÃO: o olhão mira no herói e dispara uma rajada
            em cone na direção dele — sair da linha de mira é a
@@ -5127,8 +5439,57 @@
         for (var ai = -3; ai <= 3; ai++) {
           bossBullet(e, aimBase + ai * 0.12, 335, 20 * dmgMul);
         }
-        floatText(e.x, e.y - 90, 'OLHAR MORTAL!', '#ffb03d', true);
         AudioSys.shoot('nova');
+        e.pendingAbility = 'aimed2'; e.pendingT = 0.45; e.pendingN = 2;
+      } else if (ab === 'pull') {
+        /* WENSTON: vórtice que puxa os heróis para o centro. */
+        G.hazards.push({ kind: 'pull',
+          x: wrapPos(p.x + rand(-120, 120)),
+          y: wrapPos(p.y + rand(-120, 120)),
+          r: 235, t: 2.6, maxT: 2.6, dmg: 0 });
+        AudioSys.tone(240, 0.5, 'sawtooth', 0.12, 0, 720);
+      } else if (ab === 'stomp') {
+        /* BINHECA: pisada pesada perto do herói + anel curto. */
+        G.hazards.push({ kind: 'zone', x: wrapPos(p.x), y: wrapPos(p.y),
+          r: 150, t: 0.8, maxT: 0.8, dmg: 30 * dmgMul });
+        G.hazards.push({ kind: 'ring', x: e.x, y: e.y, r: 50,
+          maxR: 420, speed: 300, t: 1.8, maxT: 1.8,
+          dmg: 22 * dmgMul, hitIds: [] });
+        AudioSys.explosion();
+      } else if (ab === 'megaphone') {
+        /* MAX DO SEAD: cone de megafone mirado no herói. */
+        var megaBase = Math.atan2(dy, dx);
+        for (var mi = -4; mi <= 4; mi++) {
+          bossBullet(e, megaBase + mi * 0.13, 320 - Math.abs(mi) * 14,
+            21 * dmgMul, 10);
+        }
+        G.rings.push({ x: e.x, y: e.y, r: 24, maxR: 190,
+          life: 0.4, color: '#ffd166' });
+        AudioSys.tone(520, 0.28, 'square', 0.14, 0, 880);
+        e.pendingAbility = 'megaphone2'; e.pendingT = 0.6;
+      } else if (ab === 'siren') {
+        /* MAX DO SEAD: sirene — dois anéis em sequência. */
+        G.hazards.push({ kind: 'ring', x: e.x, y: e.y, r: 60,
+          maxR: 600, speed: 285, t: 2.4, maxT: 2.4,
+          dmg: 25 * dmgMul, hitIds: [] });
+        e.pendingAbility = 'ring2'; e.pendingT = 0.9;
+        AudioSys.bossAlarm();
+      } else if (ab === 'formation') {
+        /* MAX DO SEAD: formação em grade ao redor + impactos. */
+        var fTypes = ['bat', 'bomber', 'spitter', 'brute'];
+        for (var fi2 = 0; fi2 < 8; fi2++) {
+          var fx2 = (fi2 % 4 - 1.5) * 110;
+          var fy2 = (Math.floor(fi2 / 4) - 0.5) * 150;
+          spawnEnemy(fTypes[fi2 % fTypes.length],
+            wrapPos(e.x + fx2), wrapPos(e.y + fy2));
+        }
+        G.heroes.forEach(function (h) {
+          if (h.dead) return;
+          G.hazards.push({ kind: 'zone',
+            x: wrapPos(h.player.x), y: wrapPos(h.player.y),
+            r: 112, t: 1.0, maxT: 1.0, dmg: 27 * dmgMul });
+        });
+        AudioSys.enemyDie(false);
       } else {
         var summonN = Math.min(9, 4 + Math.floor(G.phase / 3));
         var types = G.phase >= 9 ? ['bat', 'bomber', 'spitter']
@@ -5139,8 +5500,58 @@
             wrapPos(e.x + Math.cos(sa) * 120),
             wrapPos(e.y + Math.sin(sa) * 120));
         }
-        floatText(e.x, e.y - 90, 'REFORÇOS!', '#f2a7b3', true);
         AudioSys.enemyDie(false);
+      }
+    }
+    /* Segunda onda dos poderes dos chefes (leque duplo, anel
+       duplo, X girando, rajada tripla, megafone repetido). */
+    function bossPendingFire(e, targetHero) {
+      var p = targetHero.player;
+      var dmgMul = e.abilityMul || 1;
+      var dx = wd(p.x - e.x), dy = wd(p.y - e.y);
+      var kind = e.pendingAbility;
+      e.pendingAbility = null;
+      if (kind === 'fan2') {
+        var base = Math.atan2(dy, dx) + 0.2;
+        for (var bi = 0; bi < 16; bi++) {
+          if (bi % 5 === 2) continue;
+          bossBullet(e, base + (bi / 16) * Math.PI * 2, 255, 19 * dmgMul);
+        }
+        AudioSys.shoot('nova');
+      } else if (kind === 'ring2') {
+        G.hazards.push({ kind: 'ring', x: e.x, y: e.y, r: 55,
+          maxR: 560, speed: 295, t: 2.2, maxT: 2.2,
+          dmg: 24 * dmgMul, hitIds: [] });
+        AudioSys.explosion();
+      } else if (kind === 'cross2') {
+        e.crossA = (e.crossA || Math.PI / 4) + 0.42;
+        for (var ci = 0; ci < 4; ci++) {
+          var ca = e.crossA + ci * Math.PI / 2;
+          bossBullet(e, ca, 230, 17 * dmgMul);
+          bossBullet(e, ca, 300, 17 * dmgMul);
+        }
+        AudioSys.shoot('nova');
+        if (e.pendingN > 1) {
+          e.pendingN--;
+          e.pendingAbility = 'cross2'; e.pendingT = 0.5;
+        }
+      } else if (kind === 'aimed2') {
+        var aimBase = Math.atan2(dy, dx);
+        for (var ai = -3; ai <= 3; ai++) {
+          bossBullet(e, aimBase + ai * 0.12, 350, 20 * dmgMul);
+        }
+        AudioSys.shoot('nova');
+        if (e.pendingN > 1) {
+          e.pendingN--;
+          e.pendingAbility = 'aimed2'; e.pendingT = 0.45;
+        }
+      } else if (kind === 'megaphone2') {
+        var megaBase = Math.atan2(dy, dx);
+        for (var mi = -4; mi <= 4; mi++) {
+          bossBullet(e, megaBase + mi * 0.11, 335 - Math.abs(mi) * 12,
+            21 * dmgMul, 10);
+        }
+        AudioSys.tone(560, 0.28, 'square', 0.14, 0, 940);
       }
     }
     /* Perigos avisados no chão: contam o tempo, explodem/teleportam
@@ -5149,6 +5560,21 @@
       for (var i = G.hazards.length - 1; i >= 0; i--) {
         var hz = G.hazards[i];
         hz.t -= dt;
+        if (hz.kind === 'pull') {
+          /* Vórtice do WENSTON puxa quem está dentro. */
+          G.heroes.forEach(function (h) {
+            if (h.dead || h.choosing) return;
+            var pdx = wd(hz.x - h.player.x), pdy = wd(hz.y - h.player.y);
+            var pd = Math.hypot(pdx, pdy) || 1;
+            if (pd < hz.r && pd > 24) {
+              var pullSpd = 165 * (1 - pd / hz.r) + 55;
+              h.player.x = wrapPos(h.player.x + (pdx / pd) * pullSpd * dt);
+              h.player.y = wrapPos(h.player.y + (pdy / pd) * pullSpd * dt);
+            }
+          });
+          if (hz.t <= 0) G.hazards.splice(i, 1);
+          continue;
+        }
         if (hz.kind === 'ring') {
           hz.r += hz.speed * dt;
           G.heroes.forEach(function (h, hi) {
@@ -5254,50 +5680,48 @@
 
     function volleyMul() { return G._volleyMul || 1; }
     function fireBlaster(aimAngle) {
-      /* PÂMELLA — o COMPORTAMENTO muda a cada nível (20/12/2026):
-         1: um arco reto e preciso ·
-         2: dois arcos que se CRUZAM em S e convergem no alvo ·
-         3: leque de três perfurante que ACELERA no voo ·
-         4: leque + arcos dos flancos que DOBRAM para dentro
-            perseguindo quem cerca ela ·
-         5: cinco arcos dourados que PERSEGUEM, o do meio gigante.
-         Cada nível bate mais que o anterior; o 5 é o melhor. */
+      /* PÂMELLA — identidade: RICOCHETE GUIADO (20/12/2026).
+         Os arcos de luz das muletas MARCAM o inimigo acertado e
+         ricocheteiam guiados para o próximo (preferindo quem já
+         está marcado; acertar marcado consome a marca com +35%).
+         1: 1 arco, 1 ricochete · 2: 2 arcos, 2 ricochetes ·
+         3: 3 arcos, 3 ricochetes · 4: 4 arcos, 4 ricochetes ·
+         5: 5 arcos dourados, 6 ricochetes, o do meio gigante.
+         O powerup Ricochete soma por cima; Perfuração também.
+         O básico NÃO apaga projéteis inimigos. */
       var p = G.player, lvl = G.weapons.blaster;
       var maxed = lvl >= 5;
       var angles;
       if (lvl <= 1) angles = [0];
-      else if (lvl === 2) angles = [-0.13, 0.13];
-      else if (lvl === 3) angles = [-0.17, 0, 0.17];
-      else if (lvl === 4) angles = [-1.2, -0.17, 0, 0.17, 1.2];
-      else angles = [-0.30, -0.15, 0, 0.15, 0.30];
+      else if (lvl === 2) angles = [-0.16, 0.16];
+      else if (lvl === 3) angles = [-0.22, 0, 0.22];
+      else if (lvl === 4) angles = [-0.34, -0.12, 0.12, 0.34];
+      else angles = [-0.40, -0.20, 0, 0.20, 0.40];
       if (G.stats.extraProj > 0) {
-        angles = angles.concat([-0.48, 0.48, -0.66, 0.66, -0.84].slice(0, G.stats.extraProj));
+        angles = angles.concat([-0.58, 0.58, -0.76, 0.76, -0.94]
+          .slice(0, G.stats.extraProj));
       }
-      var dmgBase = [20, 15, 16, 16, 19][lvl - 1] || 20;
+      var dmgBase = [26, 18, 17, 16, 17][lvl - 1] || 26;
       var dmg = dmgBase * G.stats.dmgMul * volleyMul();
-      var pierce = maxed ? 3 : (lvl >= 4 ? 2 : (lvl >= 3 ? 1 : 0));
+      var guided = [1, 2, 3, 4, 6][lvl - 1] || 1;
       for (var i = 0; i < angles.length; i++) {
         var a = aimAngle + angles[i];
-        var side = Math.abs(angles[i]) > 0.6;
         var center = angles[i] === 0;
-        var spd = (side ? 540 : (lvl === 3 ? 520 : 660)) * G.stats.projSpeedMul;
+        var spd = 710 * G.stats.projSpeedMul;
         G.bullets.push({
           x: p.x + Math.cos(a) * 24, y: p.y + Math.sin(a) * 24,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          r: ((maxed && center) ? 13 : (maxed ? 9.5 : (side ? 7.5 : 6.5))) *
+          r: ((maxed && center) ? 13 : (maxed ? 9.5 : 7.5)) *
             G.stats.projSizeMul,
-          dmg: (side ? dmg * 0.75 : (maxed && center ? dmg * 1.4 : dmg)),
-          pierce: pierce,
-          life: maxed ? 1.5 : 1.15,
-          /* Nível 2: os dois arcos tecem um S um em volta do outro */
-          weaveAmp: lvl === 2 ? 3.4 : 0,
-          weaveFreq: 11, weavePhase: angles[i] < 0 ? 0 : Math.PI,
-          /* Nível 3: o leque sai devagar e acelera atravessando */
-          accel: lvl === 3 ? 1.5 : 0,
-          /* Nível 4: só os flancos perseguem; nível 5: todos */
-          homing: maxed || (lvl === 4 && side),
-          kind: 'crutch', color: maxed ? '#ffd166' : (side ? '#8fe3dc' : '#4fb3ad'),
-          hitSet: pierce > 0 ? [] : null
+          dmg: (maxed && center) ? dmg * 1.35 : dmg,
+          pierce: 0,
+          life: 1.3,
+          guidedRicochet: guided,
+          markHit: true,
+          homing: maxed && center,
+          kind: 'crutch',
+          color: maxed ? '#ffd166' : (i % 2 ? '#8fe3dc' : '#4fb3ad'),
+          hitSet: []
         });
       }
       burst(p.x + Math.cos(aimAngle) * 28, p.y + Math.sin(aimAngle) * 28,
@@ -5379,61 +5803,69 @@
         return;
       }
       if (c.weaponType === 'katana') {
-        /* MABELLY — o COMPORTAMENTO muda a cada nível (20/12/2026),
-           reforçada porque estava fraca perto dos demais: arco mais
-           largo e longo, mais dano em todos os níveis e cadência
-           maior (rate 0,46), sem passar dos outros:
-           1: chute em arco frontal, largo e forte ·
-           2: + chute para trás, cobrindo as costas ·
-           3: + onda de chute que voa, perfura e CRESCE no voo ·
-           4: giro de 360° que fere e empurra ao redor + onda ·
-           5: forma dourada: arco duplo cruzado, giro e três ondas
-              que perseguem o alvo.
-           REGRA DO JOEY: o ataque básico dela, em NENHUM nível
-           (1 a 5), defende/apaga/bloqueia projéteis inimigos — só
-           a ultimate (CHUTE TORNADO) apaga projéteis. */
-        /* Powerups incidem no corpo a corpo igual ao tiro:
-           Alcance, Área e Velocidade de projétil alongam o chute;
-           Perfuração alarga o arco; Projéteis viram arcos extras;
-           Ricochete vira cadeia de chutes saltando entre inimigos;
-           e dano/crítico/congelamento/queimadura/veneno/vampirismo/
-           fúria/empurrão já passam por damageEnemy como ataque
-           básico. Nada disso toca a ultimate. */
-        var range = [168, 182, 198, 218, 248][lvl - 1] *
-          G.stats.rangeMul * (0.68 + 0.32 * G.stats.areaMul) *
-          (0.88 + 0.12 * G.stats.projSpeedMul) *
-          (1 + G.stats.pierceBonus * 0.04);
-        var kickDmg = [37, 41, 46, 52, 58][lvl - 1] * G.stats.dmgMul * volleyMul();
-        var kickHalf = Math.min(1.95, 1.28 + G.stats.pierceBonus * 0.13);
-        function kickArc(angle, arcRange, dmg, color, full, allowRicochet) {
+        /* MABELLY refeita (20/12/2026): SLASHES de área média
+           considerável com PUSH forte — identidade dela é empurrar
+           a horda para longe enquanto corta.
+           1: 1 slash largo alternando o lado ·
+           2: slash duplo em X ·
+           3: slash maior + onda cortante que voa empurrando ·
+           4: três slashes em leque + onda ·
+           5: slashes dourados em cruz (frente, lados e costas)
+              + 2 ondas cortantes.
+           Campo gravitacional desloca o arco para o alvo;
+           Projéteis viram slashes extras; Ricochete salta a força
+           do corte entre inimigos. O básico NÃO apaga projéteis
+           inimigos — só a ultimate apaga. */
+        var slashRange = [205, 220, 240, 260, 290][lvl - 1] *
+          (1 + G.stats.pierceBonus * 0.03);
+        var slashDmg = [36, 40, 45, 50, 56][lvl - 1] *
+          G.stats.dmgMul * volleyMul();
+        var slashHalf = Math.min(1.55,
+          [1.02, 1.08, 1.14, 1.20, 1.30][lvl - 1] +
+          G.stats.pierceBonus * 0.06);
+        var slashPush = [900, 980, 1080, 1180, 1320][lvl - 1];
+        function slashArc(angle, arcRange, dmg, color, push, allowRicochet) {
+          /* Gravidade: arco desliza um pouco rumo ao alvo. */
+          if (G.stats.gravityLvl > 0) {
+            var gNear = nearestEnemy(p.x, p.y, arcRange + 180);
+            if (gNear) {
+              var gWant = Math.atan2(wd(gNear.y - p.y), wd(gNear.x - p.x));
+              var gDiff = gWant - angle;
+              while (gDiff > Math.PI) gDiff -= Math.PI * 2;
+              while (gDiff < -Math.PI) gDiff += Math.PI * 2;
+              angle += clamp(gDiff, -0.3, 0.3) *
+                Math.min(0.75, 0.16 * G.stats.gravityLvl);
+            }
+          }
           G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
-            life: full ? 0.3 : 0.2, color: color, full: !!full });
+            life: 0.24, color: color, full: false });
           var hitList = [];
           for (var ei = G.enemies.length - 1; ei >= 0; ei--) {
             var e = G.enemies[ei];
-            var d = Math.hypot(wd(e.x - p.x), wd(e.y - p.y));
+            var edx = wd(e.x - p.x), edy = wd(e.y - p.y);
+            var d = Math.hypot(edx, edy) || 1;
             if (d > arcRange + e.r) continue;
-            var da = Math.atan2(wd(e.y - p.y), wd(e.x - p.x)) - angle;
+            var da = Math.atan2(edy, edx) - angle;
             while (da > Math.PI) da -= Math.PI * 2;
             while (da < -Math.PI) da += Math.PI * 2;
-            if (full || Math.abs(da) < kickHalf || d < 62) {
+            if (Math.abs(da) < slashHalf || d < 64) {
               hitList.push(e);
-              damageEnemy(e, dmg, (wd(e.x - p.x)) * 2.8, (wd(e.y - p.y)) * 2.8, color);
+              var pushNow = push * (1 - Math.min(1, d / arcRange) * 0.3) *
+                (e.elite ? 0.55 : 1);
+              damageEnemy(e, dmg, (edx / d) * pushNow,
+                (edy / d) * pushNow, color);
             }
           }
           for (var ci = G.crates.length - 1; ci >= 0; ci--) {
             var cr = G.crates[ci];
-            if (dist2(p.x, p.y, cr.x, cr.y) < (arcRange + cr.r) * (arcRange + cr.r)) {
+            if (dist2(p.x, p.y, cr.x, cr.y) <
+                (arcRange + cr.r) * (arcRange + cr.r)) {
               var cda = Math.atan2(wd(cr.y - p.y), wd(cr.x - p.x)) - angle;
               while (cda > Math.PI) cda -= Math.PI * 2;
               while (cda < -Math.PI) cda += Math.PI * 2;
-              if (full || Math.abs(cda) < kickHalf) damageCrate(cr, dmg);
+              if (Math.abs(cda) < slashHalf) damageCrate(cr, dmg);
             }
           }
-          /* Ricochete corpo a corpo: a força do chute salta do
-             inimigo atingido para o próximo mais perto, uma vez
-             por nível de Ricochete, perdendo força a cada salto —
-             o equivalente do projétil que ricocheteia. */
           if (allowRicochet && G.stats.ricochet > 0 && hitList.length) {
             var visited = hitList.slice();
             var from = hitList[0], bestD = Infinity;
@@ -5453,61 +5885,71 @@
               G.bolts.push({ x1: from.x, y1: from.y - 12,
                 x2: next.x, y2: next.y - 12, life: 0.2, color: '#7fd8ff' });
               burst(next.x, next.y, '#7fd8ff', 7, 170);
+              var ndx = wd(next.x - from.x), ndy = wd(next.y - from.y);
+              var ndd = Math.hypot(ndx, ndy) || 1;
               damageEnemy(next, dmg * 0.62 * Math.pow(0.85, rs),
-                (wd(next.x - from.x)) * 2.4, (wd(next.y - from.y)) * 2.4, '#7fd8ff');
+                (ndx / ndd) * push * 0.7, (ndy / ndd) * push * 0.7,
+                '#7fd8ff');
               visited.push(next);
               from = next;
             }
           }
         }
-        kickArc(aimAngle, range, kickDmg, lvl >= 5 ? '#ffd166' : c.accent, false, true);
-        if (lvl >= 5) {
-          /* Arco duplo cruzado da forma dourada: um segundo arco
-             inclinado, alternando o lado a cada rajada, pega quem
-             o primeiro deixou na borda. */
-          G.kickSide = -(G.kickSide || 1);
-          kickArc(aimAngle + G.kickSide * 0.62, range * 0.94,
-            kickDmg * 0.55, '#ffe9a8', false, false);
+        var mainColor = lvl >= 5 ? '#ffd166' : c.accent;
+        G.kickSide = -(G.kickSide || 1);
+        if (lvl <= 1) {
+          slashArc(aimAngle + G.kickSide * 0.18, slashRange, slashDmg,
+            mainColor, slashPush, true);
+        } else if (lvl === 2) {
+          slashArc(aimAngle - 0.42, slashRange, slashDmg,
+            mainColor, slashPush, true);
+          slashArc(aimAngle + 0.42, slashRange * 0.96, slashDmg * 0.72,
+            '#ff8fa0', slashPush * 0.9, false);
+        } else if (lvl === 3) {
+          slashArc(aimAngle + G.kickSide * 0.14, slashRange, slashDmg,
+            mainColor, slashPush, true);
+        } else if (lvl === 4) {
+          slashArc(aimAngle, slashRange, slashDmg,
+            mainColor, slashPush, true);
+          slashArc(aimAngle - 0.68, slashRange * 0.94, slashDmg * 0.62,
+            '#ff8fa0', slashPush * 0.85, false);
+          slashArc(aimAngle + 0.68, slashRange * 0.94, slashDmg * 0.62,
+            '#ff8fa0', slashPush * 0.85, false);
+        } else {
+          slashArc(aimAngle, slashRange, slashDmg,
+            mainColor, slashPush, true);
+          slashArc(aimAngle - 1.18, slashRange * 0.95, slashDmg * 0.66,
+            '#ffe9a8', slashPush * 0.9, false);
+          slashArc(aimAngle + 1.18, slashRange * 0.95, slashDmg * 0.66,
+            '#ffe9a8', slashPush * 0.9, false);
+          slashArc(aimAngle + Math.PI, slashRange * 0.9, slashDmg * 0.6,
+            '#ffb3c2', slashPush * 0.9, false);
         }
-        /* Projéteis extras no corpo a corpo: arcos laterais de
-           chute, um por nível do powerup, em qualquer nível dela. */
         if (G.stats.extraProj > 0) {
-          [0.62, -0.62, 1.24, -1.24, 2.5]
+          [0.85, -0.85, 1.6, -1.6, 2.6]
             .slice(0, G.stats.extraProj).forEach(function (off) {
-              kickArc(aimAngle + off, range * 0.92, kickDmg * 0.5,
-                '#ffb3c2', false, false);
+              slashArc(aimAngle + off, slashRange * 0.92, slashDmg * 0.5,
+                '#ffb3c2', slashPush * 0.8, false);
             });
         }
-        if (lvl === 2 || lvl === 3) {
-          kickArc(aimAngle + Math.PI, range * 0.86, kickDmg * 0.72, '#ff8fa0', false);
-        }
-        if (lvl >= 4) {
-          /* Giro de 360°: só dano e empurrão nos inimigos.
-             Projéteis inimigos atravessam o giro normalmente. */
-          kickArc(aimAngle, range * 0.88, kickDmg * 0.72,
-            lvl >= 5 ? '#d9a441' : '#ff8fa0', true);
-        }
         if (lvl >= 3) {
-          var waves = lvl >= 5 ? [-0.24, 0, 0.24] : [0];
-          if (G.stats.extraProj > 0) {
-            waves = waves.concat([-0.42, 0.42, -0.60, 0.60, -0.78].slice(0, G.stats.extraProj));
-          }
+          var waves = lvl >= 5 ? [-0.18, 0.18] : [0];
           waves.forEach(function (off) {
-            var wa = aimAngle + off, wspd = 740 * G.stats.projSpeedMul;
-            G.bullets.push({ x: p.x + Math.cos(wa) * 34,
-              y: p.y + Math.sin(wa) * 34,
+            var wa = aimAngle + off, wspd = 760 * G.stats.projSpeedMul;
+            G.bullets.push({ x: p.x + Math.cos(wa) * 36,
+              y: p.y + Math.sin(wa) * 36,
               vx: Math.cos(wa) * wspd, vy: Math.sin(wa) * wspd,
-              r: (lvl >= 5 ? 13 : 11) * G.stats.projSizeMul,
-              dmg: kickDmg * (lvl >= 5 ? 0.44 : 0.60), pierce: lvl >= 5 ? 4 : 2,
-              life: 0.66,
-              /* A onda cresce no voo; na forma dourada, persegue */
-              growR: 17, growMax: 27 * G.stats.projSizeMul,
-              homing: lvl >= 5,
-              knockMul: 2.2, kind: 'kickwave',
+              r: (lvl >= 5 ? 17 : 15) * G.stats.projSizeMul,
+              dmg: slashDmg * (lvl >= 5 ? 0.5 : 0.58),
+              pierce: lvl >= 5 ? 4 : 3,
+              life: 0.62,
+              growR: 20, growMax: 34 * G.stats.projSizeMul,
+              knockMul: 3.2, kind: 'kickwave',
               color: lvl >= 5 ? '#ffd166' : '#ff8fa0', hitSet: [] });
           });
         }
-        AudioSys.noise(0.12, 0.16, 0, 6500); AudioSys.tone(1150, 0.11, 'sawtooth', 0.06, 0, 320);
+        AudioSys.noise(0.12, 0.16, 0, 6500);
+        AudioSys.tone(1150, 0.11, 'sawtooth', 0.06, 0, 320);
         return;
       }
       if (c.weaponType === 'sniper') {
@@ -5563,7 +6005,7 @@
        altas sobrevivem a ela — respiro, não botão de vitória. */
     var ULT_DURATION = 10;
     /* FORÇA PRÓPRIA DA ULTIMATE: nenhum poder (PWR) incide nela —
-       nem Força Brutal, nem Ritmo, nem crítico, nem nível da arma
+       nem dano, nem velocidade de ataque, nem crítico, nem nível da arma
        principal, nem arsenal. Ela só acompanha a FASE, e de forma
        sublinear: cresce com a raiz da vida da horda, mais devagar
        que os inimigos. Limpa os comuns ao redor em qualquer fase,
@@ -5584,7 +6026,7 @@
       if (charId === 'brutus' && ultActive.type === 'shotgun') return 1.18;
       return 1;
     }
-    /* MABELLY — CHUTE TORNADO: anéis de chute que se expandem
+    /* MABELLY — TEMPESTADE DE SLASHES: anéis que se expandem
        a partir dela até longe. A frente do anel fere e empurra
        quem atravessa (uma vez por anel e por inimigo) e apaga os
        projéteis inimigos que encontra. Os anéis viajam no
@@ -5709,50 +6151,80 @@
       var pw = ultPower();
       u.pulses++;
       if (u.type === 'blaster') {
-        /* PÂMELLA — MULETAS DE LUZ (20/12/2026): duas muletas de
-           luz ORBITAM ao redor dela numa faixa de raio fixo,
-           cortando quem encosta na órbita, e de cada muleta sai
-           uma LANÇA de luz mirando o inimigo mais perto dela.
-           Identidade de guardiã: protege o perímetro e pune quem
-           cerca — bem diferente das outras ultimates. A órbita
-           também apaga projéteis inimigos que cruzam a faixa
-           (em updateUltimate). Força própria, sem powerups. */
-        var orbitR = 245;
-        for (var oi = 0; oi < 2; oi++) {
-          var oa = u.spin * 2.6 + oi * Math.PI;
-          var ox = wrapPos(p.x + Math.cos(oa) * orbitR);
-          var oy = wrapPos(p.y + Math.sin(oa) * orbitR);
-          var lanceTarget = nearestAutoTarget(ox, oy, 780);
-          var la = lanceTarget
-            ? Math.atan2(wd(lanceTarget.y - oy), wd(lanceTarget.x - ox))
-            : oa;
-          G.bullets.push({ x: ox, y: oy,
-            vx: Math.cos(la) * 800, vy: Math.sin(la) * 800,
-            r: 10, dmg: 42 * pw.dmg, pierce: 4,
-            life: 0.95, kind: 'crutch',
-            color: oi ? '#ffd166' : '#4fb3ad', hitSet: [] });
-          burst(ox, oy, oi ? '#ffd166' : '#8fe3dc', 4, 150);
+        /* PÂMELLA — ARCO GUIADO DAS MULETAS (refeita 20/12/2026):
+           nada de órbita. A cada pulso, três arcos de luz saem
+           dela mirando inimigos diferentes e ricocheteiam GUIADOS
+           entre os próximos, preferindo os marcados (marca
+           consumida = +35%). A cada 3 pulsos, um corte em X
+           atravessa a área limpando inimigos e projéteis.
+           Limpeza forte sem overpower: dano cai a cada ricochete.
+           Força própria, sem powerups, 10s automática. */
+        var ultTargets = [];
+        var sortedNear = G.enemies.filter(function (e2) {
+          return !e2.dead && e2.hp > 0 &&
+            dist2(p.x, p.y, e2.x, e2.y) < 900 * 900;
+        }).sort(function (a2, b2) {
+          return dist2(p.x, p.y, a2.x, a2.y) - dist2(p.x, p.y, b2.x, b2.y);
+        });
+        for (var ti = 0; ti < sortedNear.length && ultTargets.length < 3; ti++) {
+          var candT = sortedNear[ti];
+          var farEnough = ultTargets.every(function (ot) {
+            return dist2(candT.x, candT.y, ot.x, ot.y) > 150 * 150;
+          });
+          if (farEnough) ultTargets.push(candT);
         }
-        for (i = G.enemies.length - 1; i >= 0; i--) {
-          var oe = G.enemies[i];
-          if (oe.dead || oe.hp <= 0) continue;
-          var od = Math.hypot(wd(oe.x - p.x), wd(oe.y - p.y)) || 1;
-          if (Math.abs(od - orbitR) < 72 + oe.r * 0.5) {
-            var tangA = Math.atan2(wd(oe.y - p.y), wd(oe.x - p.x)) +
-              Math.PI / 2;
-            if (!oe.boss) {
-              oe.slowT = Math.max(oe.slowT, 0.5);
-              oe.slowFactor = Math.min(oe.slowFactor || 1, 0.6);
+        if (!ultTargets.length) {
+          var crateT = nearestCrate(p.x, p.y, 900);
+          if (crateT) ultTargets.push(crateT);
+        }
+        var arcAngles = ultTargets.length
+          ? ultTargets.map(function (t2) {
+              return Math.atan2(wd(t2.y - p.y), wd(t2.x - p.x));
+            })
+          : [p.aim - 0.4, p.aim, p.aim + 0.4];
+        arcAngles.forEach(function (aa, ai) {
+          G.bullets.push({
+            x: p.x + Math.cos(aa) * 26, y: p.y + Math.sin(aa) * 26,
+            vx: Math.cos(aa) * 830, vy: Math.sin(aa) * 830,
+            r: 11, dmg: 40 * pw.dmg, pierce: 0, life: 1.7,
+            guidedRicochet: 5, markHit: true,
+            kind: 'crutch',
+            color: ai % 2 ? '#ffd166' : '#4fb3ad', hitSet: [] });
+        });
+        if (u.pulses % 3 === 0) {
+          /* Corte em X: duas faixas diagonais pela área. */
+          [p.aim - 0.78, p.aim + 0.78].forEach(function (xa) {
+            G.slashes.push({ x: p.x, y: p.y, a: xa, r: 430,
+              life: 0.34, color: '#ffd166', full: false });
+            G.slashes.push({ x: p.x, y: p.y, a: xa + Math.PI, r: 430,
+              life: 0.34, color: '#8fe3dc', full: false });
+            var cosX = Math.cos(xa), sinX = Math.sin(xa);
+            for (var xi = G.enemies.length - 1; xi >= 0; xi--) {
+              var xe = G.enemies[xi];
+              if (xe.dead || xe.hp <= 0) continue;
+              var xdx = wd(xe.x - p.x), xdy = wd(xe.y - p.y);
+              var along = xdx * cosX + xdy * sinX;
+              var sideD = Math.abs(-xdx * sinX + xdy * cosX);
+              if (Math.abs(along) < 470 && sideD < 66 + xe.r) {
+                damageEnemy(xe, 46 * pw.dmg,
+                  cosX * (along >= 0 ? 380 : -380),
+                  sinX * (along >= 0 ? 380 : -380), '#ffd166');
+              }
             }
-            damageEnemy(oe, 34 * pw.dmg,
-              Math.cos(tangA) * 420, Math.sin(tangA) * 420, '#8fe3dc');
-          }
+            for (var xbi = G.ebullets.length - 1; xbi >= 0; xbi--) {
+              var xb = G.ebullets[xbi];
+              var xbdx = wd(xb.x - p.x), xbdy = wd(xb.y - p.y);
+              var xAlong = xbdx * cosX + xbdy * sinX;
+              var xSide = Math.abs(-xbdx * sinX + xbdy * cosX);
+              if (Math.abs(xAlong) < 470 && xSide < 80) {
+                burst(xb.x, xb.y, '#ffd166', 3, 120);
+                G.ebullets.splice(xbi, 1);
+              }
+            }
+          });
+          G.shake = Math.max(G.shake, 5);
         }
-        for (i = G.crates.length - 1; i >= 0; i--) {
-          var ocr = G.crates[i];
-          var ocd = Math.hypot(wd(ocr.x - p.x), wd(ocr.y - p.y));
-          if (Math.abs(ocd - orbitR) < 80) damageCrate(ocr, 34 * pw.dmg);
-        }
+        burst(p.x, p.y - 18, '#8fe3dc', 5, 200);
         AudioSys.shoot('bolt');
       } else if (u.type === 'shotgun') {
         /* JOEY — SOBRECARGA DE ENERGÉTICO (20/12/2026, no lugar
@@ -5818,25 +6290,44 @@
         AudioSys.noise(0.12, 0.14, 0, 7200);
         AudioSys.tone(1320, 0.1, 'sawtooth', 0.07, 0, 240);
       } else if (u.type === 'katana') {
-        /* MABELLY — CHUTE TORNADO (20/12/2026): em vez de um giro
-           parado ao redor dela, cada pulso solta um ANEL DE CHUTE
-           que se expande até longe (updateKickRings): a frente do
-           anel fere, empurra a horda para fora e apaga os
-           projéteis inimigos que atravessa. Quem está colado nela
-           leva o giro de perto. Identidade de controle de espaço:
-           ela abre caminho em todas as direções, onda após onda. */
-        spawnKickRing(p.x, p.y, pw, G._ctx);
-        G.slashes.push({ x: p.x, y: p.y, a: u.spin * 2.2, r: 210,
-          life: 0.4, color: c.accent, full: true });
-        for (i = G.enemies.length - 1; i >= 0; i--) {
-          var ke = G.enemies[i];
-          var kd = Math.hypot(wd(ke.x - p.x), wd(ke.y - p.y)) || 1;
-          if (kd < 190 + ke.r) {
-            if (!ke.boss) ke.slowT = Math.max(ke.slowT, 0.6);
-            damageEnemy(ke, 38 * pw.dmg,
-              ((wd(ke.x - p.x)) / kd) * 560,
-              ((wd(ke.y - p.y)) / kd) * 560, c.accent);
+        /* MABELLY — TEMPESTADE DE SLASHES (refeita 20/12/2026):
+           slashes amplos girando ao redor dela com PUSH forte,
+           onda expansiva a cada 3 pulsos e limpeza de projéteis
+           inimigos ao redor (só a ultimate apaga projéteis).
+           Força própria, sem powerups, 10s automática. */
+        var spinBase = u.spin * 2.6;
+        for (var ks = 0; ks < 3; ks++) {
+          var ka = spinBase + ks * Math.PI * 2 / 3;
+          G.slashes.push({ x: p.x, y: p.y, a: ka, r: 340,
+            life: 0.34, color: ks ? c.accent : '#ffd166', full: false });
+          var kCos = Math.cos(ka), kSin = Math.sin(ka);
+          for (i = G.enemies.length - 1; i >= 0; i--) {
+            var ke2 = G.enemies[i];
+            if (ke2.dead || ke2.hp <= 0) continue;
+            var kdx = wd(ke2.x - p.x), kdy = wd(ke2.y - p.y);
+            var kd2 = Math.hypot(kdx, kdy) || 1;
+            if (kd2 > 340 + ke2.r) continue;
+            var kda = Math.atan2(kdy, kdx) - ka;
+            while (kda > Math.PI) kda -= Math.PI * 2;
+            while (kda < -Math.PI) kda += Math.PI * 2;
+            if (Math.abs(kda) < 1.05 || kd2 < 80) {
+              if (!ke2.boss) ke2.slowT = Math.max(ke2.slowT, 0.5);
+              damageEnemy(ke2, 42 * pw.dmg,
+                (kdx / kd2) * 980, (kdy / kd2) * 980,
+                ks ? c.accent : '#ffd166');
+            }
           }
+        }
+        if (u.pulses % 3 === 0) {
+          spawnKickRing(p.x, p.y, pw, G._ctx);
+          for (var ebiK = G.ebullets.length - 1; ebiK >= 0; ebiK--) {
+            if (dist2(p.x, p.y, G.ebullets[ebiK].x, G.ebullets[ebiK].y) <
+                400 * 400) {
+              burst(G.ebullets[ebiK].x, G.ebullets[ebiK].y, '#ffd166', 3, 120);
+              G.ebullets.splice(ebiK, 1);
+            }
+          }
+          G.shake = Math.max(G.shake, 5);
         }
         AudioSys.noise(0.12, 0.15, 0, 6500);
       } else if (u.type === 'sniper') {
@@ -6080,7 +6571,7 @@
         }
       }
     }
-    var ULT_TICK = { blaster: 0.36, shotgun: 0.40, katana: 0.62,
+    var ULT_TICK = { blaster: 0.42, shotgun: 0.40, katana: 0.46,
       sniper: 0.30, plasma: 0.58, blades: 0.27 };
     function updateUltimate(dt) {
       var u = G.ultActive;
@@ -6129,12 +6620,11 @@
         }
       }
       if (u.type === 'blaster') {
-        /* A faixa da órbita das muletas de luz apaga os projéteis
-           inimigos que tentam cruzar o perímetro da Pâmella. */
+        /* Ultimate da Pâmella apaga projéteis colados nela;
+           o corte em X limpa os das faixas diagonais. */
         for (var ebi4 = G.ebullets.length - 1; ebi4 >= 0; ebi4--) {
-          var ebd = Math.hypot(wd(G.ebullets[ebi4].x - p.x),
-            wd(G.ebullets[ebi4].y - p.y));
-          if (Math.abs(ebd - 245) < 78) {
+          if (dist2(p.x, p.y, G.ebullets[ebi4].x, G.ebullets[ebi4].y) <
+              170 * 170) {
             burst(G.ebullets[ebi4].x, G.ebullets[ebi4].y, '#8fe3dc', 3, 120);
             G.ebullets.splice(ebi4, 1);
           }
@@ -6198,8 +6688,10 @@
          acumula coração no chão: com 2 corações esperando, o
          baú entrega escudo ou ímã. */
       var roll = Math.random();
-      var kind = roll < 0.12 ? 'heart'
-        : (roll < 0.22 ? 'invinc' : (roll < 0.62 ? 'shield' : 'magnet'));
+      var heartP = 0.12 + bestLuckLvl() * 0.025;
+      var kind = roll < heartP ? 'heart'
+        : (roll < heartP + 0.10 ? 'invinc'
+          : (roll < heartP + 0.50 ? 'shield' : 'magnet'));
       if (kind === 'heart' && heartsOnGround() >= 2) {
         kind = Math.random() < 0.5 ? 'shield' : 'magnet';
       }
@@ -6218,7 +6710,8 @@
       G.crateT -= dt;
       if (G.crateT <= 0) {
         if (G.crates.length < (MP.active ? 4 : 3)) spawnCrate();
-        G.crateT = MP.active ? rand(13, 20) : rand(17, 27);
+        var luckMul = 1 - bestLuckLvl() * 0.07;
+        G.crateT = (MP.active ? rand(13, 20) : rand(17, 27)) * luckMul;
       }
       for (var i = 0; i < G.crates.length; i++) {
         if (G.crates[i].flash > 0) G.crates[i].flash -= dt;
@@ -6228,7 +6721,7 @@
 
     /* Ajudantes que atacam sozinhos (sentinela, torreta, orbes,
        míssil, laser, minas, onda de choque, raio em cadeia e
-       explosão em cadeia) acompanham a força do personagem: além
+       raio em cadeia) acompanham a força do personagem: além
        do Dano (dmgMul), crescem com o nível da arma principal e
        com Projéteis/Ricochete/Tiro repetido — os mesmos avanços
        que deixavam o ataque básico muito à frente deles. Sem
@@ -6238,6 +6731,18 @@
       return 1 + (G.weapons.blaster - 1) * 0.14 +
         G.stats.extraProj * 0.06 + G.stats.ricochet * 0.035 +
         G.stats.repeatVolleys * 0.045;
+    }
+    /* Sorte: vale a maior entre os heróis vivos (prêmios do mundo). */
+    function bestLuckLvl() {
+      var best = 0;
+      (G.heroes || []).forEach(function (h) {
+        if (!h.dead && h.stats && h.stats.luckLvl > best) best = h.stats.luckLvl;
+      });
+      return best;
+    }
+    /* Recarga de habilidades: fator aplicado aos intervalos. */
+    function abilityCdr() {
+      return (G.stats && G.stats.abilityCdrMul) || 1;
     }
 
     function fireMissiles() {
@@ -6639,15 +7144,12 @@
         var hpFrac = clamp(G.player.hp / Math.max(1, G.player.maxHp), 0, 1);
         dmg *= 1 + G.stats.furyLvl * 0.07 * (1 - hpFrac);
       }
-      /* Executor: o ataque básico (projétil, engrenagem, bolha,
-         kettlebell ou chute) bate mais forte em quem já está
-         com 40% ou menos de vida — finaliza brutos, elites e
-         chefes mais rápido. Número rosa-avermelhado avisa que
-         o bônus entrou; crítico continua branco com "!". */
-      if (isBasic && G.stats.executorBonus > 0 &&
-          e.maxHp > 0 && e.hp <= e.maxHp * 0.40) {
-        dmg *= 1 + G.stats.executorBonus;
-        color = '#ff5c8a';
+      /* Matador de chefes: dano extra contra elites e chefes
+         (ataque básico e ajudantes; nunca ultimate nem DoT). */
+      if (!isUlt && !isDot && G.stats.bossSlayerBonus > 0 &&
+          (e.boss || e.elite)) {
+        dmg *= 1 + G.stats.bossSlayerBonus;
+        if (isBasic) color = '#ff5c8a';
       }
       var crit = !isUlt && !isDot && G.stats.critChance > 0 &&
         Math.random() < G.stats.critChance;
@@ -6714,15 +7216,36 @@
           }
         }
         if (G.stats.burnChance > 0 && Math.random() < G.stats.burnChance) {
-          e.burnT = Math.max(e.burnT, 2.6 * G.stats.durationMul);
+          /* Queimadura: dano RÁPIDO em tempo curto, acumula
+             pilhas e na 4ª pilha EXPLODE no alvo na hora. */
+          e.burnT = Math.max(e.burnT, 1.6 * G.stats.durationMul);
           e.burnDps = Math.max(e.burnDps,
-            (7 + G.stats.burnLvl * 5) * G.stats.dmgMul);
+            (13 + G.stats.burnLvl * 8) * G.stats.dmgMul);
           e.burnOwner = G._ctx;
+          e.burnStacks = (e.burnStacks || 0) + 1;
+          burst(e.x, e.y, '#ff8a3d', 5, 140);
+          if (e.burnStacks >= 4 && e.hp > 0 && !G._burnBoom) {
+            e.burnStacks = 0;
+            G._burnBoom = true;
+            var wasBasicB = G._basicDamage;
+            G._basicDamage = false; G._dotDamage = true;
+            try {
+              floatText(e.x, e.y - e.r - 20, 'EXPLODIU!', '#ffb03d', true);
+              burst(e.x, e.y, '#ff6b35', 22, 300);
+              G.rings.push({ x: e.x, y: e.y, r: 10, maxR: e.r + 52,
+                life: 0.32, color: '#ff8a3d' });
+              damageEnemy(e, (26 + G.stats.burnLvl * 14) * G.stats.dmgMul,
+                0, 0, '#ffb03d');
+            } finally {
+              G._basicDamage = wasBasicB; G._dotDamage = false;
+              G._burnBoom = false;
+            }
+          }
         }
         if (G.stats.poisonChance > 0 &&
             Math.random() < G.stats.poisonChance) {
-          var poisonDpsNow = (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul;
-          applyPoison(e, 1, 4.2 * G.stats.durationMul,
+          var poisonDpsNow = (3 + G.stats.poisonLvl * 2.6) * G.stats.dmgMul;
+          applyPoison(e, 1, 6.5 * G.stats.durationMul,
             poisonDpsNow, G._ctx);
           e.poisonUlt = false;
           burst(e.x, e.y, '#57c46a', 5, 130);
@@ -6737,19 +7260,6 @@
             if (spreadHit > 0) e.poisonSpreadCd = 1.4;
           }
         }
-        if (crit && G.stats.critExplodeLvl > 0 && !G._critBoom) {
-          G._critBoom = true;
-          var wasBasic = G._basicDamage;
-          G._basicDamage = false;
-          try {
-            explodeAt(e.x, e.y, 72 + G.stats.critExplodeLvl * 11,
-              dmg * (0.28 + G.stats.critExplodeLvl * 0.045), false,
-              '#ffd166', e);
-          } finally {
-            G._basicDamage = wasBasic;
-            G._critBoom = false;
-          }
-        }
       }
       if (e.hp <= 0) killEnemy(e);
     }
@@ -6761,7 +7271,7 @@
          para quem estiver perto dele ao cair. */
       if (e.poisonT > 0 && G.stats.poisonLvl > 0) {
         spreadPoisonFrom(e, G.stats.poisonLvl,
-          e.poisonDps || (4 + G.stats.poisonLvl * 3.5) * G.stats.dmgMul,
+          e.poisonDps || (3 + G.stats.poisonLvl * 2.6) * G.stats.dmgMul,
           e.poisonOwner || G._ctx, 0.45, 3);
       }
       /* Pontos valem mais nas fases altas: sobreviver fundo no
@@ -6775,6 +7285,11 @@
       if (e.type === 'bomber') explodeAt(e.x, e.y, 86, 0, false);
       /* Cristais de experiência */
       var remaining = e.xp;
+      if (G.stats.luckLvl > 0 &&
+          Math.random() < 0.05 * G.stats.luckLvl) {
+        remaining += Math.max(1, Math.round(e.xp * 0.8));
+        floatText(e.x, e.y - e.r - 24, 'SORTE! CRISTAL MAIOR', '#ffd166', true);
+      }
       while (remaining > 0) {
         var v = remaining >= 10 ? 10 : (remaining >= 5 ? 5 : 1);
         remaining -= v;
@@ -6786,27 +7301,14 @@
       /* Coração de cura: bem raro, para não encher o chão.
          Comum 0,4%, bruto 10%, chefe garante — mas nunca passa
          de 2 corações esperando no chão (3 no chefe). */
-      var heartChance = e.boss ? 1 : (e.type === 'brute' ? 0.10 : 0.004);
+      var heartChance = e.boss ? 1
+        : (e.type === 'brute' ? 0.10 : 0.004) +
+          (G.stats.luckLvl || 0) * 0.006;
       if (G.stats.vamp > 0 && Math.random() < 0.10 + G.stats.vamp * 0.02) {
         var vampHeal = 1 + G.stats.vamp * 0.7;
         G.player.hp = Math.min(G.player.maxHp, G.player.hp + vampHeal);
         floatText(G.player.x, G.player.y - 34,
           '+' + Math.round(vampHeal), '#57c46a', false);
-      }
-      /* Explosão em cadeia: não se realimenta infinitamente. */
-      if (!G._chainBoom && G.stats.chainBoomChance > 0 &&
-          Math.random() < G.stats.chainBoomChance) {
-        G._chainBoom = true;
-        var wasBasic2 = G._basicDamage;
-        G._basicDamage = false;
-        try {
-          explodeAt(e.x, e.y, 96 + G.stats.chainBoomLvl * 12,
-            (30 + G.stats.chainBoomLvl * 17 + G.phase * 2) * G.stats.dmgMul * auxPowerMul(),
-            false, '#ff8a3d', e);
-        } finally {
-          G._basicDamage = wasBasic2;
-          G._chainBoom = false;
-        }
       }
       if (Math.random() < heartChance && heartsOnGround() < (e.boss ? 3 : 2)) {
         G.gems.push({ x: e.x, y: e.y, vx: 0, vy: 0, value: e.boss ? 60 : 25, kind: 'heart', t: 0 });
@@ -6824,7 +7326,7 @@
         G.boss = remainingBoss;
         if (remainingBoss) {
           showBossBar((remainingBoss.bossName || 'CHEFE') +
-            ' · FASE ' + G.phase, remainingBoss.bossHint || '');
+            ' · FASE ' + G.phase, '');
         } else {
           hideBossBar();
           G.hazards.length = 0;
@@ -6888,6 +7390,21 @@
       burst(p.x, p.y, '#ff4757', 14, 220);
       floatText(p.x, p.y - 26, '-' + Math.round(real), '#ff8fa0', true);
       AudioSys.hurt();
+      /* Segundo fôlego: abaixo de 25% de vida, impulso de
+         corrida + breve invencibilidade (recarga cai por nível). */
+      if (p.hp > 0 && G.stats.secondWindLvl > 0 &&
+          !(G.secondWindCd > 0) &&
+          p.hp <= p.maxHp * 0.25) {
+        var swLvl = G.stats.secondWindLvl;
+        G.secondWindT = 2.2 + swLvl * 0.35;
+        G.secondWindCd = [40, 34, 29, 24, 20][swLvl - 1];
+        G.invincT = Math.max(G.invincT, 1.1 + swLvl * 0.18);
+        floatText(p.x, p.y - 40, 'SEGUNDO FÔLEGO!', '#6fe39a', true);
+        burst(p.x, p.y, '#6fe39a', 26, 300);
+        G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 120,
+          life: 0.45, color: '#6fe39a' });
+        AudioSys.phaseUp();
+      }
       if (p.hp <= 0) {
         var hero = G._ctx;
         /* Reviver: nível ÚNICO e só 1 vez por jogo. Recalcula aqui
@@ -7001,18 +7518,18 @@
        ultimate só acelera o enchimento da barra. Exceção: o
        Reviver tem nível único e só revive 1 vez por jogo. */
     var MAIN_EVO_TEXT = {
-      blaster: ['Nível 2: dois arcos que se cruzam em S.',
-        'Nível 3: leque perfurante que acelera no voo.',
-        'Nível 4: arcos dos flancos dobram perseguindo.',
-        '★ Nível 5: cinco arcos dourados que perseguem!'],
+      blaster: ['Nível 2: dois arcos guiados que marcam e ricocheteiam.',
+        'Nível 3: três arcos, ricochete guiado mais longo.',
+        'Nível 4: quatro arcos caçando os marcados.',
+        '★ Nível 5: cinco arcos dourados guiados!'],
       shotgun: ['Nível 2: leque perfura + garra central.',
         'Nível 3: a garra central estoura na ponta.',
         'Nível 4: garras pesadas dos flancos estouram.',
         '★ Nível 5: tempestade dourada que puxa a horda!'],
-      katana: ['Nível 2: chute em arco também para trás.',
-        'Nível 3: onda de chute que cresce no voo.',
-        'Nível 4: giro de 360° + onda de chute.',
-        '★ Nível 5: forma dourada — arco duplo e 3 ondas!'],
+      katana: ['Nível 2: slash duplo em X com push maior.',
+        'Nível 3: slash maior + onda cortante que empurra.',
+        'Nível 4: três slashes em leque + onda.',
+        '★ Nível 5: slashes dourados em cruz + 2 ondas!'],
       sniper: ['Nível 2: dois kettlebells entrelaçados.',
         'Nível 3: os kettlebells explodem ao acertar.',
         'Nível 4: o do meio gigante e explosivo.',
@@ -7036,12 +7553,12 @@
          '+7% de dano no ataque básico.', '+6% de dano no ataque básico.',
          '+5% de dano no ataque básico.'],
         function (lvl) { G.stats.dmgMul *= 1 + [0.09,0.08,0.07,0.06,0.05][lvl-1]; }),
-      powerDef('rate', 'Ritmo', 5, '#63c7d6', 'rate',
+      powerDef('rate', 'Velocidade de ataque', 5, '#63c7d6', 'rate',
         ['Ataque básico 7% mais rápido.', 'Ataque básico 6% mais rápido.',
          'Ataque básico 5% mais rápido.', 'Ataque básico 4% mais rápido.',
          'Ataque básico 3% mais rápido.'],
         function (lvl) { G.stats.rateMul *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
-      powerDef('speed', 'Velocidade', 5, '#57c46a', 'speed',
+      powerDef('speed', 'Corrida', 5, '#57c46a', 'speed',
         ['Anda 7% mais rápido.', 'Anda 6% mais rápido.', 'Anda 5% mais rápido.',
          'Anda 4% mais rápido.', '★ Anda 3% mais rápido.'],
         function (lvl) { G.player.speed *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
@@ -7063,13 +7580,13 @@
           G.stats.critChance += [0.04,0.035,0.03,0.025,0.02][lvl-1];
           G.stats.critMul += 0.06;
         }),
-      powerDef('area', 'Área', 5, '#ff8fb8', 'area',
-        'Ataques e explosões maiores.',
-        function () {
-          G.stats.splashMul *= 1.12;
-          G.stats.projSizeMul *= 1.05;
-          G.stats.areaMul *= 1.10;
-        }),
+      powerDef('gravity', 'Campo gravitacional', 5, '#b79ae0', 'gravity',
+        ['Ataques curvam um pouco para o inimigo mais próximo.',
+         'Curva gravitacional mais forte.',
+         'Curva gravitacional ainda mais forte.',
+         'Ataques perseguem o alvo com mais força.',
+         '★ Gravidade máxima: quase não erra.'],
+        function (lvl) { G.stats.gravityLvl = lvl; }),
       powerDef('proj', 'Projéteis', 5, '#ffd166', 'proj',
         ['+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
          '+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
@@ -7129,12 +7646,13 @@
       powerDef('sentinel', 'Sentinela', 5, '#57c46a', 'drone',
         'Surge 1 sentinela voadora que atira sozinha.',
         function (lvl) { G.weapons.drone = lvl; }),
-      powerDef('chainboom', 'Explosão em cadeia', 5, '#ff8a3d', 'chainboom',
-        'Inimigos abatidos podem explodir.',
-        function (lvl) {
-          G.stats.chainBoomLvl = lvl;
-          G.stats.chainBoomChance = 0.07 * lvl;
-        }),
+      powerDef('luck', 'Sorte', 5, '#ffd166', 'luck',
+        ['Mais caixotes, corações e cristais grandes de EXP.',
+         'Sorte maior: prêmios aparecem mais.',
+         'Sorte ainda maior nos prêmios.',
+         'Caixotes e corações bem mais frequentes.',
+         '★ Sorte máxima nos prêmios.'],
+        function (lvl) { G.stats.luckLvl = lvl; }),
       powerDef('freeze', 'Congelamento', 5, '#7fdcff', 'freeze',
         'Ataque deixa inimigos lentos e pode congelar.',
         function (lvl) {
@@ -7144,7 +7662,7 @@
       powerDef('vamp', 'Vampirismo', 5, '#d64550', 'vamp',
         'Rouba vida ao ferir e abater inimigos.',
         function (lvl) { G.stats.vamp = lvl; }),
-      powerDef('secondary', 'Arma secundária', 5, '#9a7fd4', 'secondary',
+      powerDef('orbsOf', 'Orbs ofensivos', 5, '#9a7fd4', 'orbsOf',
         'Orbes giram ao seu redor e ferem quem encostar.',
         function (lvl) { G.weapons.orbs = lvl; }),
       powerDef('missile', 'Míssil teleguiado', 5, '#d97b3f', 'missiles',
@@ -7162,7 +7680,7 @@
           G.stats.mineLvl = lvl;
           G.powerTimers.mine = Math.min(G.powerTimers.mine, 0.5);
         }),
-      powerDef('turret', 'Torreta temporária', 5, '#9fc3e8', 'turret',
+      powerDef('turret', 'Torreta', 5, '#9fc3e8', 'turret',
         'Surge 1 torreta que atira nos inimigos próximos.',
         function (lvl) {
           G.stats.turretLvl = lvl;
@@ -7200,24 +7718,29 @@
       powerDef('fury', 'Fúria', 5, '#ff6b35', 'fury',
         'Vida baixa = dano básico maior.',
         function (lvl) { G.stats.furyLvl = lvl; }),
-      powerDef('projspeed', 'Velocidade de projétil', 5, '#7fd8ff', 'projspeed',
-        'Seus tiros voam mais rápido.',
-        function (lvl) { G.stats.projSpeedMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; }),
+      powerDef('abilitycdr', 'Recarga de habilidades', 5, '#7fd8ff', 'abilitycdr',
+        ['Sentinela, orbs, míssil, laser, minas, torreta, clone, onda e raio recarregam mais rápido.',
+         'Habilidades recarregam ainda mais rápido.',
+         'Recarga das habilidades bem mais rápida.',
+         'Habilidades quase sem pausa.',
+         '★ Recarga máxima das habilidades.'],
+        function (lvl) {
+          G.stats.abilityCdrMul *= [0.94,0.93,0.92,0.91,0.90][lvl-1];
+        }),
       powerDef('duration', 'Duração de efeitos', 5, '#e6c98c', 'duration',
         'Efeitos duram mais: gelo, fogo, veneno e aliados.',
         function () { G.stats.durationMul *= 1.12; }),
-      powerDef('executor', 'Executor', 5, '#ff5c8a', 'executor',
-        ['+20% de dano em inimigos com pouca vida (40% ou menos).',
-         'Bônus sobe para +37% de dano.',
-         'Bônus sobe para +52% de dano.',
-         'Bônus sobe para +65% de dano.',
-         '★ Bônus sobe para +75% de dano.'],
+      powerDef('bossslayer', 'Matador de chefes', 5, '#ff5c8a', 'bossslayer',
+        ['+8% de dano contra elites e chefes.',
+         'Bônus contra elites e chefes sobe para +15%.',
+         'Bônus contra elites e chefes sobe para +21%.',
+         'Bônus contra elites e chefes sobe para +26%.',
+         '★ Bônus contra elites e chefes: +30%.'],
         function (lvl) {
-          G.stats.executorBonus += [0.20,0.17,0.15,0.13,0.10][lvl-1];
+          G.stats.bossSlayerBonus += [0.08,0.07,0.06,0.05,0.04][lvl-1];
         }),
       /* Golpe Fatal: chance de o ataque básico matar de um golpe
-         só (one-hit KO), diferente do Executor (bônus em quem já
-         está fraco) e da Fúria (dano com a própria vida baixa).
+         só (one-hit KO), diferente do Matador de chefes e da Fúria (dano com a própria vida baixa).
          Chefe nunca morre de um golpe: perde 4% da vida máxima. */
       powerDef('fatal', 'Golpe Fatal', 5, '#ff2e63', 'fatal',
         ['1,5% de chance de matar com 1 golpe. Chefe perde 4% da vida.',
@@ -7228,10 +7751,14 @@
         function (lvl) {
           G.stats.fatalChance += [0.015,0.012,0.011,0.010,0.009][lvl-1];
         }),
-      powerDef('critexplode', 'Crítico explosivo', 5, '#ffd166', 'critexplode',
-        'Golpes críticos explodem em área.',
-        function (lvl) { G.stats.critExplodeLvl = lvl; }),
-      powerDef('clone', 'Clone temporário', 5, '#b79ae0', 'clone',
+      powerDef('secondwind', 'Segundo fôlego', 5, '#6fe39a', 'secondwind',
+        ['Abaixo de 25% de vida: impulso de corrida e breve invencibilidade.',
+         'Segundo fôlego recarrega mais rápido.',
+         'Impulso mais longo e recarga menor.',
+         'Recarga do segundo fôlego ainda menor.',
+         '★ Segundo fôlego quase sempre pronto.'],
+        function (lvl) { G.stats.secondWindLvl = lvl; }),
+      powerDef('clone', 'Clone', 5, '#b79ae0', 'clone',
         'Surge 1 clone que usa seu ataque básico.',
         function (lvl) {
           G.stats.cloneLvl = lvl;
@@ -7241,13 +7768,13 @@
         'Ataque empurra os inimigos mais longe.',
         function () { G.stats.knockMul *= 1.18; }),
       powerDef('burn', 'Queimadura', 5, '#ff6b35', 'burn',
-        'Ataque pode deixar o inimigo queimando.',
+        'Dano rápido e curto. Acumula pilhas: na 4ª, explode no alvo.',
         function (lvl) {
           G.stats.burnLvl = lvl;
           G.stats.burnChance = 0.08 * lvl;
         }),
       powerDef('poison', 'Veneno', 5, '#57c46a', 'poison',
-        'Ataque envenena e pode espalhar o veneno.',
+        'Dano lento e longo, deixa o inimigo lento e espalha.',
         function (lvl) {
           G.stats.poisonLvl = lvl;
           G.stats.poisonChance = 0.08 * lvl;
@@ -7255,9 +7782,13 @@
       powerDef('chainlightning', 'Eletricidade em cadeia', 5, '#b79ae0', 'chainlightning',
         'Raio periódico salta entre inimigos.',
         function (lvl) { G.weapons.lightning = lvl; }),
-      powerDef('range', 'Alcance', 5, '#7fd8ff', 'range',
-        'Ataque alcança inimigos mais longe.',
-        function (lvl) { G.stats.rangeMul *= 1 + [0.10,0.09,0.08,0.07,0.06][lvl-1]; })
+      powerDef('collector', 'Coletor de guerra', 5, '#7be495', 'collector',
+        ['Coletar cristais de EXP restaura um pouco de escudo.',
+         'Cristais restauram mais escudo.',
+         'Escudo por cristal ainda maior.',
+         'Coleta restaura escudo bem mais rápido.',
+         '★ Cristais restauram escudo e um pouco de ultimate.'],
+        function (lvl) { G.stats.collectorLvl = lvl; })
     ];
     var POWERUPS_BY_ID = {};
     POWERUPS.forEach(function (def) { POWERUPS_BY_ID[def.id] = def; });
@@ -7509,7 +8040,9 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         var isMaxEvo = maxLvl > 1 && lvl + 1 === maxLvl;
-        btn.className = 'choice' + (isMaxEvo ? ' max-evo' : '');
+        var isBasicEvo = up.id === 'main' || kind === 'Ataque básico';
+        btn.className = 'choice' + (isMaxEvo ? ' max-evo' : '') +
+          (isBasicEvo ? ' basic-evo' : '');
         btn.style.setProperty('--power', color);
         btn.setAttribute('aria-pressed', 'false');
         var lvlTxt = maxLvl ? ' · Nv ' + (lvl + 1) + '/' + maxLvl : '';
@@ -7793,7 +8326,7 @@
           if (MP.guestChoiceSeq !== session) return;
           MP.guestChoiceHandledSeq = session;
           clearLocalChoiceUI();
-          mpToast('Powerups escolhidos! Invencível por 3s ao voltar!');
+          mpToast('Powerups escolhidos!');
           mpSend({ k: 'choose', seq: session, picks: picks });
           return;
         }
@@ -7977,7 +8510,7 @@
       }
       burst(mine.x, mine.y, '#ffb03d', 6, 110);
     }
-    /* Torreta temporária: igual ao Clone, 1 torreta por nível —
+    /* Torreta: igual ao Clone, 1 torreta por nível —
        nível 5 são 5 torretas fixas no chão ao redor do dono.
        O grupo novo substitui o anterior do mesmo herói, então
        nunca passa do nível na tela. O dano de cada torreta é
@@ -8006,7 +8539,7 @@
       floatText(p.x, p.y - 52,
         lvl > 1 ? lvl + ' TORRETAS!' : 'TORRETA!', '#d8e2f2', true);
     }
-    /* Clone temporário: 1 clone por nível — nível 5 são 5 clones
+    /* Clone: 1 clone por nível — nível 5 são 5 clones
        ao mesmo tempo na tela. O grupo novo substitui o anterior
        do mesmo herói, então nunca passa do nível na tela. Cada
        clone usa o MESMO ataque básico do personagem principal
@@ -8174,7 +8707,7 @@
         p.moving = mlen > 0.12;
         if (p.moving) {
           var sp = p.speed * ultSpeedMulFor(G.charId, G.ultActive) *
-            Math.min(1, mlen);
+            (G.secondWindT > 0 ? 1.38 : 1) * Math.min(1, mlen);
           p.x += (mx / (mlen || 1)) * sp * dt;
           p.y += (my / (mlen || 1)) * sp * dt;
           p.walkT += dt * 11;
@@ -8183,6 +8716,8 @@
         p.x = wrapPos(p.x);
         p.y = wrapPos(p.y);
         if (p.invuln > 0) p.invuln -= dt;
+        if (G.secondWindCd > 0) G.secondWindCd -= dt;
+        if (G.secondWindT > 0) G.secondWindT -= dt;
         if (G.invincT > 0) G.invincT = Math.max(0, G.invincT - dt);
         if (p.hurtFlash > 0) p.hurtFlash -= dt;
         if (G.stats.regen > 0) p.hp = Math.min(p.maxHp, p.hp + G.stats.regen * dt);
@@ -8266,8 +8801,8 @@
           G.powerTimers.laser -= dt;
           if (G.powerTimers.laser <= 0) {
             if (fireLaser()) {
-              G.powerTimers.laser = Math.max(1.25,
-                (3.0 - G.stats.laserLvl * 0.28) / G.stats.rateMul);
+              G.powerTimers.laser = Math.max(0.9,
+                (3.0 - G.stats.laserLvl * 0.28) / G.stats.rateMul) * abilityCdr();
             } else G.powerTimers.laser = 0.25;
           }
         }
@@ -8275,21 +8810,21 @@
           G.powerTimers.mine -= dt;
           if (G.powerTimers.mine <= 0) {
             spawnMine();
-            G.powerTimers.mine = Math.max(1.5, 3.4 - G.stats.mineLvl * 0.32);
+            G.powerTimers.mine = Math.max(1.0, 3.4 - G.stats.mineLvl * 0.32) * abilityCdr();
           }
         }
         if (G.stats.turretLvl > 0) {
           G.powerTimers.turret -= dt;
           if (G.powerTimers.turret <= 0) {
             spawnTurrets();
-            G.powerTimers.turret = Math.max(7, 15 - G.stats.turretLvl * 1.3);
+            G.powerTimers.turret = Math.max(5, 15 - G.stats.turretLvl * 1.3) * abilityCdr();
           }
         }
         if (G.stats.cloneLvl > 0) {
           G.powerTimers.clone -= dt;
           if (G.powerTimers.clone <= 0) {
             spawnClones();
-            G.powerTimers.clone = Math.max(16, 24 - G.stats.cloneLvl * 1.6);
+            G.powerTimers.clone = Math.max(11, 24 - G.stats.cloneLvl * 1.6) * abilityCdr();
           }
         }
 
@@ -8298,14 +8833,14 @@
           G.timers.missiles -= dt;
           if (G.timers.missiles <= 0 && G.enemies.length > 0) {
             fireMissiles();
-            G.timers.missiles = Math.max(0.55, (2.1 - G.weapons.missiles * 0.22 - (G.weapons.missiles >= 5 ? 0.35 : 0)) / G.stats.rateMul);
+            G.timers.missiles = Math.max(0.4, (2.1 - G.weapons.missiles * 0.22 - (G.weapons.missiles >= 5 ? 0.35 : 0)) / G.stats.rateMul) * abilityCdr();
           }
         }
         if (G.weapons.lightning > 0) {
           G.timers.lightning -= dt;
           if (G.timers.lightning <= 0) {
             fireLightning();
-            G.timers.lightning = Math.max(0.42, (1.9 - G.weapons.lightning * 0.24 - (G.weapons.lightning >= 5 ? 0.3 : 0)) / G.stats.rateMul);
+            G.timers.lightning = Math.max(0.3, (1.9 - G.weapons.lightning * 0.24 - (G.weapons.lightning >= 5 ? 0.3 : 0)) / G.stats.rateMul) * abilityCdr();
           }
         }
         if (G.weapons.nova > 0) {
@@ -8347,18 +8882,18 @@
           G.timers.drone -= dt;
           if (G.timers.drone <= 0 && G.enemies.length > 0) {
             fireDrone();
-            G.timers.drone = Math.max(0.22, (0.84 - G.weapons.drone * 0.09 - (G.weapons.drone >= 5 ? 0.16 : 0)) / G.stats.rateMul);
+            G.timers.drone = Math.max(0.16, (0.84 - G.weapons.drone * 0.09 - (G.weapons.drone >= 5 ? 0.16 : 0)) / G.stats.rateMul) * abilityCdr();
           }
         }
         if (G.weapons.shockwave > 0) {
           G.timers.shockwave -= dt;
           if (G.timers.shockwave <= 0) {
             fireShockwave();
-            G.timers.shockwave = Math.max(1.65, (4.4 - G.weapons.shockwave * 0.42 - (G.weapons.shockwave >= 5 ? 0.55 : 0)) / G.stats.rateMul);
+            G.timers.shockwave = Math.max(1.15, (4.4 - G.weapons.shockwave * 0.42 - (G.weapons.shockwave >= 5 ? 0.55 : 0)) / G.stats.rateMul) * abilityCdr();
           }
         }
         /* Orbes orbitais */
-        G.orbAngle += dt * (2.4 + G.weapons.orbs * 0.35);
+        G.orbAngle += dt * (2.4 + G.weapons.orbs * 0.35) / Math.max(0.55, abilityCdr());
         if (G.weapons.orbs > 0) {
           var orbMax = G.weapons.orbs >= 5;
           var orbCount = G.weapons.orbs + 1 + (orbMax ? 1 : 0);
@@ -8372,7 +8907,7 @@
               var oe = G.enemies[ei];
               var hitR = oe.r + (orbMax ? 21 : 15);
               if (oe.orbCd <= 0 && dist2(ox, oy, oe.x, oe.y) < hitR * hitR) {
-                oe.orbCd = orbMax ? 0.3 : 0.38;
+                oe.orbCd = (orbMax ? 0.3 : 0.38) * abilityCdr();
                 damageEnemy(oe, orbDmg, (wd(oe.x - p.x)) * 2.4, (wd(oe.y - p.y)) * 2.4,
                   orbMax ? '#d9a441' : '#9a7fd4');
               }
@@ -8446,14 +8981,14 @@
                 h.downT = 0;
                 h.reviveProg = 0;
                 h.player.hp = Math.round(h.player.maxHp * 0.5);
-                h.player.invuln = 2;
+                h.player.invuln = 3;
+                h.invincT = Math.max(h.invincT || 0, 3);
                 floatText(h.player.x, h.player.y - 44,
                   charById(h.charId).name + ' RESSUSCITOU!', '#9fe8b0', true);
                 burst(h.player.x, h.player.y, '#57c46a', 40, 320);
                 G.rings.push({ x: h.player.x, y: h.player.y, r: 16,
                   maxR: 190, life: 0.5, color: '#9fe8b0' });
-                showBanner('RESSUSCITADO!',
-                  charById(h.charId).name + ' voltou para a batalha!', false);
+                showBanner('RESSUSCITADO!', '', false);
                 AudioSys.heal();
                 AudioSys.phaseUp();
                 if (h.pendingLevels > 0) openLevelUp(h);
@@ -8486,7 +9021,7 @@
         else {
           /* Vetor do parceiro suavizado: chega a 30 Hz pela rede,
              mas o boneco acelera/desacelera sem trancos. */
-          var ik = 1 - Math.exp(-dt * 30);
+          var ik = 1 - Math.exp(-dt * 45);
           h.input.x += ((h._inputTx || 0) - h.input.x) * ik;
           h.input.y += ((h._inputTy || 0) - h.input.y) * ik;
           if (!h._inputTx && !h._inputTy &&
@@ -8578,11 +9113,13 @@
         if (e.frozenT > 0) e.frozenT -= dt;
         if (e.freezeImmuneT > 0) e.freezeImmuneT -= dt;
         if (e.poisonSpreadCd > 0) e.poisonSpreadCd -= dt;
+        if (e.markT > 0) e.markT -= dt;
         if (e.acidStackCd > 0) e.acidStackCd -= dt;
         var frozen = e.frozenT > 0;
         /* Queimadura e veneno: dano contínuo creditado ao dono */
         if (e.burnT > 0) {
           e.burnT -= dt; e.burnTick -= dt;
+          if (e.burnT <= 0) e.burnStacks = 0;
           if (e.burnTick <= 0) {
             e.burnTick = 0.25;
             withHero(e.burnOwner || G.localHero, function () {
@@ -8654,6 +9191,10 @@
         var speedMul = frozen ? 0 : (e.slowT > 0
           ? Math.min(e.slowFactor || 0.62,
               Math.max(0.42, 1 - (0.24 + frostLvl * 0.07))) : 1);
+        /* Veneno: lento e longo — também reduz a velocidade. */
+        if (!frozen && e.poisonT > 0) {
+          speedMul *= e.boss ? 0.90 : 0.78;
+        }
         var vx = (dx / d) * e.speed * speedMul, vy = (dy / d) * e.speed * speedMul;
 
         if (frozen) {
@@ -8694,7 +9235,7 @@
               (e.bossKind === 'biel' || G.phase >= 15)) {
             e.enraged = true;
             e.speed *= 1.35;
-            bossAlert('ENFURECEU! Mais rápido — aguente firme!');
+            bossAlert('');
             AudioSys.bossAlarm();
             G.shake = Math.max(G.shake, 10);
           }
@@ -8722,6 +9263,10 @@
             vy = e.chargeDy * (e.enraged ? 520 : 450);
             if (Math.random() < 0.7) burst(e.x, e.y + 30, '#c93a54', 2, 120);
           } else {
+            if (e.pendingAbility) {
+              e.pendingT -= dt;
+              if (e.pendingT <= 0) bossPendingFire(e, targetHero);
+            }
             e.abilityCd -= dt;
             if (e.abilityCd <= 0) {
               e.abilityCd = e.enraged ? rand(2.4, 3.2) : rand(3.6, 4.8);
@@ -9019,6 +9564,27 @@
           b.vx = wvx;
         }
         if (b.accel) { b.vx *= 1 + b.accel * dt; b.vy *= 1 + b.accel * dt; }
+        /* Campo gravitacional: o ataque básico curva levemente
+           para o inimigo mais próximo (mira assistida crescente).
+           Não vale para ultimate, míssil nem bumerangue voltando. */
+        if (b.basic && !b.ult && G.stats.gravityLvl > 0 &&
+            b.kind !== 'missile' && b.kind !== 'blade' && !b.returning && !b.ricochetTarget) {
+          var gt = nearestEnemy(b.x, b.y, 540);
+          if (gt && !(b.hitSet && b.hitSet.indexOf(gt) >= 0)) {
+            var gwant = Math.atan2(wd(gt.y - b.y), wd(gt.x - b.x));
+            var gcur = Math.atan2(b.vy, b.vx);
+            var gdiff = gwant - gcur;
+            while (gdiff > Math.PI) gdiff -= Math.PI * 2;
+            while (gdiff < -Math.PI) gdiff += Math.PI * 2;
+            var gturn = (0.5 + G.stats.gravityLvl * 0.42) * dt;
+            var gna = gcur + clamp(gdiff, -gturn, gturn);
+            var gspd = Math.hypot(b.vx, b.vy);
+            if (gspd > 0) {
+              b.vx = Math.cos(gna) * gspd;
+              b.vy = Math.sin(gna) * gspd;
+            }
+          }
+        }
         if (b.growR) b.r = Math.min(b.growMax || 28, b.r + b.growR * dt);
         if (b.growOnReturn && b.returning) {
           b.r = Math.min(31, b.r + 17 * dt);
@@ -9140,6 +9706,19 @@
                 /* Volta da engrenagem do Eric bate mais forte. */
                 var hitDmg = b.dmg *
                   (b.returning && b.returnMul ? b.returnMul : 1);
+                /* PÂMELLA: arco marca o inimigo; acertar quem já
+                   está marcado consome a marca com dano extra. */
+                if (b.markHit) {
+                  if (e.markT > 0) {
+                    hitDmg *= 1.35;
+                    e.markT = 0;
+                    floatText(e.x, e.y - e.r - 22, 'MARCA!', '#ffd166', true);
+                    burst(e.x, e.y, '#ffd166', 12, 220);
+                  } else {
+                    e.markT = 3;
+                    burst(e.x, e.y, '#4fb3ad', 6, 150);
+                  }
+                }
                 damageEnemy(e, hitDmg,
                   (b.vx / bl) * 150 * (b.knockMul || 1),
                   (b.vy / bl) * 150 * (b.knockMul || 1), b.color);
@@ -9175,16 +9754,36 @@
                 if (b.kind === 'evSlash') evSlashSplash(b, e);
                 var ricocheted = false;
                 if (b.ricochetTarget === e) b.ricochetTarget = null;
-                if (b.basic && b.ricochet > 0) {
+                if ((b.basic && b.ricochet > 0) || b.guidedRicochet > 0) {
                   if (!b.hitSet) b.hitSet = [];
                   if (b.hitSet.indexOf(e) < 0) b.hitSet.push(e);
                   /* A engrenagem procura mais longe: ela tem a
                      janela curta de ida e volta do bumerangue. */
-                  var rNext = findRicochetTarget(b,
-                    b.kind === 'gear' ? 560 : 390);
+                  var rNext = null;
+                  if (b.markHit) {
+                    /* Guiado: prefere inimigo marcado por perto. */
+                    var mbd = 460 * 460;
+                    for (var mj = 0; mj < G.enemies.length; mj++) {
+                      var me = G.enemies[mj];
+                      if (me.dead || me.hp <= 0 || !(me.markT > 0)) continue;
+                      if (b.hitSet && b.hitSet.indexOf(me) >= 0) continue;
+                      var md = dist2(b.x, b.y, me.x, me.y);
+                      if (md < mbd) { mbd = md; rNext = me; }
+                    }
+                  }
+                  if (!rNext) {
+                    rNext = findRicochetTarget(b,
+                      b.kind === 'gear' ? 560 : (b.guidedRicochet > 0 ? 460 : 390));
+                  }
                   if (rNext) {
-                    b.ricochet--;
-                    b.dmg *= 0.85;
+                    if (b.guidedRicochet > 0 && !(b.basic && b.ricochet > 0)) {
+                      b.guidedRicochet--;
+                      b.dmg *= 0.78;
+                    } else {
+                      if (b.basic && b.ricochet > 0) b.ricochet--;
+                      else if (b.guidedRicochet > 0) b.guidedRicochet--;
+                      b.dmg *= b.markHit ? 0.78 : 0.85;
+                    }
                     b.life = Math.max(b.life, b.kind === 'gear' ? 1.6 : 0.75);
                     var rAng = Math.atan2(wd(rNext.y - b.y), wd(rNext.x - b.x));
                     var rSpd = Math.max(b.kind === 'gear' ? 640 : 520, bl);
@@ -9292,8 +9891,10 @@
       var buckets = {}, kept = [];
       G.gems.forEach(function (g) {
         if (g.kind !== 'xp') { kept.push(g); return; }
-        var key = Math.floor(g.x / 340) + ':' + Math.floor(g.y / 340);
-        if (!buckets[key]) buckets[key] = { x: g.x, y: g.y, value: 0, magnetized: false };
+        var key = Math.floor(g.x / 340) + ':' + Math.floor(g.y / 340) +
+          ':' + (g.magnetHero ? G.heroes.indexOf(g.magnetHero) : -1);
+        if (!buckets[key]) buckets[key] = { x: g.x, y: g.y, value: 0,
+          magnetized: false, magnetHero: g.magnetHero || null };
         buckets[key].value += g.value;
         if (g.magnetized) buckets[key].magnetized = true;
       });
@@ -9303,7 +9904,7 @@
           var v = Math.min(IS_COARSE ? 10 : 5, left); left -= v;
           kept.push({ x: b.x + rand(-14, 14), y: b.y + rand(-14, 14),
             vx: 0, vy: 0, value: v, kind: 'xp', t: Math.random() * 6, age: 0,
-            magnetized: b.magnetized });
+            magnetized: b.magnetized, magnetHero: b.magnetHero });
         }
       });
       G.gems = kept;
@@ -9336,7 +9937,19 @@
         /* Quem coleta é o herói vivo mais próximo: vida, escudo,
            experiência e ultimate vão para ele. Se os dois estão
            escolhendo, o cristal espera no chão. */
-        var hero = nearestHero(g.x, g.y);
+        var hero = null;
+        if (g.kind === 'xp' && g.magnetized && g.magnetHero) {
+          if (!g.magnetHero.dead && !g.magnetHero.permaDead) {
+            hero = g.magnetHero;
+          } else {
+            /* Dono da gema caiu: passa para quem está vivo. */
+            g.magnetHero = null;
+            hero = nearestHero(g.x, g.y);
+            if (hero) g.magnetHero = hero;
+          }
+        } else {
+          hero = nearestHero(g.x, g.y);
+        }
         if (!hero) continue;
         var p = hero.player;
         var d2 = dist2(g.x, g.y, p.x, p.y);
@@ -9380,15 +9993,42 @@
               burst(p.x, p.y, '#fff3b0', 26, 280);
               AudioSys.phaseUp();
             } else if (g.kind === 'magnet') {
+              /* Runa de ímã: com os dois vivos, metade das gemas
+                 para cada herói; com um caído/morto, todas para
+                 o herói vivo até o outro ser ressuscitado. */
               var pulled = 0;
-              G.gems.forEach(function (og) {
-                if (og.kind === 'xp' && !og.magnetized) { og.magnetized = true; pulled++; }
+              var livingHeroes = G.heroes.filter(function (hh) {
+                return !hh.dead && !hh.permaDead;
+              });
+              var xpGems = G.gems.filter(function (og) {
+                return og.kind === 'xp';
+              });
+              xpGems.forEach(function (og, ogi) {
+                og.magnetized = true;
+                og.magnetHero = livingHeroes.length > 1
+                  ? livingHeroes[ogi % livingHeroes.length]
+                  : (livingHeroes[0] || hero);
+                pulled++;
               });
               floatText(p.x, p.y - 34, 'ATRAÇÃO! ' + pulled + ' CRISTAIS', '#d9a441', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 150, life: 0.5, color: '#d9a441' });
               AudioSys.phaseUp();
             } else {
               AudioSys.collect();
+              /* Coletor de guerra: cristal restaura escudo
+                 (cria o teto se ainda não tiver) e, no nível 5,
+                 um pouco de carga de ultimate. */
+              if (G.stats.collectorLvl > 0) {
+                var colCap = Math.max(G.shieldMaxHp,
+                  24 + G.stats.collectorLvl * 10);
+                G.shieldMaxHp = Math.min(170, colCap);
+                G.shieldHp = Math.min(G.shieldMaxHp,
+                  G.shieldHp + (0.7 + G.stats.collectorLvl * 0.55) *
+                    Math.min(3, g.value));
+                if (G.stats.collectorLvl >= 5 && !G.ultActive) {
+                  G.ult = Math.min(G.ultMax, G.ult + 0.35);
+                }
+              }
               gainUlt(g.value);   /* bolinha verde enche o ultimate (devagar) */
               gainXp(g.value);
             }
@@ -9540,11 +10180,42 @@
       /* Sprite pré-reduzido no celular/horda pesada e já
          espelhado quando precisa: desenho direto, sem
          save/translate/scale por inimigo. */
-      var img = (IS_COARSE || fxLevel > 0)
-        ? ART.enemiesSmall[e.type][frame]
-        : ART.enemies[e.type][frame];
+      var img;
+      if (e.boss && e.bossKind && ART.bosses[e.bossKind]) {
+        img = (IS_COARSE || fxLevel > 0)
+          ? ART.bossesSmall[e.bossKind][frame]
+          : ART.bosses[e.bossKind][frame];
+      } else {
+        img = (IS_COARSE || fxLevel > 0)
+          ? ART.enemiesSmall[e.type][frame]
+          : ART.enemies[e.type][frame];
+      }
       if (flip < 0) img = flippedSprite(img);
       ctx.drawImage(img, e.x - size / 2, e.y + bob - 6 - size / 2, size, size);
+      if (e.markT > 0) {
+        ctx.save();
+        ctx.translate(e.x, e.y - size * 0.52 + bob);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = 'rgba(5,8,15,.9)'; ctx.lineWidth = 2.5;
+        ctx.fillRect(-7, -7, 14, 14); ctx.strokeRect(-7, -7, 14, 14);
+        ctx.restore();
+      }
+      if (e.burnStacks > 0) {
+        for (var bsi = 0; bsi < Math.min(3, e.burnStacks); bsi++) {
+          ctx.fillStyle = '#ff8a3d';
+          ctx.beginPath();
+          ctx.arc(e.x - 14 + bsi * 14, e.y - size * 0.46 + bob, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(5,8,15,.85)'; ctx.lineWidth = 2; ctx.stroke();
+        }
+      } else if (e.poisonT > 0) {
+        ctx.fillStyle = 'rgba(87,196,106,.85)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y - size * 0.46 + bob, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(5,8,15,.85)'; ctx.lineWidth = 2; ctx.stroke();
+      }
       if (e.frozenT > 0) {
         /* Bloco de gelo por cima do inimigo congelado */
         ctx.save();
@@ -10241,7 +10912,7 @@
         ctx.fill();
       }
     }
-    /* Anéis de chute da ultimate da Mabelly: onda dourada e
+    /* Anéis da ultimate da Mabelly: onda dourada e
        vermelha se expandindo pelo chão, com arcos de chute
        girando na frente do anel. Determinístico pela semente. */
     function drawKickRings(now) {
@@ -10369,48 +11040,43 @@
         ctx.setLineDash([]);
         ctx.restore();
       } else if (ua.type === 'blaster') {
-        /* PÂMELLA — as duas muletas de luz orbitando: faixa da
-           órbita no chão e as muletas girando nela, na mesma
-           posição que o pulso da ultimate usa para as lanças. */
+        /* PÂMELLA — marcas guiadas girando ao redor dela e
+           arcos de luz apontando para fora (sem órbita). */
         ctx.save();
-        ctx.strokeStyle = 'rgba(79,179,173,.4)';
+        ctx.strokeStyle = 'rgba(79,179,173,.45)';
         ctx.lineWidth = 4;
-        ctx.setLineDash([20, 14]);
+        ctx.setLineDash([18, 14]);
         ctx.lineDashOffset = -now * 0.05;
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 8, 245, 245 * 0.94, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y + 8, 150, 150 * 0.94, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        for (var mli = 0; mli < 2; mli++) {
-          var mAng = ua.spin * 2.6 + mli * Math.PI;
-          var mx2 = p.x + Math.cos(mAng) * 245;
-          var my2 = p.y + 8 + Math.sin(mAng) * 245 * 0.94;
+        for (var mdi = 0; mdi < 6; mdi++) {
+          var mdAng = ua.spin * 2.2 + mdi * Math.PI / 3;
+          var mdx = p.x + Math.cos(mdAng) * 150;
+          var mdy = p.y + 8 + Math.sin(mdAng) * 141;
           ctx.save();
-          ctx.translate(mx2, my2 - 16);
-          ctx.rotate(mAng + Math.PI / 2 + Math.sin(now * 0.01 + mli) * 0.2);
-          ctx.fillStyle = mli ? '#ffd166' : '#4fb3ad';
+          ctx.translate(mdx, mdy);
+          ctx.rotate(mdAng + Math.PI / 4);
+          ctx.fillStyle = mdi % 2 ? '#ffd166' : '#4fb3ad';
           ctx.strokeStyle = 'rgba(255,255,255,.9)';
           ctx.lineWidth = 2.5;
-          rr(-22, -30, 44, 11, 5); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-6, -19); ctx.lineTo(-13, 30);
-          ctx.moveTo(8, -19); ctx.lineTo(15, 30);
-          ctx.lineWidth = 7; ctx.lineCap = 'round';
-          ctx.strokeStyle = mli ? '#ffd166' : '#4fb3ad';
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-10, 2); ctx.lineTo(12, 2);
-          ctx.lineWidth = 5;
-          ctx.stroke();
+          ctx.fillRect(-10, -10, 20, 20);
+          ctx.strokeRect(-10, -10, 20, 20);
           ctx.restore();
-          ctx.fillStyle = 'rgba(255,209,102,.25)';
+        }
+        ctx.lineCap = 'round';
+        for (var mai = 0; mai < 3; mai++) {
+          var maAng = ua.spin * 1.4 + mai * Math.PI * 2 / 3;
+          ctx.strokeStyle = mai ? 'rgba(79,179,173,.8)' : 'rgba(255,209,102,.9)';
+          ctx.lineWidth = 7;
           ctx.beginPath();
-          ctx.arc(mx2, my2 - 8, 34, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(p.x, p.y + 4, 104 + mai * 22, maAng, maAng + 1.5);
+          ctx.stroke();
         }
         ctx.restore();
       } else if (ua.type === 'katana') {
-        /* MABELLY — giro de perto: arcos de chute girando ao
+        /* MABELLY — slashes amplos girando ao
            redor dela enquanto os anéis se expandem. */
         ctx.save();
         ctx.lineCap = 'round';
@@ -10419,7 +11085,7 @@
           ctx.strokeStyle = kdi ? 'rgba(214,69,80,.8)' : 'rgba(255,209,102,.9)';
           ctx.lineWidth = 8 - kdi * 1.5;
           ctx.beginPath();
-          ctx.arc(p.x, p.y + 4, 128 + kdi * 34, kdAng, kdAng + 1.9);
+          ctx.arc(p.x, p.y + 4, 150 + kdi * 42, kdAng, kdAng + 2.1);
           ctx.stroke();
         }
         ctx.restore();
@@ -10615,7 +11281,7 @@
 
       /* Base sólida na cor do chão, em coordenadas de tela: a área
          do jogo nunca fica preta, mesmo se o padrão falhar. */
-      ctx.fillStyle = '#16233f';
+      ctx.fillStyle = '#24365c';
       ctx.fillRect(0, 0, view.w, view.h);
 
       /* Mundo: uma única transformação (DPR × zoom + câmera), sem
@@ -10630,12 +11296,12 @@
          transformação é uma via conhecida de rasterização
          branca/lenta em GPU de notebook. Só as lajes alternadas
          visíveis são pintadas, sobre a base sólida. */
-      ctx.fillStyle = '#1c2947';
+      ctx.fillStyle = '#2b4066';
       ctx.fillRect(visL - 100, visT - 100, view.vw + 380, view.vh + 380);
       var tile = 80;
       var gx0 = Math.floor((visL - 100) / tile) * tile;
       var gy0 = Math.floor((visT - 100) / tile) * tile;
-      ctx.fillStyle = '#141f38';
+      ctx.fillStyle = '#223457';
       /* Todas as lajes alternadas num único caminho e um único
          preenchimento (antes era um fillRect por laje). */
       ctx.beginPath();
@@ -10651,7 +11317,7 @@
       /* Juntas entre as lajes, num único caminho (somem só na
          horda pesada: o xadrez continua legível). */
       if (fxLevel < 2) {
-        ctx.strokeStyle = 'rgba(8,12,24,.55)';
+        ctx.strokeStyle = 'rgba(10,16,32,.38)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (var jx = gx0; jx < visR + 100; jx += tile) {
@@ -10817,7 +11483,7 @@
         }
       });
 
-      /* Anéis de chute da Mabelly se expandindo pelo chão */
+      /* Anéis da Mabelly se expandindo pelo chão */
       drawKickRings(now);
 
       /* Avisos dos chefes no chão: linha do avanço, círculos de
@@ -10853,7 +11519,8 @@
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.maxR, 0, Math.PI * 2); ctx.stroke();
           ctx.setLineDash([]);
         } else {
-          var col = hz.kind === 'teleport' ? '154,127,212' : '255,140,40';
+          var col = (hz.kind === 'teleport' || hz.kind === 'pull')
+            ? '154,127,212' : '255,140,40';
           ctx.fillStyle = 'rgba(' + col + ',' + (0.14 + frac * 0.24) + ')';
           ctx.beginPath(); ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = 'rgba(' + col + ',' + pulseHz + ')';
@@ -10866,7 +11533,15 @@
           ctx.font = '800 30px "Cinzel", serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#ffffff';
-          ctx.fillText('!', hz.x, hz.y + 10);
+          if (hz.kind !== 'pull') ctx.fillText('!', hz.x, hz.y + 10);
+          else {
+            ctx.strokeStyle = 'rgba(230,212,255,.85)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(hz.x, hz.y, hz.r * (0.35 + frac * 0.4),
+              now * 0.004, now * 0.004 + Math.PI * 1.5);
+            ctx.stroke();
+          }
         }
       });
 
@@ -11694,10 +12369,10 @@
           c.weapon + ', ' + c.range + '. Ultimate: ' + c.ultName + '. ' + c.trait);
         /* Pouco texto, leitura facil: retrato, nome, e as figurinhas
            da arma e do ultimate com os nomes ao lado. */
-        var shortWeapon = { kael: 'Arcos', brutus: 'Garra', yuki: 'Chutes',
+        var shortWeapon = { kael: 'Arcos Guiados', brutus: 'Garra', yuki: 'Slashes',
           vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
-        var shortUlt = { kael: 'MULETAS DE LUZ', brutus: 'SOBRECARGA',
-          yuki: 'CHUTE TORNADO', vesper: 'TREINO EXTREMO',
+        var shortUlt = { kael: 'ARCO GUIADO', brutus: 'SOBRECARGA',
+          yuki: 'SLASHES', vesper: 'TREINO EXTREMO',
           nova9: 'BRINQUEDOS', rex: 'ROBÔ EVANGELION' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
@@ -11741,6 +12416,8 @@
            não escolher o herói que ficou embaixo do dedo. */
         var pick = function (ev) {
           if (ev && ev.cancelable) ev.preventDefault();
+          /* Toque que abriu/trocou a tela não escolhe sozinho. */
+          if (Date.now() - charSelectOpenedAt < 450) return;
           btn.classList.add('pressed');
           chooseCharacter(c);
         };
@@ -11967,6 +12644,36 @@
       needsRender = true;
       try { AudioSys.click(); } catch (err) { /* ignora */ }
     }
+    var restartWasPaused = false;
+    function openRestartConfirm() {
+      if (G.mode !== 'playing' && G.mode !== 'paused') return;
+      restartWasPaused = G.mode === 'paused';
+      releaseFloatingStick();
+      if (!MP.active || MP.isHost) {
+        if (G.mode === 'playing') {
+          G.mode = 'paused';
+          if (MP.active && MP.isHost) {
+            mpSend({ k: 'pause', on: true });
+            mpSendSnapshot(true);
+          }
+        }
+      }
+      $('pauseOverlay').classList.remove('show');
+      $('restartOverlay').classList.add('show');
+      needsRender = true;
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+    }
+    function cancelRestartConfirm() {
+      $('restartOverlay').classList.remove('show');
+      if (restartWasPaused && G.mode === 'paused') {
+        $('pauseOverlay').classList.add('show');
+      } else if (G.mode === 'paused' && (!MP.active || MP.isHost)) {
+        resumeGame();
+        return;
+      }
+      needsRender = true;
+      try { AudioSys.click(); } catch (err) { /* ignora */ }
+    }
     function cancelQuitConfirm() {
       $('quitOverlay').classList.remove('show');
       if (quitWasPaused && G.mode === 'paused') {
@@ -11992,6 +12699,9 @@
       }
       if (ev.key === 'Escape' && $('quitOverlay').classList.contains('show')) {
         ev.preventDefault(); cancelQuitConfirm(); return;
+      }
+      if (ev.key === 'Escape' && $('restartOverlay').classList.contains('show')) {
+        ev.preventDefault(); cancelRestartConfirm(); return;
       }
       if (ev.key === 'Escape' && $('rankOverlay').classList.contains('show')) {
         ev.preventDefault(); closeRanking(); return;
@@ -12144,9 +12854,11 @@
         stickMove.active = true;
         var size = el.offsetWidth || 116;
         var knobTravel = size * 0.27 * Math.min(1, d / m.full);
+        var arrowRot = d > m.dead
+          ? (Math.atan2(uy, ux) * 180 / Math.PI + 90) : 0;
         knob.style.transform =
           'translate(calc(-50% + ' + (ux * knobTravel) + 'px), calc(-50% + ' +
-          (uy * knobTravel) + 'px))';
+          (uy * knobTravel) + 'px)) rotate(' + arrowRot + 'deg)';
       }
       function updateFromEvent(ev) {
         /* Ponto mais recente dos eventos coalescidos: em telas de
@@ -12487,8 +13199,13 @@
     bindTap($('pauseBtn'), function () {
       AudioSys.ensureMusic(); togglePause();
     });
-    bindTap($('restartBtn'), restartNow);
-    bindTap($('restartBtn2'), restartNow);
+    bindTap($('restartBtn'), openRestartConfirm);
+    bindTap($('restartBtn2'), openRestartConfirm);
+    bindTap($('restartConfirmBtn'), function () {
+      $('restartOverlay').classList.remove('show');
+      restartNow();
+    });
+    bindTap($('restartCancelBtn'), cancelRestartConfirm);
     bindTap($('startBtn'), function () {
       /* Solo de verdade: sai de qualquer sala aberta. */
       if (MP.ws || MP.state !== 'idle') mpLeaveToMenu(true);
@@ -12557,7 +13274,11 @@
     function mpUpdateHud() {
       var hud = $('mpHud');
       document.body.classList.toggle('mp-on', !!MP.active);
-      if (!MP.active) { hud.classList.remove('show'); return; }
+      /* Sem painel de resumo durante a partida: ele escondia
+         informações do HUD. Avisos críticos seguem por toast,
+         banner e telas de espera/desconexão. */
+      hud.classList.remove('show');
+      if (!MP.active || MP.started) return;
       hud.classList.add('show');
       hud.classList.toggle('off', !mpSocketOpen() || !MP.partnerPresent);
       var localName = charById(G.localHero.charId).name;
@@ -13023,7 +13744,7 @@
       resetGame();
       G.mode = 'menu';
       document.body.classList.add('in-menu');
-      ['overOverlay', 'pauseOverlay', 'quitOverlay', 'levelOverlay', 'charOverlay',
+      ['overOverlay', 'pauseOverlay', 'quitOverlay', 'restartOverlay', 'levelOverlay', 'charOverlay',
        'mpOverlay', 'mpWaitOverlay', 'rankOverlay'].forEach(function (id) {
         $(id).classList.remove('show');
       });
@@ -13510,11 +14231,29 @@
         { label: 'TROCAR HERÓI', fn: mpUnready });
     }
     function mpUnready() {
+      /* Trocar herói: volta DE VERDADE para a seleção. O clique
+         sintetizado deste toque não pode re-escolher o herói que
+         ficou embaixo do dedo (era o bug: nada parecia acontecer). */
       MP.localReady = false;
+      MP.state = 'char';
       mpSend({ k: 'ready', charId: MP.localCharId, ready: false });
       mpHideWait();
-      mpUpdateCharStatus();
-      ensureCharSelectVisible();
+      $('mpOverlay').classList.remove('show');
+      $('menuOverlay').classList.remove('show');
+      G.mode = 'select';
+      charSelectOpenedAt = Date.now();
+      document.body.classList.add('in-menu');
+      if (!$('charGrid').children.length) {
+        try { buildCharGrid(); } catch (err) { /* vigia tenta de novo */ }
+      }
+      var ov = $('charOverlay');
+      ov.classList.add('show');
+      ov.style.display = 'grid';
+      ov.style.visibility = 'visible';
+      ov.style.opacity = '1';
+      mpUpdateCharStatus('Escolha outro herói para trocar.');
+      needsRender = true;
+      requestAnimationFrame(ensureCharSelectVisible);
     }
     function mpStartHost() {
       if (MP.started || !MP.localCharId || !MP.remoteCharId) return;
@@ -13642,6 +14381,7 @@
         cp: h.pendingLevels || 0,
         inv: mpRound(p.invuln, 2), hf: mpRound(p.hurtFlash, 2),
         spd: Math.round(p.speed), oa: mpRound(h.orbAngle, 3),
+        sw: mpRound(h.secondWindT || 0, 2),
         wp: h.weapons, pl: h.powerLvls
       };
     }
@@ -13670,7 +14410,9 @@
             Math.round(e.vx || 0), Math.round(e.vy || 0),
             Math.round(e.hp), Math.round(e.maxHp),
             e.elite ? 1 : 0, e.flash > 0 ? 1 : 0, mpRound(e.wob, 2),
-            e.frozenT > 0 ? 1 : 0];
+            e.frozenT > 0 ? 1 : 0, e.bossKind || '',
+            e.markT > 0 ? 1 : 0, e.burnStacks || 0,
+            e.poisonT > 0 ? 1 : 0];
         });
         var bullets = byDist(G.bullets.filter(function (b) {
           return near(b.x, b.y, 1550);
@@ -13745,7 +14487,8 @@
             }),
           hazards: (G.hazards || []).slice(0, 14).map(function (hz) {
             var code = hz.kind === 'line' ? 0 : (hz.kind === 'zone' ? 1
-              : (hz.kind === 'teleport' ? 2 : 3));
+              : (hz.kind === 'teleport' ? 2
+                : (hz.kind === 'pull' ? 4 : 3)));
             return [code, mpW(hz.x), mpW(hz.y),
               Math.round(hz.r || 0), mpRound(hz.t, 2),
               mpRound(hz.maxT || 1, 2), mpRound(hz.dx || 0, 3),
@@ -13762,7 +14505,7 @@
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
                (G.boss.bossName || 'CHEFE') + ' · FASE ' + G.phase,
-               G.boss.bossHint || '', G.boss.enraged ? 1 : 0]
+               '', G.boss.enraged ? 1 : 0]
             : null,
           banner: MP.banner,
           texts: MP.textQueue, bursts: MP.burstQueue, sfx: MP.sfxQueue
@@ -13858,6 +14601,7 @@
       h._srvChoiceSeq = isFinite(Number(d.cs)) ? Number(d.cs) : -1;
       h._srvPendingLevels = d.cp || 0;
       h.orbAngle = d.oa;
+      h.secondWindT = d.sw || 0;
       if (d.wp) h.weapons = d.wp;
       if (d.pl) h.powerLvls = d.pl;
       if (isLocal && d.hp < prevHp - 0.5 && G.mode === 'playing') {
@@ -13885,11 +14629,16 @@
       for (i = 0; i < old.length; i++) used[i] = false;
       for (i = 0; i < arr.length; i++) {
         var a = arr[i];
-        var best = -1, bestD = 170 * 170;
+        var best = -1, bestD = 150 * 150;
+        var wantKind = isEnemy ? 'ebullet'
+          : (MP_BULLET_ORDER[a[4]] || 'bolt');
         for (j = 0; j < old.length; j++) {
           if (used[j]) continue;
           var dd = dist2(old[j]._tx !== undefined ? old[j]._tx : old[j].x,
             old[j]._ty !== undefined ? old[j]._ty : old[j].y, a[0], a[1]);
+          /* Tipo diferente = outro projétil: penaliza forte para
+             não trocar identidades e gerar fantasmas. */
+          if (old[j].kind && old[j].kind !== wantKind) dd += 120 * 120;
           if (dd < bestD) { bestD = dd; best = j; }
         }
         var b = best >= 0 ? old[best] : {};
@@ -13968,6 +14717,9 @@
         var e = byId[a[0]] || { id: a[0] };
         e.type = type; e.spr = base.spr; e.scale = base.scale;
         e.r = Math.round(base.r * (a[8] ? 1.28 : 1));
+        if (type === 'boss') {
+          e.r = a[12] === 'biel' ? 62 : (a[12] === 'max' ? 58 : 54);
+        }
         if (e.x === undefined || dist2(e.x, e.y, a[2], a[3]) > 320 * 320) {
           e.x = a[2]; e.y = a[3];
         }
@@ -13976,6 +14728,10 @@
         e.flash = a[9] ? 0.09 : 0;
         if (e.wob === undefined) e.wob = a[10];
         e.frozenT = a[11] ? 0.5 : 0;
+        e.bossKind = a[12] || '';
+        e.markT = a[13] ? 1 : 0;
+        e.burnStacks = a[14] || 0;
+        e.poisonT = a[15] ? 1 : 0;
         e.boss = type === 'boss'; e.dead = false;
         e.kx = 0; e.ky = 0;
         return e;
@@ -13984,15 +14740,27 @@
       G.enemies.forEach(function (e) { if (e.boss) G.boss = e; });
       G.bullets = mpSyncProjectiles(G.bullets, d.bullets || [], false);
       G.ebullets = mpSyncProjectiles(G.ebullets, d.ebullets || [], true);
-      G.gems = mpReuseList(G.gems, d.gems || [], function (g, a) {
-        if (g.x !== a[0] || g.y !== a[1] || g.t === undefined) {
-          g.t = ((a[0] * 7 + a[1] * 13) % 628) / 100;
-        }
-        g.x = a[0]; g.y = a[1]; g.vx = 0; g.vy = 0;
-        g.kind = MP_GEM_ORDER[a[2]] || 'xp'; g.value = a[3];
-        g.age = 0;
-        return g;
-      });
+      G.gems = (function (oldGems, arr) {
+        var usedG = {}, outG = [];
+        arr.forEach(function (a) {
+          var bestG = -1, bestGd = 130 * 130;
+          for (var gi2 = 0; gi2 < oldGems.length; gi2++) {
+            if (usedG[gi2]) continue;
+            var og = oldGems[gi2];
+            if ((MP_GEM_ORDER[a[2]] || 'xp') !== og.kind) continue;
+            var gd = dist2(og.x, og.y, a[0], a[1]);
+            if (gd < bestGd) { bestGd = gd; bestG = gi2; }
+          }
+          var g = bestG >= 0 ? oldGems[bestG] : {};
+          if (bestG >= 0) usedG[bestG] = true;
+          if (g.t === undefined) g.t = ((a[0] * 7 + a[1] * 13) % 628) / 100;
+          g.x = a[0]; g.y = a[1]; g.vx = 0; g.vy = 0;
+          g.kind = MP_GEM_ORDER[a[2]] || 'xp'; g.value = a[3];
+          g.age = 0;
+          outG.push(g);
+        });
+        return outG;
+      })(G.gems || [], d.gems || []);
       G.crates = mpReuseList(G.crates, d.crates || [], function (cr, a) {
         cr.id = a[0]; cr.x = a[1]; cr.y = a[2]; cr.r = 27;
         cr.hp = a[3]; cr.maxHp = a[4]; cr.flash = a[5] ? 0.1 : 0;
@@ -14047,28 +14815,40 @@
         m.dmg = 0; m.owner = null; m.toy = !!a[5];
         return m;
       });
-      G.hazards = (d.hazards || []).map(function (a) {
-        return { kind: ['line', 'zone', 'teleport', 'ring'][a[0]] || 'zone',
-          x: a[1], y: a[2], r: a[3], t: a[4], maxT: a[5],
-          dx: a[6], dy: a[7], len: a[8], w: a[9], maxR: a[10],
-          speed: 270, hitIds: [] };
-      });
-      G.kickRings = (d.kickRings || []).map(function (a) {
-        return { x: a[0], y: a[1], r: a[2], maxR: a[3],
-          seed: a[4] || 0, dmg: 0, owner: null, hitSet: [] };
-      });
+      G.hazards = mpReuseList(G.hazards || [], d.hazards || [],
+        function (hz, a) {
+          var kind = ['line', 'zone', 'teleport', 'ring', 'pull'][a[0]] || 'zone';
+          var sameHz = hz.kind === kind && hz.x === a[1] && hz.y === a[2];
+          hz.kind = kind; hz.x = a[1]; hz.y = a[2];
+          hz.r = (kind === 'ring' && sameHz)
+            ? Math.max(hz.r || 0, a[3]) : a[3];
+          hz.t = sameHz ? Math.min(hz.t, a[4]) : a[4];
+          hz.maxT = a[5]; hz.dx = a[6]; hz.dy = a[7];
+          hz.len = a[8]; hz.w = a[9]; hz.maxR = a[10];
+          hz.speed = 285; hz.hitIds = hz.hitIds || [];
+          return hz;
+        });
+      G.kickRings = mpReuseList(G.kickRings || [], d.kickRings || [],
+        function (ring, a) {
+          var sameR = ring.x === a[0] && ring.y === a[1];
+          ring.x = a[0]; ring.y = a[1];
+          ring.r = sameR ? Math.max(ring.r || 0, a[2]) : a[2];
+          ring.maxR = a[3]; ring.seed = a[4] || 0;
+          ring.dmg = 0; ring.owner = null; ring.hitSet = [];
+          return ring;
+        });
       if (d.boss) {
         var bbGuest = $('bossbar');
         var bossArrived = !bbGuest.classList.contains('show') ||
           $('bossName').textContent !== d.boss[2];
         if (bossArrived) {
           bbGuest.removeAttribute('data-enraged');
-          showBossBar(d.boss[2], d.boss[3] || '');
+          showBossBar(d.boss[2], '');
         }
         if (d.boss[4] && bbGuest.getAttribute('data-enraged') !== '1') {
           bbGuest.setAttribute('data-enraged', '1');
           if (!bossArrived) {
-            bossAlert('ENFURECEU! Mais rápido — aguente firme!');
+            bossAlert('');
           }
         }
         setBossPct(d.boss[0] / Math.max(1, d.boss[1]));
@@ -14144,6 +14924,7 @@
           if (local.player.moving) {
             var sp = local.player.speed *
               ultSpeedMulFor(local.charId, local.ultActive) *
+              (local.secondWindT > 0 ? 1.38 : 1) *
               Math.min(1, mlen);
             local.player.x += (vec.x / (mlen || 1)) * sp * dt;
             local.player.y += (vec.y / (mlen || 1)) * sp * dt;
@@ -14164,11 +14945,11 @@
             var cdx = wd(srvTx - local.player.x);
             var cdy = wd(srvTy - local.player.y);
             var cd = Math.hypot(cdx, cdy);
-            if (cd > 16) {
+            if (cd > 8) {
               var robotGuest = local.charId === 'rex' && !!local.ultActive;
               var crate = robotGuest
-                ? (cd > 120 ? 16 : 7)
-                : (cd > 140 ? 9 : (cd > 70 ? 4.5 : 2.0));
+                ? (cd > 120 ? 18 : 9)
+                : (cd > 140 ? 11 : (cd > 70 ? 6 : 3.2));
               var ck = 1 - Math.exp(-dt * crate);
               var pullX = cdx * ck, pullY = cdy * ck;
               if (local.player.moving && mlen > 0.12 && cd <= 140) {
@@ -14228,7 +15009,8 @@
             h.ultActive.spin += dt;
             if (h.ultActive.t <= 0) h.ultActive = null;
           }
-          h.orbAngle += dt * (2.4 + h.weapons.orbs * 0.35);
+          if (h.secondWindT > 0) h.secondWindT -= dt;
+        h.orbAngle += dt * (2.4 + h.weapons.orbs * 0.35);
         });
         var ek = 1 - Math.exp(-dt * 18);
         G.enemies.forEach(function (e) {
@@ -15761,7 +16543,7 @@
         ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = '#16233f';
+        ctx.fillStyle = '#24365c';
         ctx.fillRect(0, 0, view.w, view.h);
         ctx.strokeStyle = 'rgba(236,228,210,.10)';
         ctx.lineWidth = 1;
@@ -15838,7 +16620,7 @@
       if (MP.active && MP.started) {
         if (MP.isHost) {
           MP.snapT += dt;
-          if (MP.snapT >= 0.05) { MP.snapT = 0; mpSendSnapshot(false); }
+          if (MP.snapT >= 0.033) { MP.snapT = 0; mpSendSnapshot(false); }
           /* Sem sinal do convidado, o herói dele para de andar. */
           if (G.remoteHero && MP.lastInputAt &&
               Date.now() - MP.lastInputAt > 1200) {
@@ -15849,9 +16631,9 @@
           MP.inputT += dt;
           var ivec = localInputVector();
           var ichanged =
-            Math.abs(ivec.x - (MP._inSentX || 0)) > 0.12 ||
-            Math.abs(ivec.y - (MP._inSentY || 0)) > 0.12;
-          if ((ichanged && MP.inputT >= 0.016) || MP.inputT >= 0.05) {
+            Math.abs(ivec.x - (MP._inSentX || 0)) > 0.05 ||
+            Math.abs(ivec.y - (MP._inSentY || 0)) > 0.05;
+          if ((ichanged && MP.inputT >= 0.008) || MP.inputT >= 0.033) {
             MP.inputT = 0; mpSendInput();
           }
         }
