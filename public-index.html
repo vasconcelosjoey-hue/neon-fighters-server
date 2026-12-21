@@ -3570,20 +3570,35 @@
     var DOWN_TIME = 45;
     var REVIVE_CHANNEL = 5;
     var REVIVE_RADIUS = 150;
+    /* Joelho da curva (21/12/2026, pedido do Joey): a dificuldade
+       sobe um pouco desde a fase 1 e acelera de forma notável a
+       partir da fase 20 — lateOver vale 1 na fase 20, 11 na 30,
+       21 na 40... NENHUMA curva tem teto: vida, dano e velocidade
+       crescem sem limite (exponencial + quadrático), enquanto o
+       poder do herói tem teto (powerups no nível máximo, esquiva,
+       armadura, regeneração e escudo limitados). Resultado: não
+       existe boneco imortal nem pontuação infinita — sempre chega
+       a fase em que a horda alcança, cerca e derruba o herói. */
+    function lateOver(phase) { return Math.max(0, phase - 19); }
     function endlessHpMul(phase) {
-      var ph = Math.max(0, phase - 1);
-      return (1 + ph * 0.58 + ph * ph * 0.055) *
-        Math.pow(1.095, Math.max(0, ph - 11));
+      var ph = Math.max(0, phase - 1), over = lateOver(phase);
+      return (1 + ph * 0.60 + ph * ph * 0.058) *
+        Math.pow(1.098, Math.max(0, ph - 11)) *
+        Math.pow(1.025, over) * (1 + over * over * 0.002);
     }
     function endlessDmgMul(phase) {
-      var ph = Math.max(0, phase - 1);
-      return (1 + ph * 0.14 + ph * ph * 0.008) *
-        Math.pow(1.035, Math.max(0, ph - 11));
+      var ph = Math.max(0, phase - 1), over = lateOver(phase);
+      return (1 + ph * 0.15 + ph * ph * 0.009) *
+        Math.pow(1.04, Math.max(0, ph - 11)) *
+        Math.pow(1.02, over) * (1 + over * over * 0.0012);
     }
     function endlessSpeedMul(phase) {
-      var ph = Math.max(0, phase - 1);
-      return 1 + Math.min(0.55, ph * 0.045) +
-        Math.min(0.45, Math.max(0, ph - 13) * 0.008);
+      /* Sem o teto antigo (parava em 2x): os bonecos ficam um
+         pouco mais rápidos a cada fase, mais ainda depois da 20,
+         até passarem da corrida máxima de qualquer herói. */
+      var ph = Math.max(0, phase - 1), over = lateOver(phase);
+      return 1 + ph * 0.045 + Math.max(0, ph - 12) * 0.009 +
+        over * 0.010 + over * over * 0.0007;
     }
     var G = null;
 
@@ -5201,10 +5216,11 @@
         elite: false
       };
       /* Elite dourado: surge da fase 2 em diante e fica cada vez
-         mais comum (até 45% da horda nas fases altas) — bem
-         maior, muito mais vida e dano. */
+         mais comum (até 58% da horda, patamar que chega perto da
+         fase 20) — bem maior, muito mais vida e dano. */
       if (type !== 'boss' && G.phase >= 2 &&
-          Math.random() < Math.min(0.45, 0.04 + (G.phase - 2) * 0.035)) {
+          Math.random() < Math.min(0.58, 0.04 + (G.phase - 2) * 0.030 +
+            lateOver(G.phase) * 0.008)) {
         e.elite = true;
         e.hp = e.maxHp = e.hp * 2.7;
         e.dmg *= 1.55;
@@ -5309,12 +5325,16 @@
          mais forte que o poder acumulado do jogador. */
       var hpRatio = endlessHpMul(G.phase) / endlessHpMul(def.debut);
       var dmgRatio = endlessDmgMul(G.phase) / endlessDmgMul(def.debut);
-      boss.hp = boss.maxHp = def.hp * Math.pow(hpRatio, 0.92) *
+      boss.hp = boss.maxHp = def.hp * Math.pow(hpRatio, 0.96) *
         (MP.active ? 1.85 : 1);
-      boss.abilityMul = Math.pow(dmgRatio, 0.55) * (MP.active ? 1.1 : 1);
+      boss.abilityMul = Math.pow(dmgRatio, 0.62) * (MP.active ? 1.1 : 1);
       boss.dmg = def.dmg * boss.abilityMul;
-      boss.speed = (def.speed || 56) +
-        Math.min(30, cycle * 6 + Math.max(0, G.phase - 12) * 0.35);
+      /* Velocidade do chefe sem teto: cada retorno (II, III...)
+         persegue mais rápido, e depois da fase 20 acelera junto
+         com o resto da horda. */
+      var bossOver = lateOver(G.phase);
+      boss.speed = (def.speed || 56) + cycle * 6 +
+        Math.max(0, G.phase - 12) * 0.55 + bossOver * bossOver * 0.035;
       boss.r = (def.r || 54) + Math.min(10, cycle * 2);
       boss.xp = 60 + cycle * 15;
       boss.abilityCd = 2.6;
@@ -5325,8 +5345,14 @@
       G.shake = Math.max(G.shake, 7);
     }
     function bossBullet(e, a, speed, dmg, r) {
+      /* Bolinha vermelha do chefe: a velocidade sobe a cada fase
+         (mais depois da 20), sem teto — desviar fica cada vez
+         mais difícil conforme a partida avança. */
+      var over = lateOver(G.phase);
+      var spd = speed * (1 + Math.max(0, G.phase - 12) * 0.004 +
+        over * 0.012 + over * over * 0.0006);
       G.ebullets.push({ x: e.x, y: e.y - 6,
-        vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
         r: r || 9, dmg: dmg, life: 4.2, color: '#ff2233' });
     }
     /* Habilidade do chefe da vez, sempre com aviso visual justo:
@@ -5491,7 +5517,8 @@
         });
         AudioSys.enemyDie(false);
       } else {
-        var summonN = Math.min(9, 4 + Math.floor(G.phase / 3));
+        var summonN = Math.min(14, 4 + Math.floor(G.phase / 3) +
+          Math.floor(lateOver(G.phase) / 3));
         var types = G.phase >= 9 ? ['bat', 'bomber', 'spitter']
           : (G.phase >= 6 ? ['bat', 'spitter', 'slime'] : ['slime', 'bat']);
         for (var si = 0; si < summonN; si++) {
@@ -8425,14 +8452,29 @@
 
     function nextPhase() {
       /* Endless: a fase sempre sobe, sem teto. */
+      var oldPhase = G.phase;
       G.phase++;
       G.phaseT = 0;
       G.score += 250 * G.phase;
-      /* Pequena recuperação (dos dois heróis) e limpeza dos tiros inimigos */
+      /* Quem já está vivo na tela acompanha a fase nova: vida,
+         dano e velocidade de toda a horda sobem na virada (o
+         chefe tem escala própria). Sem isso, inimigo velho e
+         fraco viraria farm seguro nas fases altas. */
+      var rHp = endlessHpMul(G.phase) / endlessHpMul(oldPhase);
+      var rDmg = endlessDmgMul(G.phase) / endlessDmgMul(oldPhase);
+      var rSpd = endlessSpeedMul(G.phase) / endlessSpeedMul(oldPhase);
+      G.enemies.forEach(function (e) {
+        if (e.boss || e.dead) return;
+        e.hp *= rHp; e.maxHp *= rHp;
+        e.dmg *= rDmg;
+        e.speed *= rSpd;
+      });
+      /* Pequena recuperação (dos dois heróis) e limpeza dos tiros
+         inimigos; a recuperação some nas fases altas. */
       G.heroes.forEach(function (h) {
         if (!h.dead) {
           h.player.hp = Math.min(h.player.maxHp,
-            h.player.hp + Math.max(4, 14 - G.phase));
+            h.player.hp + Math.max(0, 14 - G.phase));
         }
       });
       G.ebullets.length = 0;
@@ -9060,12 +9102,19 @@
       var cap = Math.min(IS_COARSE ? 64 : 118, 30 + G.phase * 11);
       if (MP.active) cap = Math.min(IS_COARSE ? 84 : 150, Math.round(cap * 1.45));
       if (anyoneFighting && G.spawnT <= 0 && G.enemies.length < cap) {
-        var batch = Math.min(16, 1 + Math.floor(G.phase / 2) +
+        /* Reposição cada vez mais rápida: lote maior e intervalo
+           menor a cada fase, com aceleração depois da 20 — limpar
+           a tela não dá mais respiro nas fases altas. O teto de
+           inimigos vivos continua (celular), mas quem entra vem
+           mais forte, mais rápido e em maior número por vez. */
+        var batch = Math.min(22, 1 + Math.floor(G.phase / 2) +
+          Math.floor(lateOver(G.phase) / 3) +
           (Math.random() < Math.min(0.85, 0.3 + G.phase * 0.07) ? 1 : 0) +
           (G.phase >= 6 && Math.random() < 0.5 ? 1 : 0) +
           (MP.active ? 1 : 0));
         for (var bi = 0; bi < batch; bi++) spawnEnemy(pickEnemyType());
-        G.spawnT = Math.max(0.30, 1.18 - G.phase * 0.085) * (MP.active ? 0.85 : 1);
+        G.spawnT = Math.max(0.22, 1.18 - G.phase * 0.085 -
+          lateOver(G.phase) * 0.014) * (MP.active ? 0.85 : 1);
       }
 
       updateCrates(dt);
@@ -9207,17 +9256,24 @@
           else if (d < 380) { vx *= 0.15; vy *= 0.15; }
           e.shootCd -= dt;
           if (e.shootCd <= 0 && d < 560) {
-            e.shootCd = Math.max(0.85,
-              rand(1.9, 2.7) - Math.min(1.05, G.phase * 0.07));
+            /* Cadência sobe a cada fase (o piso é só para a tela
+               continuar legível; dano e velocidade não têm teto). */
+            e.shootCd = Math.max(0.5,
+              rand(1.9, 2.7) - G.phase * 0.055 -
+              lateOver(G.phase) * 0.03);
             /* Tiro inimigo: SEMPRE VERMELHO, redondo, com contorno
-               escuro. Velocidade e dano escalam com a fase, sem
-               teto no dano — desviar continua sendo a defesa. */
-            var ebSpd = 265 + Math.min(150, (G.phase - 1) * 11);
+               escuro. Dano e velocidade da bolinha sobem a cada
+               fase, com aceleração depois da 20 e sem teto —
+               desviar continua sendo a defesa, cada vez mais
+               difícil. */
+            var ebOver = lateOver(G.phase);
+            var ebSpd = 265 + (G.phase - 1) * 9 + ebOver * 4 +
+              ebOver * ebOver * 0.35;
             G.ebullets.push({
               x: e.x, y: e.y - 6,
               vx: (dx / d) * ebSpd,
               vy: (dy / d) * ebSpd,
-              r: 8, dmg: 12 * Math.pow(endlessDmgMul(G.phase), 0.8),
+              r: 8, dmg: 12 * Math.pow(endlessDmgMul(G.phase), 0.82),
               life: 3.4, color: '#ff2233'
             });
             AudioSys.tone(340, 0.14, 'square', 0.05, 0, 140);
@@ -9259,8 +9315,13 @@
             if (e.windupT <= 0) e.chargeT = 0.58;
           } else if (e.chargeT > 0) {
             e.chargeT -= dt;
-            vx = e.chargeDx * (e.enraged ? 520 : 450);
-            vy = e.chargeDy * (e.enraged ? 520 : 450);
+            /* Avanço do chefe mais rápido a cada fase, sem teto. */
+            var chargeOver = lateOver(G.phase);
+            var chargeSpd = (e.enraged ? 520 : 450) *
+              (1 + Math.max(0, G.phase - 12) * 0.005 +
+               chargeOver * 0.015 + chargeOver * chargeOver * 0.0008);
+            vx = e.chargeDx * chargeSpd;
+            vy = e.chargeDy * chargeSpd;
             if (Math.random() < 0.7) burst(e.x, e.y + 30, '#c93a54', 2, 120);
           } else {
             if (e.pendingAbility) {
@@ -9269,7 +9330,15 @@
             }
             e.abilityCd -= dt;
             if (e.abilityCd <= 0) {
-              e.abilityCd = e.enraged ? rand(2.4, 3.2) : rand(3.6, 4.8);
+              /* Poderes do chefe cada vez mais frequentes: o
+                 intervalo encolhe a cada fase e acelera depois
+                 da 20 (piso só para o aviso visual continuar
+                 justo de ler). */
+              var tempoOver = lateOver(G.phase);
+              var bossTempo = 1 + Math.max(0, G.phase - 12) * 0.012 +
+                tempoOver * 0.035 + tempoOver * tempoOver * 0.0015;
+              e.abilityCd = Math.max(e.enraged ? 1.1 : 1.4,
+                (e.enraged ? rand(2.4, 3.2) : rand(3.6, 4.8)) / bossTempo);
               bossAbility(e, targetHero);
             }
           }
@@ -9285,7 +9354,9 @@
 
         /* Contato com o herói perseguido */
         if (!frozen && !targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
-          e.touchCd = 0.75;
+          /* Encostado na horda, o dano de contato volta cada vez
+             mais rápido depois da fase 20. */
+          e.touchCd = Math.max(0.45, 0.75 - lateOver(G.phase) * 0.02);
           withHero(targetHero, function () { hurtPlayer(e.dmg); });
           e.kx -= (dx / d) * 130; e.ky -= (dy / d) * 130;
         }
