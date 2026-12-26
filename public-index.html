@@ -3746,7 +3746,7 @@
        As estatísticas de equilíbrio são as mesmas de antes. */
     var CHARACTERS = [
       { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos Guiados das Muletas', range:'Longo alcance',
-        trait:'Arcos de luz marcam o inimigo e ricocheteiam guiados entre os próximos.',
+        trait:'Arcos de luz marcam o inimigo e ricocheteiam 1 vez naturalmente; o powerup Ricochete aumenta.',
         ultName:'VÓRTICES ROXOS', ultDesc:'Atira vórtex roxos no chão: cada um dura 5 segundos, prende os monstros girando e tira dano deles. No chefe, só o dano.',
         weaponType:'blaster', icon:'crutch', ultIcon:'ultCrutch', hp:112, speed:250, dmgMul:1, crit:0.05, rate:0.30,
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
@@ -5789,11 +5789,15 @@
          Os arcos de luz das muletas MARCAM o inimigo acertado e
          ricocheteiam guiados para o próximo (preferindo quem já
          está marcado; acertar marcado consome a marca com +35%).
-         1: 1 arco, 1 ricochete · 2: 2 arcos, 2 ricochetes ·
-         3: 3 arcos, 3 ricochetes · 4: 4 arcos, 4 ricochetes ·
-         5: 5 arcos dourados, 6 ricochetes, o do meio gigante.
-         O powerup Ricochete soma por cima; Perfuração também.
-         O básico NÃO apaga projéteis inimigos. */
+         Ricochete natural: APENAS 1 por arco, em qualquer nível
+         da arma (pedido do Joey, 26/12/2026) — a evolução sobe o
+         número de arcos (1 a 5, o do meio gigante no nível 5),
+         não o ricochete. Para ricochetear mais, ela pega o
+         powerup Ricochete: cada nível dele soma +1 por cima do
+         natural (fireBasicVolley carimba b.ricochet e o acerto
+         consome os dois contadores, total 1 + nível do powerup).
+         Perfuração também soma. O básico NÃO apaga projéteis
+         inimigos. */
       var p = G.player, lvl = G.weapons.blaster;
       var maxed = lvl >= 5;
       var angles;
@@ -5808,7 +5812,9 @@
       }
       var dmgBase = [26, 18, 17, 16, 17][lvl - 1] || 26;
       var dmg = dmgBase * G.stats.dmgMul * volleyMul();
-      var guided = [1, 2, 3, 4, 6][lvl - 1] || 1;
+      /* Natural: só 1 ricochete por arco, sempre. Melhorar é
+         com o powerup Ricochete (+1 por nível dele). */
+      var guided = 1;
       for (var i = 0; i < angles.length; i++) {
         var a = aimAngle + angles[i];
         var center = angles[i] === 0;
@@ -7724,9 +7730,9 @@
        Nenhum powerup altera dano/efeito da ultimate. Exceção: o
        Reviver tem nível único e só revive 1 vez por jogo. */
     var MAIN_EVO_TEXT = {
-      blaster: ['Nível 2: dois arcos guiados que marcam e ricocheteiam.',
-        'Nível 3: três arcos, ricochete guiado mais longo.',
-        'Nível 4: quatro arcos caçando os marcados.',
+      blaster: ['Nível 2: dois arcos guiados que marcam e ricocheteiam 1 vez.',
+        'Nível 3: três arcos caçando os marcados.',
+        'Nível 4: quatro arcos; ricochete natural continua 1.',
         '★ Nível 5: cinco arcos dourados guiados!'],
       shotgun: ['Nível 2: leque perfura + garra central.',
         'Nível 3: a garra central estoura na ponta.',
