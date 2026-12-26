@@ -2286,8 +2286,9 @@
       }
       .rank-duo-fallback[hidden]{display:none}
 
-      /* Chefe sem barra: selo curto com a vida em %, ocupando
-         só o canto — nada de faixa larga no topo da arena. */
+      /* Chefe no canto (a barra vermelha sem % está na camada
+         final do CSS, 26/12/2026) — nada de faixa larga no
+         topo da arena. */
       #bossbar{
         left:8px; right:auto; width:auto;
         max-width:min(430px, calc(100vw - 72px));
@@ -2460,6 +2461,36 @@
       #restartOverlay .btn-row button{width:100%; white-space:normal; line-height:1.25;
         min-height:clamp(42px,7dvh,54px)}
       .boss-hint{display:none!important}
+
+      /* ===== 26/12/2026: chefe volta a ser BARRA vermelha, sem %
+         (pedido do Joey). Placa no canto com nome em cima e a
+         barra vermelha embaixo, largura fixa para a barra ter
+         onde encolher; avisos descem para baixo da placa. ===== */
+      #bossbar{
+        width:min(360px, calc(100vw - 72px));
+        border-radius:10px; padding:4px 10px 7px;
+      }
+      #bossbar .bar{
+        height:12px; margin-top:4px; border-radius:999px;
+        border:1.5px solid rgba(255,120,130,.85); background:#2a050c;
+        box-shadow:inset 0 1px 3px rgba(0,0,0,.8);
+      }
+      #bossbar .bar > i{
+        background:linear-gradient(180deg,#ff9a9a 0%,#e01f2f 55%,#8f0f1d 100%);
+      }
+      #bossbar.show ~ #banner{top:56px}
+      #bossbar.alert ~ #banner{top:82px}
+      body.mp-on #bossbar.show ~ #banner{top:104px}
+      body.mp-on #bossbar.alert ~ #banner{top:130px}
+      #bossbar.show ~ #mpToast{top:108px}
+      @media (max-width:700px){
+        #bossbar{width:calc(100vw - 64px)}
+        #bossbar .bar{height:10px}
+      }
+      @media (max-height:560px){
+        #bossbar{padding:3px 9px 5px}
+        #bossbar .bar{height:9px; margin-top:3px}
+      }
     </style>
   </head>
   <body class="in-menu">
@@ -2500,13 +2531,13 @@
 
       <button id="fsExit" type="button" aria-label="Sair da tela cheia" title="Sair da tela cheia">⛶<span class="fs-label"> Sair da tela cheia</span></button>
 
-      <!-- Chefe: selo compacto com a vida em % (sem barra) -->
+      <!-- Chefe: nome + barra de vida vermelha (sem %) -->
       <div id="bossbar" aria-live="polite">
         <div class="boss-row">
           <span class="boss-tag">⚠ <span class="boss-tag-word">CHEFE</span></span>
           <span class="bname" id="bossName">KIBALANE</span>
-          <span class="boss-pct" id="bossPct">100%</span>
         </div>
+        <div class="bar" aria-hidden="true"><i id="bossHpFill"></i></div>
         <div class="boss-hint" id="bossHint" hidden></div>
       </div>
 
@@ -5352,9 +5383,8 @@
       }
       return out;
     }
-    /* Selo enxuto do chefe: nome e vida em % numa linha só
-       (sem barra ocupando a tela) e, só por alguns segundos,
-       a dica curta pulsando como alerta. */
+    /* Placa enxuta do chefe: nome + barra vermelha no canto
+       e, só por alguns segundos, o pulso de alerta. */
     var bossAlertTimer = 0;
     function bossAlert(hint) {
       /* Sem nome/dica do poder: só o pulso visual da placa. */
@@ -5370,7 +5400,7 @@
     }
     function showBossBar(name, hint) {
       $('bossName').textContent = name;
-      setBossPct(1);
+      setBossBar(1);
       $('bossbar').classList.add('show');
       bossAlert('');
     }
@@ -7774,12 +7804,18 @@
         ['Anda 7% mais rápido.', 'Anda 6% mais rápido.', 'Anda 5% mais rápido.',
          'Anda 4% mais rápido.', '★ Anda 3% mais rápido.'],
         function (lvl) { G.player.speed *= 1 + [0.07,0.06,0.05,0.04,0.03][lvl-1]; }),
+      /* Vida máxima CRESCENTE (26/12/2026, pedido do Joey):
+         cada nível dá MAIS que o anterior — antes caía de +18
+         até +10 e o nível 5 parecia castigo. Agora vai de +28
+         até +56 (total +204, contra +70 de antes) e a cura
+         acompanha o ganho, então pegar machucado também salva.
+         Sem imortalidade: o dano da horda segue sem teto. */
       powerDef('hp', 'Vida máxima', 5, '#d98a97', 'hp',
-        ['+18 de vida máxima. Cura 18 agora.', '+16 de vida máxima. Cura 16 agora.',
-         '+14 de vida máxima. Cura 14 agora.', '+12 de vida máxima. Cura 12 agora.',
-         '+10 de vida máxima. Cura 10 agora.'],
+        ['+28 de vida máxima. Cura 28 agora.', '+34 de vida máxima. Cura 34 agora.',
+         '+40 de vida máxima. Cura 40 agora.', '+46 de vida máxima. Cura 46 agora.',
+         '★ +56 de vida máxima. Cura 56 agora.'],
         function (lvl) {
-          var v = [18,16,14,12,10][lvl-1];
+          var v = [28,34,40,46,56][lvl-1];
           G.player.maxHp += v;
           G.player.hp = Math.min(G.player.maxHp, G.player.hp + v);
         }),
@@ -7960,9 +7996,10 @@
     var POWERUPS_BY_ID = {};
     POWERUPS.forEach(function (def) { POWERUPS_BY_ID[def.id] = def; });
 
-    function announceMaxPower(name, color) {
-      showBanner('★ PODER MÁXIMO ★',
-        name + ' no nível máximo!', false);
+    /* Nível 5 sem aviso (26/12/2026, pedido do Joey): nada de
+       banner "PODER MÁXIMO" cobrindo a arena nem selo no card.
+       Só a comemoraçãozinha no herói (anel + faísca + som). */
+    function celebrateMaxPower(name, color) {
       G.rings.push({ x: G.player.x, y: G.player.y, r: 20, maxR: 210,
         life: 0.55, color: '#d9a441' });
       burst(G.player.x, G.player.y, '#d9a441', 34, 330);
@@ -7993,7 +8030,7 @@
           lvl: mainLvl, maxLvl: 5,
           apply: function () {
             G.weapons.blaster = Math.min(5, G.weapons.blaster + 1);
-            if (G.weapons.blaster >= 5) announceMaxPower(c.weapon, c.accent);
+            if (G.weapons.blaster >= 5) celebrateMaxPower(c.weapon, c.accent);
           }
         });
       }
@@ -8009,7 +8046,7 @@
             var next = Math.min(def.max, (G.powerLvls[def.id] || 0) + 1);
             G.powerLvls[def.id] = next;
             def.apply(next);
-            if (def.max > 1 && next >= def.max) announceMaxPower(def.name, def.color);
+            if (def.max > 1 && next >= def.max) celebrateMaxPower(def.name, def.color);
           }
         });
       });
@@ -8295,11 +8332,11 @@
         /* Sem "POWERUP" e sem "Nv 1/5" repetidos em todo card:
            as estrelas já mostram o nível do poder. Só fica o
            tipo quando existe (Ataque básico/Recompensa) e o
-           aviso MÁXIMO/ÚNICO quando vale. */
+           ÚNICO do Reviver. Sem aviso de nível máximo
+           (26/12/2026): o card do nível 5 só fica dourado. */
         var kindParts = [];
         if (kind) kindParts.push(kind);
-        if (isMaxEvo) kindParts.push('★ MÁXIMO');
-        else if (maxLvl === 1) kindParts.push('ÚNICO');
+        if (maxLvl === 1) kindParts.push('ÚNICO');
         kindEl.textContent = kindParts.join(' · ');
         var nameEl = document.createElement('span');
         nameEl.className = 'name';
@@ -9589,7 +9626,7 @@
         }
       }
       if (G.boss && !G.boss.dead) {
-        setBossPct(G.boss.hp / G.boss.maxHp);
+        setBossBar(G.boss.hp / G.boss.maxHp);
       }
     }
 
@@ -12711,28 +12748,22 @@
     var hudEls = {
       phaseNum: $('phaseNum'),
       scoreNum: $('scoreNum'), killNum: $('killNum'), timeNum: $('timeNum'),
-      bossPct: $('bossPct'), bossbar: $('bossbar'), banner: $('banner'),
+      bossHpFill: $('bossHpFill'), bossbar: $('bossbar'), banner: $('banner'),
       ultHud: $('ultHud'), ultHudPct: $('ultHudPct'),
       bagHud: $('bagHud'), roletaChip: $('roletaChip'),
       roletaCount: $('roletaCount'), reviveBadge: $('reviveBadge'),
       reviveBadgeTxt: $('reviveBadgeTxt'),
       expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText')
     };
-    /* Vida do chefe em % (100% até 0%), sem barra: uma casa
-       decimal para acompanhar cada golpe mesmo quando o HP
-       dele é gigante e difícil de baixar. Só escreve no DOM
-       quando o número exibido muda. */
-    function setBossPct(frac) {
-      var pct = clamp(frac, 0, 1) * 100;
-      var txt = pct >= 99.95 ? '100%'
-        : pct <= 0.04 ? '0%'
-        : pct.toFixed(1).replace('.', ',') + '%';
-      var el = hudEls.bossPct;
-      if (el._lastTxt !== txt) {
-        el._lastTxt = txt;
-        el.textContent = txt;
-        hudEls.bossbar.classList.toggle('low', pct < 50 && pct >= 25);
-        hudEls.bossbar.classList.toggle('crit', pct < 25);
+    /* Vida do chefe na barra vermelha (26/12/2026, pedido do
+       Joey: voltou a barra, sem %). Só mexe no DOM quando a
+       fração muda de verdade, para não custar quadro à toa. */
+    function setBossBar(frac) {
+      var f = Math.round(clamp(frac, 0, 1) * 1000) / 1000;
+      var el = hudEls.bossHpFill;
+      if (el._lastFrac !== f) {
+        el._lastFrac = f;
+        el.style.transform = 'scaleX(' + f + ')';
       }
     }
     function setText(el, txt) {
@@ -15409,7 +15440,7 @@
             bossAlert('');
           }
         }
-        setBossPct(d.boss[0] / Math.max(1, d.boss[1]));
+        setBossBar(d.boss[0] / Math.max(1, d.boss[1]));
       } else if ($('bossbar').classList.contains('show')) {
         hideBossBar();
       }
