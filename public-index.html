@@ -1559,6 +1559,60 @@
       #ultHud.show{display:flex}
       #ultHud .ult-auto{font-size:7px; letter-spacing:2px; color:#cdbb8d}
       #ultHud.ready .ult-auto{color:#5c3a00}
+      /* Bolsa no canto inferior esquerdo: roletas guardadas
+         (até 3) e, quando adquirido, o selo do REVIVER — para
+         saber de relance que já pegou e se ainda está valendo. */
+      #bagHud{position:absolute; left:12px; z-index:13;
+        bottom:max(12px, env(safe-area-inset-bottom, 0px));
+        display:none; flex-direction:column; gap:6px;
+        pointer-events:none; align-items:flex-start}
+      #bagHud.show{display:flex}
+      body.in-menu #bagHud{display:none!important}
+      .bag-chip{display:flex; align-items:center; gap:7px;
+        padding:5px 10px 5px 6px; border-radius:999px;
+        background:rgba(10,6,26,.88); border:2px solid rgba(217,164,65,.75);
+        color:#ffe98a; font-weight:800; font-size:12.5px;
+        letter-spacing:.6px; line-height:1;
+        box-shadow:0 3px 0 rgba(0,0,0,.6)}
+      .bag-chip b{color:#fff; font-size:14px}
+      .bag-chip.full{border-color:#fff3b0; color:#fff3b0}
+      .bag-chip.empty{opacity:.55; border-color:rgba(160,150,190,.5);
+        color:#cfc6ea}
+      .wheel-ico{position:relative; flex:none; width:22px; height:22px;
+        border-radius:50%; border:2px solid #fff3b0;
+        background:conic-gradient(#d64550 0 45deg,#ffd166 45deg 90deg,
+          #57c46a 90deg 135deg,#39d0d8 135deg 180deg,#9a7fd4 180deg 225deg,
+          #ff8a3d 225deg 270deg,#ff5c8a 270deg 315deg,#7fd8ff 315deg 360deg)}
+      .wheel-ico::after{content:""; position:absolute; inset:6px;
+        border-radius:50%; background:#17102e; border:2px solid #fff3b0}
+      #reviveBadge{display:none; border-color:rgba(111,227,154,.85);
+        color:#b8f2c2}
+      #reviveBadge.show{display:flex}
+      #reviveBadge.used{opacity:.55; border-color:rgba(160,150,190,.5);
+        color:#cfc6ea}
+      .revive-ico{flex:none; width:20px; height:20px; color:#6fe39a}
+      #reviveBadge.used .revive-ico{color:#cfc6ea}
+      /* Botão da roleta na tela de escolha de powerups */
+      #roletaBtn{display:flex; align-items:center; justify-content:center;
+        gap:9px; width:100%; margin:0 0 clamp(6px,1.4dvh,12px);
+        padding:clamp(7px,1.6dvh,12px) 14px; border-radius:14px;
+        border:3px solid #d9a441; cursor:pointer;
+        background:linear-gradient(180deg,#6b4d12,#2a1a08 78%);
+        color:#fff3b0; font-weight:900;
+        font-size:clamp(13.5px,min(4.4vw,2.6dvh),19px);
+        letter-spacing:.4px; line-height:1.15;
+        box-shadow:0 4px 0 rgba(0,0,0,.65)}
+      #roletaBtn:active{transform:translateY(2px);
+        box-shadow:0 2px 0 rgba(0,0,0,.65)}
+      #roletaBtn:disabled{opacity:.45; cursor:default;
+        border-color:rgba(160,150,190,.55); color:#cfc6ea;
+        background:linear-gradient(180deg,#241d3d,#120c24 78%)}
+      #roletaBtn .wheel-ico{width:26px; height:26px}
+      #roletaBtn.spin .wheel-ico{animation:roletaSpin .55s ease-out}
+      @keyframes roletaSpin{from{transform:rotate(0)}to{transform:rotate(720deg)}}
+      @media (prefers-reduced-motion:reduce){
+        #roletaBtn.spin .wheel-ico{animation:none}
+      }
       /* ---------- Cards contidos + saída para o menu ---------- */
       .char-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
       .char-btn{min-width:0; max-width:100%}
@@ -2478,6 +2532,18 @@
 
       <div id="ultHud" aria-hidden="true"><b id="ultHudPct">0%</b>ULTIMATE<span class="ult-auto">AUTO</span></div>
 
+      <!-- Bolsa: roletas dos baús (máx. 3) e selo do Reviver -->
+      <div id="bagHud" aria-live="polite">
+        <div class="bag-chip" id="reviveBadge">
+          <svg class="revive-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 11C19.5 16.4 12 21 12 21z" fill="currentColor"/><path d="M12 9v6M9 12h6" stroke="#0c2416" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span id="reviveBadgeTxt">REVIVER ✓</span>
+        </div>
+        <div class="bag-chip empty" id="roletaChip">
+          <span class="wheel-ico" aria-hidden="true"></span>
+          <span>ROLETA</span><b id="roletaCount">0/3</b>
+        </div>
+      </div>
+
       <div id="mpHud" aria-live="polite"><span class="dot"></span><span id="mpHudText">Sala</span><small id="mpHudSub"></small></div>
       <div id="mpToast" aria-live="polite"></div>
 
@@ -2538,6 +2604,10 @@
         <div class="card">
           <h2>NÍVEL <span id="newLevelNum">2</span>!</h2>
           <p class="lead">Escolha 2 dos 4 powerups.</p>
+          <button id="roletaBtn" type="button" disabled>
+            <span class="wheel-ico" aria-hidden="true"></span>
+            <span id="roletaBtnTxt">ROLETA: nenhuma na bolsa (baús podem dar)</span>
+          </button>
           <div class="choices" id="choices"></div>
         </div>
       </section>
@@ -3694,8 +3764,8 @@
         color:'#f0ead8', dark:'#23232e', light:'#ffffff', accent:'#d64550', trim:'#23232e',
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
       { id:'vesper', name:'MARJORY', role:'Força da Academia', weapon:'Kettlebell Perfurante', range:'Longo alcance',
-        trait:'Arremessos pesados de kettlebell que atravessam a horda.',
-        ultName:'KETTLEBELL COLOSSAL', ultDesc:'Um kettlebell gigante cai no inimigo mais forte a cada golpe: o mesmo dano, concentrado num ponto só.',
+        trait:'Arremessos pesados de kettlebell que atravessam pelo menos 1 inimigo já no nível 1.',
+        ultName:'KETTLEBELL ROLANTE', ultDesc:'Kettlebells gigantes rolam pelo chão atravessando a fila inteira, com dano pesado em quem estiver no caminho.',
         weaponType:'sniper', icon:'kettle', ultIcon:'ultGym', hp:96, speed:240, dmgMul:1, crit:0.10, rate:0.92,
         color:'#8e2a63', dark:'#4d1738', light:'#d96aa8', accent:'#39d0d8', trim:'#ffd166',
         banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738', glasses:true },
@@ -3741,37 +3811,29 @@
       hp:'<path d="M32 56S8 40 8 24c0-8 6-13 13-13 5 0 9 3 11 7 2-4 6-7 11-7 7 0 13 5 13 13 0 16-24 32-24 32z"/><path d="M32 22v18M23 31h18" stroke="#fff" stroke-width="6"/>',
       regen:'<path d="M32 56C14 44 10 26 16 8c18 2 30 12 30 28 0 12-6 18-14 20z"/><path d="M20 46C26 32 34 22 44 14" stroke="#fff" stroke-width="4" fill="none"/>',
       magnet:'<path d="M14 6h15v24a3 3 0 003 3 3 3 0 003-3V6h15v24a18 18 0 11-36 0z"/><path d="M14 6h15v11H14zM35 6h15v11H35z" fill="#fff"/><path d="M32 46l3.5 6L32 58l-3.5-6z" fill="#7dff9a"/>',
-      gravity:'<circle cx="32" cy="32" r="9"/><circle cx="32" cy="32" r="5" fill="#fff"/><ellipse cx="32" cy="32" rx="27" ry="11" fill="none" stroke-width="4" transform="rotate(-24 32 32)"/><ellipse cx="32" cy="32" rx="27" ry="11" fill="none" stroke-width="3" opacity=".65" transform="rotate(38 32 32)"/><circle cx="55" cy="20" r="5"/><circle cx="10" cy="46" r="4"/>',
       proj:'<path d="M8 14h30l10 6-10 6H8zM8 32h36l10 6-10 6H8zM8 50h24l9 5-9 5H8z"/>',
       pierce:'<path d="M4 27h34v10H4zM34 11l24 21-24 21z"/><path d="M16 12v40M27 12v40" stroke="#fff" stroke-width="5"/>',
       armor:'<path d="M22 6h20l4 8 10 6-5 10-4-3v31H17V27l-4 3-5-10 10-6z"/><path d="M32 16v34M20 34h24" stroke="#fff" stroke-width="4" fill="none"/><circle cx="32" cy="25" r="4" fill="#fff"/>',
       shield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><circle cx="32" cy="30" r="9" fill="#fff"/>',
-      ultcharge:'<circle cx="32" cy="32" r="25" fill="none" stroke-width="6"/><path d="M38 12L22 36h10l-4 16 18-26H35z"/>',
       xp:'<path d="M32 4l8 18 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2z"/>',
       double:'<path d="M6 14h26l14 9-14 9H6z" opacity=".55"/><path d="M14 34h26l14 9-14 9H14z"/><path d="M20 43h16" stroke="#fff" stroke-width="4"/>',
       ricochet:'<path d="M8 52L28 18l12 18 16-24" fill="none" stroke-width="7"/><circle cx="8" cy="52" r="6"/><circle cx="28" cy="18" r="6"/><circle cx="56" cy="12" r="6"/>',
       luck:'<path d="M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 23l16-2z"/><circle cx="32" cy="30" r="6" fill="#fff"/><path d="M14 54c6-4 12-4 18 0s12 4 18 0" fill="none" stroke="#fff" stroke-width="4"/>',
       freeze:'<path d="M32 4v56M10 18l44 28M54 18L10 46M32 4l-8 10M32 4l8 10M32 60l-8-10M32 60l8-10" stroke-width="6" fill="none"/>',
       vamp:'<path d="M32 58S10 42 10 25c0-9 7-15 14-15 4 0 7 2 8 5 1-3 4-5 8-5 7 0 14 6 14 15 0 17-22 33-22 33z"/><path d="M24 28l5 12 5-12M42 28l-5 12" stroke="#fff" stroke-width="4" fill="none"/>',
-      orbsOf:'<circle cx="32" cy="32" r="8" fill="#fff"/><circle cx="32" cy="9" r="7"/><circle cx="53" cy="45" r="7"/><circle cx="11" cy="45" r="7"/><path d="M32 16v8M47 40l-8-4M17 40l8-4" stroke-width="5"/>',
       laser:'<path d="M4 27h38v10H4zM40 13l21 19-21 19z"/><path d="M6 15h27M6 49h27" stroke="#fff" stroke-width="5"/>',
       mine:'<circle cx="32" cy="38" r="17"/><path d="M32 8v13M14 16l10 10M50 16L40 26M8 38h7M49 38h7" stroke-width="6"/><circle cx="32" cy="38" r="6" fill="#fff"/>',
       turret:'<path d="M14 56h36l-5-18H19z"/><circle cx="32" cy="28" r="13"/><path d="M40 22l18-8-3 12-13 3z"/><circle cx="32" cy="28" r="5" fill="#fff"/>',
       dodge:'<path d="M36 8l16 24-16 24-9-7 10-17-10-17z"/><path d="M6 20h17M2 32h21M6 44h17" stroke="#fff" stroke-width="5"/>',
       revive:'<ellipse cx="32" cy="7" rx="11" ry="4" fill="none" stroke="#ffd166" stroke-width="4"/><path d="M20 24C12 16 4 16 2 24c6 1 9 4 11 8-4 0-7 2-8 5 6 3 12 1 16-4zM44 24c8-8 16-8 18 0-6 1-9 4-11 8 4 0 7 2 8 5-6 3-12 1-16-4z"/><path d="M32 58S16 46 16 33c0-7 5-11 10-11 3 0 5 2 6 4 1-2 3-4 6-4 5 0 10 4 10 11 0 13-16 25-16 25z"/><path d="M32 31v14M25 38h14" stroke="#fff" stroke-width="5"/>',
       regenshield:'<path d="M32 4l22 8v18c0 16-9 25-22 30C19 55 10 46 10 30V12z"/><path d="M20 34a13 13 0 0120-9M44 30a13 13 0 01-20 9" stroke="#fff" stroke-width="5" fill="none"/>',
-      fury:'<path d="M32 4c4 14 20 20 20 36a20 20 0 11-40 0c0-10 7-15 11-24 3 6 6 9 9 11C30 18 30 10 32 4z"/><path d="M20 36l9 4M44 36l-9 4" stroke="#fff" stroke-width="5"/><circle cx="25" cy="45" r="3" fill="#fff"/><circle cx="39" cy="45" r="3" fill="#fff"/><path d="M24 55c5-3 11-3 16 0" stroke="#fff" stroke-width="4" fill="none"/>',
-      abilitycdr:'<circle cx="32" cy="34" r="22" fill="none" stroke-width="7"/><path d="M32 20v15l11 7M22 4h20M32 4v8" stroke-width="7" fill="none"/><path d="M52 14l6 8-10 2z"/>',
-      duration:'<circle cx="32" cy="35" r="23" fill="none" stroke-width="8"/><path d="M32 21v15l11 7M23 4h18" stroke-width="7" fill="none"/><circle cx="32" cy="35" r="3.5" fill="#fff"/>',
       bossslayer:'<path d="M14 54L44 12l8 8L22 58l-12 3z"/><path d="M40 8l16 16M50 4l10 10" stroke="#fff" stroke-width="5"/><path d="M10 14l4 8 8 1-6 6 2 8-8-4-7 4 1-8-6-6 8-1z"/>',
       fatal:'<circle cx="32" cy="32" r="20" fill="none" stroke-width="5"/><path d="M32 4v14M32 46v14M4 32h14M46 32h14" stroke-width="6"/><path d="M24 24l16 16M40 24L24 40" stroke="#fff" stroke-width="6"/>',
-      secondwind:'<path d="M8 24h30a9 9 0 10-9-13M4 36h40a9 9 0 11-9 13M10 48h20" fill="none" stroke-width="7"/><path d="M46 10l12 10-14 4z"/>',
       clone:'<circle cx="46" cy="22" r="9" opacity=".6"/><path d="M34 56c1-11 6-17 12-17s11 6 12 17z" opacity=".6"/><circle cx="24" cy="22" r="11"/><path d="M8 56c2-14 9-21 16-21s14 7 16 21z"/><circle cx="20" cy="21" r="2.2" fill="#14102e"/><circle cx="28" cy="21" r="2.2" fill="#14102e"/>',
       knock:'<path d="M8 32h34M34 14l20 18-20 18z"/><path d="M8 14v36" stroke="#fff" stroke-width="6"/>',
       burn:'<path d="M32 4c3 13 18 19 18 34a18 18 0 11-36 0c0-9 6-14 10-22 2 5 5 8 8 10C30 18 30 10 32 4z"/><circle cx="32" cy="42" r="6" fill="#fff"/>',
       poison:'<path d="M32 4c10 14 18 24 18 36a18 18 0 11-36 0c0-12 8-22 18-36z"/><circle cx="25" cy="40" r="4" fill="#fff"/><circle cx="39" cy="48" r="3" fill="#fff"/>',
       chainlightning:'<path d="M36 4L16 34h12l-5 26 24-34H34z"/><circle cx="12" cy="52" r="5"/><circle cx="54" cy="12" r="5"/>',
-      collector:'<path d="M32 4l9 20 21 3-15 15 4 21-19-11-19 11 4-21L2 27l21-3z" opacity=".45"/><path d="M32 18l5 11 12 2-9 8 3 12-11-7-11 7 3-12-9-8 12-2z"/><circle cx="32" cy="36" r="4" fill="#fff"/>',
       /* Figurinhas dos ultimates (uma para cada herói) */
       ultStorm:'<path d="M32 4l5 16h-10zM32 60l-5-16h10zM4 32l16-5v10zM60 32l-16 5V27zM12 12l13 9-7 7zM52 52l-13-9 7-7zM52 12l-9 13-7-7zM12 52l9-13 7 7z"/><circle cx="32" cy="32" r="7" fill="#fff"/>',
       ultBlast:'<path d="M32 4l6 16 15-8-7 15 17 3-15 8 10 14-17-4-2 17-7-15-13 11 3-17-17 2 11-13L4 25l17-1-6-16 14 9z"/><circle cx="32" cy="32" r="8" fill="#fff"/>',
@@ -5009,30 +5071,30 @@
           critChance: c.crit, critMul: 2, projSpeedMul: 1, projSizeMul: 1,
           splashMul: 1, areaMul: 1, rangeMul: 1, pierceBonus: 0, ricochet: 0,
           dodge: 0, vamp: 0, xpMul: 1, doubleXpChance: 0,
-          ultChargeMul: 1, shieldBonus: 0, regenShieldCap: 0, regenShieldRate: 0,
+          shieldBonus: 0, regenShieldCap: 0, regenShieldRate: 0,
           repeatVolleys: 0,
           freezeChance: 0, freezeLvl: 0, burnChance: 0, burnLvl: 0,
-          poisonChance: 0, poisonLvl: 0, furyLvl: 0,
-          gravityLvl: 0, luckLvl: 0, abilityCdrMul: 1,
-          bossSlayerBonus: 0, secondWindLvl: 0, collectorLvl: 0,
-          knockMul: 1, durationMul: 1, reviveCharges: 0, reviveUsed: 0,
+          poisonChance: 0, poisonLvl: 0,
+          luckLvl: 0,
+          bossSlayerBonus: 0,
+          knockMul: 1, reviveCharges: 0, reviveUsed: 0,
           fatalChance: 0,
           laserLvl: 0, mineLvl: 0, turretLvl: 0, cloneLvl: 0,
           collectR: 34
         },
         weapons: {
-          blaster: 1, orbs: 0, missiles: 0, lightning: 0, nova: 0,
-          blades: 0, shuriken: 0, meteors: 0, drone: 0, shockwave: 0,
+          blaster: 1, missiles: 0, lightning: 0, nova: 0,
+          blades: 0, shuriken: 0, meteors: 0, drone: 0,
           frost: 0, plasma: 0
         },   /* blaster = nível da arma principal do personagem */
         powerLvls: {},   /* nível atual de cada poder de atributo */
         timers: {
           blaster: 0, missiles: 1.2, lightning: 1.6, nova: 2.2,
           blades: 1.0, shuriken: 0.8, meteors: 2.4, drone: 0.5,
-          shockwave: 2.8, plasma: 2.0
+          plasma: 2.0
         },
         pendingLevels: 0, orbAngle: 0, kickSide: 1,
-        secondWindCd: 0, secondWindT: 0,
+        roletas: 0,   /* bolsa: até 3 roletas dos baús */
         powerTimers: { laser: 1.2, mine: 1.4, turret: 2.2, clone: 3.2 },
         repeatShots: [], regenShieldCd: 0,
         dead: false, downT: 0, reviveProg: 0, permaDead: false,
@@ -5045,7 +5107,7 @@
     var CTX_FIELDS = ['charId', 'player', 'ult', 'ultMax',
       'ultActive', 'invincT', 'shieldHp', 'shieldMaxHp', 'stats', 'weapons', 'powerLvls',
       'timers', 'pendingLevels', 'orbAngle', 'powerTimers', 'repeatShots',
-      'regenShieldCd', 'kickSide', 'secondWindCd', 'secondWindT'];
+      'regenShieldCd', 'kickSide'];
     function saveHero(h) {
       if (!h) return;
       for (var i = 0; i < CTX_FIELDS.length; i++) h[CTX_FIELDS[i]] = G[CTX_FIELDS[i]];
@@ -5123,8 +5185,9 @@
 
     var cam = { x: ARENA / 2, y: ARENA / 2 };
     var keys = {};
-    /* stickMove é o vetor do dedo (0 a 100% conforme o arrasto,
-       direto e linear); stickSmooth é o vetor aplicado ao herói
+    /* stickMove é o vetor do dedo (direção pura, magnitude
+       sempre 100% fora da zona morta); stickSmooth é o vetor
+       aplicado ao herói
        e copia o dedo NA HORA, sem rampa de velocidade crescente
        nem deslize ao soltar (pedido do Joey, 26/12/2026). */
     var stickMove = { x: 0, y: 0, active: false };
@@ -5211,7 +5274,7 @@
         speed: base.speed * rand(0.88, 1.12) * endlessSpeedMul(G.phase),
         dmg: base.dmg * endlessDmgMul(G.phase) * (MP.active ? 1.08 : 1),
         xp: base.xp, score: base.score,
-        flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6), orbCd: 0,
+        flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6),
         slowT: 0, slowFactor: 0.62, frostCd: 0,
         trappedT: 0, elecCd: 0,
         frozenT: 0, freezeImmuneT: 0, poisonSpreadCd: 0, acidStackCd: 0,
@@ -5854,7 +5917,6 @@
            4: três slashes em leque + onda ·
            5: slashes dourados em cruz (frente, lados e costas)
               + 2 ondas cortantes.
-           Campo gravitacional desloca o arco para o alvo;
            Projéteis viram slashes extras; Ricochete salta a força
            do corte entre inimigos. O básico NÃO apaga projéteis
            inimigos — só a ultimate apaga. */
@@ -5867,18 +5929,6 @@
           G.stats.pierceBonus * 0.06);
         var slashPush = [900, 980, 1080, 1180, 1320][lvl - 1];
         function slashArc(angle, arcRange, dmg, color, push, allowRicochet) {
-          /* Gravidade: arco desliza um pouco rumo ao alvo. */
-          if (G.stats.gravityLvl > 0) {
-            var gNear = nearestEnemy(p.x, p.y, arcRange + 180);
-            if (gNear) {
-              var gWant = Math.atan2(wd(gNear.y - p.y), wd(gNear.x - p.x));
-              var gDiff = gWant - angle;
-              while (gDiff > Math.PI) gDiff -= Math.PI * 2;
-              while (gDiff < -Math.PI) gDiff += Math.PI * 2;
-              angle += clamp(gDiff, -0.3, 0.3) *
-                Math.min(0.75, 0.16 * G.stats.gravityLvl);
-            }
-          }
           G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
             life: 0.24, color: color, full: false });
           var hitList = [];
@@ -6017,7 +6067,13 @@
             r: ((snMax ? 12 : 9) + (giant ? 5 : 0)) * G.stats.projSizeMul,
             dmg: ([64, 46, 50, 44, 58][lvl - 1] + (giant ? 28 : 0)) *
               G.stats.dmgMul * volleyMul(),
-            pierce: (snMax || (lvl === 4 && !center)) ? 999 : 2 + lvl,
+            /* Perfuração natural: já no nível 1 atravessa
+               REALMENTE 1 inimigo (acerta o da frente e o de
+               trás, sem perder dano); sobe com o nível e nos
+               níveis 4 (laterais) e 5 atravessa a fila toda.
+               O bônus do powerup Perfuração soma por cima. */
+            pierce: (snMax || (lvl === 4 && !center)) ? 999
+              : [1, 2, 3, 4, 999][lvl - 1],
             life: 1.25, kind: 'kettle',
             weaveAmp: lvl === 2 ? 4.2 : 0,
             weaveFreq: 13, weavePhase: i % 2 ? Math.PI : 0,
@@ -6312,7 +6368,7 @@
       /* Cada bolinha comum vale bem menos de 1%: são necessárias
          mais de cento e cinquenta cristais para um ultimate.
          Nada de ultimate toda hora. */
-      G.ult = Math.min(G.ultMax, G.ult + Math.min(v, 3) * 0.66 * G.stats.ultChargeMul);
+      G.ult = Math.min(G.ultMax, G.ult + Math.min(v, 3) * 0.66);
       /* Chegou a 100%: ativa sozinha, na hora. Se a tela de
          melhoria abrir no mesmo instante, o efeito espera nela
          (o tempo da ultimate não corre durante a escolha). */
@@ -6516,19 +6572,21 @@
         }
         AudioSys.noise(0.12, 0.15, 0, 6500);
       } else if (u.type === 'sniper') {
-        /* MARJORY — KETTLEBELL COLOSSAL (26/12/2026): os três
-           feixes varriam a tela inteira e limpavam a horda
-           sozinhos. Agora o dano é o MESMO por segundo, mas
-           concentrado: a cada 3 pulsos (0,9s) um kettlebell
-           GIGANTE cai bem em cima do inimigo mais forte (chefe
-           primeiro, depois elite, depois quem tem mais vida),
-           com 270 de dano de impacto num raio de 190 — é
-           80 x 3 pulsos, mais um respiro pelo tempo de queda.
-           Limpa um ponto, não a tela: quem está longe nem sente.
+        /* MARJORY — KETTLEBELL ROLANTE (26/12/2026, refeita a
+           pedido do Joey): nada de kettlebell caindo do céu
+           (era parecido com a chuva da Stella e o gigante
+           acima da cabeça tapava as barras de vida/escudo).
+           Agora ela ARREMESSA kettlebells gigantes que ROLAM
+           pelo chão, na altura dos pés, atravessando a fila
+           inteira e jogando quem estiver no caminho para os
+           lados. Dano bem maior que o da versão que caía:
+           185 por inimigo atravessado a cada 0,6s, e a cada
+           4º arremesso vão três de uma vez em leque. Mira no
+           inimigo mais forte (chefe, elite, mais vida).
            Força própria, sem powerups. */
-        if (u.pulses % 3 !== 1) {
-          /* Carregando o próximo arremesso acima da cabeça */
-          burst(p.x, p.y - 74, '#39d0d8', 2, 90);
+        if (u.pulses % 2 !== 1) {
+          /* Respiro entre arremessos: poeira nos pés dela */
+          burst(p.x + rand(-24, 24), p.y + 26, '#c9a35c', 2, 80);
         } else {
           var kTarget = null, kBestScore = -1;
           for (i = 0; i < G.enemies.length; i++) {
@@ -6542,24 +6600,29 @@
             if (kScore > kBestScore) { kBestScore = kScore; kTarget = kcand; }
           }
           if (!kTarget) kTarget = nearestCrate(p.x, p.y, 1080);
-          var kTx, kTy;
-          if (kTarget) {
-            /* Mira um pouco à frente de quem está andando */
-            kTx = kTarget.x + (kTarget.vx || 0) * 0.42;
-            kTy = kTarget.y + (kTarget.vy || 0) * 0.42;
-            u.angle = Math.atan2(wd(kTy - p.y), wd(kTx - p.x));
-            p.face = wd(kTx - p.x) >= 0 ? 1 : -1;
-          } else {
-            kTx = p.x + Math.cos(p.aim) * 430;
-            kTy = p.y + Math.sin(p.aim) * 430;
-          }
-          G.meteors.push({ x: wrapPos(kTx), y: wrapPos(kTy),
-            t: 0.62, maxT: 0.62, dmg: 270 * pw.dmg, r: 190,
-            kettle: true });
-          floatText(p.x, p.y - 86, 'KETTLEBELL COLOSSAL!', '#39d0d8', true);
-          burst(p.x, p.y - 60, '#d96aa8', 10, 240);
-          AudioSys.noise(0.16, 0.18, 0, 2400);
-          AudioSys.tone(300, 0.3, 'sawtooth', 0.09, 0, 90);
+          var kAng = kTarget
+            ? Math.atan2(wd(kTarget.y - p.y), wd(kTarget.x - p.x))
+            : p.aim;
+          u.angle = kAng;
+          p.face = Math.cos(kAng) >= 0 ? 1 : -1;
+          var kFan = (u.pulses % 8 === 1) ? [-0.24, 0, 0.24] : [0];
+          kFan.forEach(function (off) {
+            var ra = kAng + off, rspd2 = 660;
+            G.bullets.push({
+              x: p.x + Math.cos(ra) * 44,
+              y: p.y + 18 + Math.sin(ra) * 44,
+              vx: Math.cos(ra) * rspd2, vy: Math.sin(ra) * rspd2,
+              r: 40, dmg: 185 * pw.dmg * (off ? 0.72 : 1),
+              pierce: 999, life: 1.55, kind: 'kettleRoll',
+              knockMul: 4.6, color: '#39d0d8',
+              hitSet: [], spin: Math.random() * 6, ult: true
+            });
+          });
+          burst(p.x + Math.cos(kAng) * 48, p.y + 24, '#c9a35c', 12, 230);
+          burst(p.x + Math.cos(kAng) * 48, p.y + 10, '#39d0d8', 7, 190);
+          G.shake = Math.max(G.shake, 4);
+          AudioSys.noise(0.18, 0.2, 0, 900);
+          AudioSys.tone(160, 0.24, 'sawtooth', 0.1, 0, 60);
         }
       } else if (u.type === 'plasma') {
         /* STELLA — CHUVA DE BRINQUEDOS (20/12/2026): bombardeio
@@ -6882,17 +6945,26 @@
       burst(cr.x, cr.y, '#c98a4b', 26, 280);
       burst(cr.x, cr.y, '#d9a441', 12, 200);
       AudioSys.noise(0.25, 0.24, 0, 1100); AudioSys.tone(180, 0.2, 'square', 0.12, 0, 60);
-      /* Recompensa aleatória: coração é RARO (12%); invencibilidade
-         de 10 segundos (10%, sem acumular além de 10s); o resto é
-         escudo (com teto) ou ímã. E nunca
+      /* Recompensa aleatória: coração é RARO (12%);
+         invencibilidade de 10 segundos (10%, sem acumular além
+         de 10s); ROLETA (16%): guarda na bolsa (máx. 3) e, ao
+         evoluir de nível, troca os 4 cards por outros 4
+         aleatórios; o resto é escudo (com teto) ou ímã. Nunca
          acumula coração no chão: com 2 corações esperando, o
-         baú entrega escudo ou ímã. */
+         baú entrega escudo ou ímã. Se a bolsa dos dois heróis
+         já estiver cheia (3/3), a roleta vira escudo ou ímã. */
       var roll = Math.random();
       var heartP = 0.12 + bestLuckLvl() * 0.025;
       var kind = roll < heartP ? 'heart'
         : (roll < heartP + 0.10 ? 'invinc'
-          : (roll < heartP + 0.50 ? 'shield' : 'magnet'));
+          : (roll < heartP + 0.26 ? 'roleta'
+            : (roll < heartP + 0.58 ? 'shield' : 'magnet')));
       if (kind === 'heart' && heartsOnGround() >= 2) {
+        kind = Math.random() < 0.5 ? 'shield' : 'magnet';
+      }
+      if (kind === 'roleta' && G.heroes.every(function (hh) {
+            return (hh.roletas || 0) >= 3;
+          })) {
         kind = Math.random() < 0.5 ? 'shield' : 'magnet';
       }
       G.gems.push({ x: cr.x, y: cr.y, vx: 0, vy: 0, t: 0, age: 0, kind: kind,
@@ -6901,10 +6973,12 @@
       floatText(cr.x, cr.y - 36,
         kind === 'heart' ? 'CORAÇÃO!'
           : (kind === 'invinc' ? 'INVENCIBILIDADE!'
-            : (kind === 'shield' ? 'ESCUDO!' : 'RUNA!')),
+            : (kind === 'roleta' ? 'ROLETA!'
+              : (kind === 'shield' ? 'ESCUDO!' : 'RUNA!'))),
         kind === 'heart' ? '#ff8fa0'
           : (kind === 'invinc' ? '#fff3b0'
-            : (kind === 'shield' ? '#8fc3d8' : '#d9a441')), true);
+            : (kind === 'roleta' ? '#ffd166'
+              : (kind === 'shield' ? '#8fc3d8' : '#d9a441'))), true);
     }
     function updateCrates(dt) {
       G.crateT -= dt;
@@ -6919,9 +6993,9 @@
       }
     }
 
-    /* Ajudantes que atacam sozinhos (sentinela, torreta, orbes,
-       míssil, laser, minas, onda de choque, raio em cadeia e
-       raio em cadeia) acompanham a força do personagem: além
+    /* Ajudantes que atacam sozinhos (sentinela, torreta,
+       míssil, laser, minas e raio em cadeia) acompanham a
+       força do personagem: além
        do Dano (dmgMul), crescem com o nível da arma principal e
        com Projéteis/Ricochete/Tiro repetido — os mesmos avanços
        que deixavam o ataque básico muito à frente deles. Sem
@@ -6940,11 +7014,6 @@
       });
       return best;
     }
-    /* Recarga de habilidades: fator aplicado aos intervalos. */
-    function abilityCdr() {
-      return (G.stats && G.stats.abilityCdrMul) || 1;
-    }
-
     function fireMissiles() {
       var p = G.player, lvl = G.weapons.missiles;
       var maxed = lvl >= 5;
@@ -7221,45 +7290,6 @@
       if (fired) AudioSys.shoot('bolt');
     }
 
-    function fireShockwave() {
-      var p = G.player, lvl = G.weapons.shockwave;
-      var maxed = lvl >= 5;
-      var radius = (148 + lvl * 27 + (maxed ? 42 : 0)) * G.stats.areaMul;
-      var dmg = (30 + (lvl - 1) * 17) * (maxed ? 1.35 : 1) * G.stats.dmgMul * auxPowerMul();
-      G.rings.push({ x: p.x, y: p.y, r: 18, maxR: radius, life: 0.38,
-        color: maxed ? '#d9a441' : '#8fc3d8' });
-      if (maxed) {
-        G.rings.push({ x: p.x, y: p.y, r: 10, maxR: radius * 0.62,
-          life: 0.3, color: '#8fc3d8' });
-        /* Cristal só voa com a runa do baú: a onda não puxa mais
-           os cristais da área (pedido do Joey, 26/12/2026). */
-      }
-      for (var i = G.enemies.length - 1; i >= 0; i--) {
-        var e = G.enemies[i];
-        if (dist2(p.x, p.y, e.x, e.y) < (radius + e.r) * (radius + e.r)) {
-          if (maxed) e.slowT = Math.max(e.slowT, 1.4);
-          damageEnemy(e, dmg, (wd(e.x - p.x)) * (maxed ? 5 : 3.2),
-            (wd(e.y - p.y)) * (maxed ? 5 : 3.2), maxed ? '#d9a441' : '#8fc3d8');
-        }
-      }
-      for (var ci2 = G.crates.length - 1; ci2 >= 0; ci2--) {
-        var cr3 = G.crates[ci2];
-        if (dist2(p.x, p.y, cr3.x, cr3.y) < (radius + cr3.r) * (radius + cr3.r)) {
-          damageCrate(cr3, dmg);
-        }
-      }
-      if (lvl >= 3) {
-        for (var j = G.ebullets.length - 1; j >= 0; j--) {
-          var eb = G.ebullets[j];
-          if (dist2(p.x, p.y, eb.x, eb.y) < radius * radius) {
-            burst(eb.x, eb.y, '#ffffff', 4, 120);
-            G.ebullets.splice(j, 1);
-          }
-        }
-      }
-      AudioSys.shoot('nova');
-    }
-
     function explodeAt(x, y, radius, dmg, hurtsPlayer, fxColor, exclude) {
       G.rings.push({ x: x, y: y, r: 10, maxR: radius, life: 0.3,
         color: fxColor || '#ffb03d' });
@@ -7320,7 +7350,7 @@
       var hit = 0;
       for (var j = 0; j < Math.min(maxTargets, near.length); j++) {
         var t = near[j].e;
-        if (!applyPoison(t, 1, 3.6 * G.stats.durationMul, dps * 0.85, owner)) continue;
+        if (!applyPoison(t, 1, 3.6, dps * 0.85, owner)) continue;
         G.bolts.push({ x1: source.x, y1: source.y - 10,
           x2: t.x, y2: t.y - 10, life: 0.22, color: '#57c46a' });
         burst(t.x, t.y, '#57c46a', 6, 140);
@@ -7337,10 +7367,6 @@
       var isBasic = !!G._basicDamage && !isUlt;
       var isDot = !!G._dotDamage;
       if (e.boss && isUlt) dmg *= 0.45;
-      if (isBasic && G.stats.furyLvl > 0) {
-        var hpFrac = clamp(G.player.hp / Math.max(1, G.player.maxHp), 0, 1);
-        dmg *= 1 + G.stats.furyLvl * 0.07 * (1 - hpFrac);
-      }
       /* Matador de chefes: dano extra contra elites e chefes
          (ataque básico e ajudantes; nunca ultimate nem DoT). */
       if (!isUlt && !isDot && G.stats.bossSlayerBonus > 0 &&
@@ -7391,7 +7417,7 @@
         if (G.stats.freezeChance > 0 &&
             Math.random() < G.stats.freezeChance) {
           e.slowT = Math.max(e.slowT,
-            (e.boss ? 0.45 : 1.15) * G.stats.durationMul);
+            (e.boss ? 0.45 : 1.15));
           e.slowFactor = e.boss ? 0.72 : 0.42;
           burst(e.x, e.y, '#9fe8ff', 5, 130);
           /* E, além da lentidão, uma chance de CONGELAR por
@@ -7402,8 +7428,7 @@
           if (e.hp > 0 && !(e.frozenT > 0) && !(e.freezeImmuneT > 0) &&
               Math.random() < 0.03 * G.stats.freezeLvl) {
             e.frozenT = Math.min(1.6,
-              (e.boss ? 0.35 : (e.elite ? 0.8 : 1.15)) *
-                G.stats.durationMul);
+              (e.boss ? 0.35 : (e.elite ? 0.8 : 1.15)));
             e.freezeImmuneT = e.frozenT + (e.boss ? 4.5 : 3.2);
             e.kx = 0; e.ky = 0;
             floatText(e.x, e.y - e.r - 18, 'CONGELADO!', '#c8f2ff', true);
@@ -7415,7 +7440,7 @@
         if (G.stats.burnChance > 0 && Math.random() < G.stats.burnChance) {
           /* Queimadura: dano RÁPIDO em tempo curto, acumula
              pilhas e na 4ª pilha EXPLODE no alvo na hora. */
-          e.burnT = Math.max(e.burnT, 1.6 * G.stats.durationMul);
+          e.burnT = Math.max(e.burnT, 1.6);
           e.burnDps = Math.max(e.burnDps,
             (13 + G.stats.burnLvl * 8) * G.stats.dmgMul);
           e.burnOwner = G._ctx;
@@ -7442,7 +7467,7 @@
         if (G.stats.poisonChance > 0 &&
             Math.random() < G.stats.poisonChance) {
           var poisonDpsNow = (3 + G.stats.poisonLvl * 2.6) * G.stats.dmgMul;
-          applyPoison(e, 1, 6.5 * G.stats.durationMul,
+          applyPoison(e, 1, 6.5,
             poisonDpsNow, G._ctx);
           e.poisonUlt = false;
           burst(e.x, e.y, '#57c46a', 5, 130);
@@ -7587,21 +7612,6 @@
       burst(p.x, p.y, '#ff4757', 14, 220);
       floatText(p.x, p.y - 26, '-' + Math.round(real), '#ff8fa0', true);
       AudioSys.hurt();
-      /* Segundo fôlego: abaixo de 25% de vida, impulso de
-         corrida + breve invencibilidade (recarga cai por nível). */
-      if (p.hp > 0 && G.stats.secondWindLvl > 0 &&
-          !(G.secondWindCd > 0) &&
-          p.hp <= p.maxHp * 0.25) {
-        var swLvl = G.stats.secondWindLvl;
-        G.secondWindT = 2.2 + swLvl * 0.35;
-        G.secondWindCd = [40, 34, 29, 24, 20][swLvl - 1];
-        G.invincT = Math.max(G.invincT, 1.1 + swLvl * 0.18);
-        floatText(p.x, p.y - 40, 'SEGUNDO FÔLEGO!', '#6fe39a', true);
-        burst(p.x, p.y, '#6fe39a', 26, 300);
-        G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 120,
-          life: 0.45, color: '#6fe39a' });
-        AudioSys.phaseUp();
-      }
       if (p.hp <= 0) {
         var hero = G._ctx;
         /* Reviver: nível ÚNICO e só 1 vez por jogo. Recalcula aqui
@@ -7706,13 +7716,12 @@
           !(G._ctx && G._ctx.choosing)) openLevelUp(G._ctx);
     }
 
-    /* ---------------- Powerups (41) + evolução do básico ---------------- */
+    /* ---------------- Powerups (32) + evolução do básico ---------------- */
     /* Ao subir de nível aparecem 4 opções TOTALMENTE aleatórias,
        sem raridade, sem peso e sem ajuda por personagem. O jogador
-       escolhe 2. São 41 powerups; a evolução do ataque básico
+       escolhe 2. São 32 powerups; a evolução do ataque básico
        (níveis 1 a 5) é separada e entra no mesmo sorteio uniforme.
-       Nenhum powerup altera dano/efeito da ultimate — Carga de
-       ultimate só acelera o enchimento da barra. Exceção: o
+       Nenhum powerup altera dano/efeito da ultimate. Exceção: o
        Reviver tem nível único e só revive 1 vez por jogo. */
     var MAIN_EVO_TEXT = {
       blaster: ['Nível 2: dois arcos guiados que marcam e ricocheteiam.',
@@ -7777,13 +7786,6 @@
           G.stats.critChance += [0.04,0.035,0.03,0.025,0.02][lvl-1];
           G.stats.critMul += 0.06;
         }),
-      powerDef('gravity', 'Campo gravitacional', 5, '#b79ae0', 'gravity',
-        ['Ataques curvam um pouco para o inimigo mais próximo.',
-         'Curva gravitacional mais forte.',
-         'Curva gravitacional ainda mais forte.',
-         'Ataques perseguem o alvo com mais força.',
-         '★ Gravidade máxima: quase não erra.'],
-        function (lvl) { G.stats.gravityLvl = lvl; }),
       powerDef('proj', 'Projéteis', 5, '#ffd166', 'proj',
         ['+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
          '+1 tiro ou arco em cada ataque.', '+1 tiro ou arco em cada ataque.',
@@ -7811,9 +7813,6 @@
             Math.max(G.shieldMaxHp, 34 + lvl * 14 + G.stats.shieldBonus));
           G.shieldHp = Math.min(G.shieldMaxHp, G.shieldHp + 24);
         }),
-      powerDef('ultcharge', 'Carga de ultimate', 5, '#ffd166', 'ultcharge',
-        'Ultimate enche mais rápido.',
-        function (lvl) { G.stats.ultChargeMul *= 1 + [0.12,0.10,0.09,0.08,0.07][lvl-1]; }),
       /* Experiência é o ÚNICO powerup de EXP: junta os dois
          efeitos antigos (cristal valendo mais + chance de
          dobrar) num só, temperados para não acelerar demais —
@@ -7859,9 +7858,6 @@
       powerDef('vamp', 'Vampirismo', 5, '#d64550', 'vamp',
         'Rouba vida ao ferir e abater inimigos.',
         function (lvl) { G.stats.vamp = lvl; }),
-      powerDef('orbsOf', 'Orbs ofensivos', 5, '#9a7fd4', 'orbsOf',
-        'Orbes giram ao seu redor e ferem quem encostar.',
-        function (lvl) { G.weapons.orbs = lvl; }),
       powerDef('missile', 'Míssil teleguiado', 5, '#d97b3f', 'missiles',
         'Mísseis perseguem e explodem nos inimigos.',
         function (lvl) { G.weapons.missiles = lvl; }),
@@ -7883,9 +7879,6 @@
           G.stats.turretLvl = lvl;
           G.powerTimers.turret = Math.min(G.powerTimers.turret, 0.6);
         }),
-      powerDef('shockwave', 'Onda de choque', 5, '#8fc3d8', 'shockwave',
-        'Onda periódica fere e empurra ao redor.',
-        function (lvl) { G.weapons.shockwave = lvl; }),
       powerDef('dodge', 'Esquiva', 5, '#8fc3d8', 'dodge',
         ['4% de chance de não sofrer o dano.',
          'Chance de esquiva sobe para 7,5%.',
@@ -7912,21 +7905,6 @@
             G.shieldHp = Math.min(G.stats.regenShieldCap, G.shieldHp + 16);
           }
         }),
-      powerDef('fury', 'Fúria', 5, '#ff6b35', 'fury',
-        'Vida baixa = dano básico maior.',
-        function (lvl) { G.stats.furyLvl = lvl; }),
-      powerDef('abilitycdr', 'Recarga de habilidades', 5, '#7fd8ff', 'abilitycdr',
-        ['Sentinela, orbs, míssil, laser, minas, torreta, clone, onda e raio recarregam mais rápido.',
-         'Habilidades recarregam ainda mais rápido.',
-         'Recarga das habilidades bem mais rápida.',
-         'Habilidades quase sem pausa.',
-         '★ Recarga máxima das habilidades.'],
-        function (lvl) {
-          G.stats.abilityCdrMul *= [0.94,0.93,0.92,0.91,0.90][lvl-1];
-        }),
-      powerDef('duration', 'Duração de efeitos', 5, '#e6c98c', 'duration',
-        'Efeitos duram mais: gelo, fogo, veneno e aliados.',
-        function () { G.stats.durationMul *= 1.12; }),
       powerDef('bossslayer', 'Matador de chefes', 5, '#ff5c8a', 'bossslayer',
         ['+8% de dano contra elites e chefes.',
          'Bônus contra elites e chefes sobe para +15%.',
@@ -7937,7 +7915,7 @@
           G.stats.bossSlayerBonus += [0.08,0.07,0.06,0.05,0.04][lvl-1];
         }),
       /* Golpe Fatal: chance de o ataque básico matar de um golpe
-         só (one-hit KO), diferente do Matador de chefes e da Fúria (dano com a própria vida baixa).
+         só (one-hit KO), diferente do Matador de chefes (bônus contra chefes).
          Chefe nunca morre de um golpe: perde 4% da vida máxima. */
       powerDef('fatal', 'Golpe Fatal', 5, '#ff2e63', 'fatal',
         ['1,5% de chance de matar com 1 golpe. Chefe perde 4% da vida.',
@@ -7948,13 +7926,6 @@
         function (lvl) {
           G.stats.fatalChance += [0.015,0.012,0.011,0.010,0.009][lvl-1];
         }),
-      powerDef('secondwind', 'Segundo fôlego', 5, '#6fe39a', 'secondwind',
-        ['Abaixo de 25% de vida: impulso de corrida e breve invencibilidade.',
-         'Segundo fôlego recarrega mais rápido.',
-         'Impulso mais longo e recarga menor.',
-         'Recarga do segundo fôlego ainda menor.',
-         '★ Segundo fôlego quase sempre pronto.'],
-        function (lvl) { G.stats.secondWindLvl = lvl; }),
       powerDef('clone', 'Clone', 5, '#b79ae0', 'clone',
         'Surge 1 clone que usa seu ataque básico.',
         function (lvl) {
@@ -7978,14 +7949,7 @@
         }),
       powerDef('chainlightning', 'Eletricidade em cadeia', 5, '#b79ae0', 'chainlightning',
         'Raio periódico salta entre inimigos.',
-        function (lvl) { G.weapons.lightning = lvl; }),
-      powerDef('collector', 'Coletor de guerra', 5, '#7be495', 'collector',
-        ['Coletar cristais de EXP restaura um pouco de escudo.',
-         'Cristais restauram mais escudo.',
-         'Escudo por cristal ainda maior.',
-         'Coleta restaura escudo bem mais rápido.',
-         '★ Cristais restauram escudo e um pouco de ultimate.'],
-        function (lvl) { G.stats.collectorLvl = lvl; })
+        function (lvl) { G.weapons.lightning = lvl; })
     ];
     var POWERUPS_BY_ID = {};
     POWERUPS.forEach(function (def) { POWERUPS_BY_ID[def.id] = def; });
@@ -8117,6 +8081,76 @@
         ? (MP.guestPending || 1)
         : (G.localHero ? G.localHero.pendingLevels || 1 : 1);
       lead.textContent = choiceLeadText(pending);
+    }
+    /* ROLETA da bolsa (baús, máx. 3): na tela de evoluir de
+       nível, gastar 1 roleta sorteia OUTROS 4 powerups na
+       hora. Pode gastar as 3 na mesma tela, uma de cada vez,
+       até gostar dos cards. Trocar os cards limpa os picks
+       marcados e cancela a aplicação pendente. */
+    function refreshRoletaBtn() {
+      var btn = $('roletaBtn');
+      if (!btn) return;
+      var n = Math.max(0, Math.min(3,
+        (G.localHero && G.localHero.roletas) || 0));
+      if (btn._lastN === n) return;
+      btn._lastN = n;
+      btn.disabled = n <= 0;
+      $('roletaBtnTxt').textContent = n > 0
+        ? 'USAR ROLETA (' + n + '/3) — sortear outros 4'
+        : 'ROLETA: nenhuma na bolsa (baús podem dar)';
+    }
+    function spinRoletaBtn() {
+      var btn = $('roletaBtn');
+      btn.classList.remove('spin');
+      void btn.offsetWidth;
+      btn.classList.add('spin');
+    }
+    function useRoleta() {
+      if (!$('levelOverlay').classList.contains('show')) return;
+      var session = localChoiceSeq;
+      if (session < 0) return;
+      var hero = G.localHero;
+      if (!hero || (hero.roletas || 0) <= 0) return;
+      if (MP.active && !MP.isHost) {
+        /* Convidado: gasta aqui para a tela responder na hora e
+           pede ao anfitrião, que sorteia os novos 4 do herói
+           dele e manda de volta (levelup com reroll). */
+        if (MP.guestChoiceSeq !== session) return;
+        hero.roletas--;
+        cancelChoiceFinalize();
+        selectedPicks = [];
+        document.querySelectorAll('#choices .choice.selected')
+          .forEach(function (b) {
+            b.classList.remove('selected');
+            b.setAttribute('aria-pressed', 'false');
+          });
+        refreshChoiceLead();
+        refreshRoletaBtn();
+        spinRoletaBtn();
+        AudioSys.phaseUp();
+        mpSend({ k: 'roleta', seq: session });
+        updateHUD(true);
+        return;
+      }
+      if (!hero.choosing || hero._choiceSeq !== session ||
+          localChoiceHandledSeq === session) return;
+      hero.roletas--;
+      cancelChoiceFinalize();
+      selectedPicks = [];
+      withHero(hero, function () {
+        hero._choices = pickUpgrades();
+      });
+      currentChoices = hero._choices.slice(0, 4);
+      renderChoices(currentChoices, function (i) {
+        chooseUpgrade(i, session);
+      });
+      refreshChoiceLead();
+      refreshRoletaBtn();
+      spinRoletaBtn();
+      fitChoices();
+      AudioSys.phaseUp();
+      updateHUD(true);
+      needsRender = true;
     }
     function cancelChoiceFinalize() {
       if (choiceFinalizeTimer) {
@@ -8350,6 +8384,7 @@
       renderChoices(currentChoices, function (i) {
         chooseUpgrade(i, seq);
       });
+      refreshRoletaBtn();
       $('levelOverlay').classList.add('show');
       fitChoices();
       choiceArmAt = Date.now();
@@ -8358,13 +8393,14 @@
     /* Manda (ou remanda, sem sortear de novo) as opções do
        parceiro para o aparelho dele. Nunca abre nem altera a
        tela de escolha do anfitrião. */
-    function sendRemoteLevelUp(hero) {
+    function sendRemoteLevelUp(hero, reroll) {
       if (!MP.active || !MP.isHost || !hero ||
           hero === G.localHero || !hero.choosing || !hero._choices) {
         return false;
       }
       return mpSend({ k: 'levelup', seq: hero._choiceSeq,
-        snapSeq: MP.seq,
+        snapSeq: MP.seq, reroll: reroll ? 1 : 0,
+        roletas: hero.roletas || 0,
         level: hero.player.level - hero.pendingLevels + 1,
         pending: hero.pendingLevels,
         choices: choiceDescriptors(hero._choices) });
@@ -8713,7 +8749,7 @@
       var p = G.player, lvl = G.stats.mineLvl;
       var mine = { x: wrapPos(p.x + rand(-26, 26)), y: wrapPos(p.y + rand(-26, 26)),
         r: 16, owner: G._ctx, lvl: lvl, arm: 0.45,
-        t: 15 * G.stats.durationMul, wob: Math.random() * 6 };
+        t: 15, wob: Math.random() * 6 };
       G.mines.push(mine);
       var mineCap = 4 + lvl;
       var owned = G.mines.filter(function (m) { return m.owner === G._ctx; });
@@ -8736,7 +8772,7 @@
       for (var i = G.turrets.length - 1; i >= 0; i--) {
         if (G.turrets[i].owner === owner) G.turrets.splice(i, 1);
       }
-      var dur = (7 + lvl * 0.8) * G.stats.durationMul;
+      var dur = (7 + lvl * 0.8);
       var dmgFactor = (1 + 1 / lvl) / 2;
       for (var slot = 0; slot < lvl; slot++) {
         var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
@@ -8765,7 +8801,7 @@
       for (var i = G.clones.length - 1; i >= 0; i--) {
         if (G.clones[i].owner === owner) G.clones.splice(i, 1);
       }
-      var dur = (7 + lvl * 1.2) * G.stats.durationMul;
+      var dur = (7 + lvl * 1.2);
       for (var slot = 0; slot < lvl; slot++) {
         var a = (slot / lvl) * Math.PI * 2 - Math.PI / 2;
         var cxp = wrapPos(p.x + Math.cos(a) * 96);
@@ -8905,7 +8941,7 @@
     /* ---------------- Atualização do jogo ---------------- */
     /* Um herói por vez: movimento (teclado/joystick do anfitrião
        ou vetor recebido do convidado), mira e tiro automáticos,
-       ultimate de 10 segundos, armas secundárias e orbes. Tudo no
+       ultimate de 10 segundos e armas secundárias. Tudo no
        contexto do herói, então vida/escudo/poderes são os dele.
        Projéteis e meteoros criados ganham o dono, para o dano, o
        crítico e as recompensas creditarem ao herói certo. */
@@ -8920,7 +8956,7 @@
         p.moving = mlen > 0.03;
         if (p.moving) {
           var sp = p.speed * ultSpeedMulFor(G.charId, G.ultActive) *
-            (G.secondWindT > 0 ? 1.38 : 1) * Math.min(1, mlen);
+            Math.min(1, mlen);
           p.x += (mx / (mlen || 1)) * sp * dt;
           p.y += (my / (mlen || 1)) * sp * dt;
           p.walkT += dt * 11;
@@ -8929,8 +8965,6 @@
         p.x = wrapPos(p.x);
         p.y = wrapPos(p.y);
         if (p.invuln > 0) p.invuln -= dt;
-        if (G.secondWindCd > 0) G.secondWindCd -= dt;
-        if (G.secondWindT > 0) G.secondWindT -= dt;
         if (G.invincT > 0) G.invincT = Math.max(0, G.invincT - dt);
         if (p.hurtFlash > 0) p.hurtFlash -= dt;
         if (G.stats.regen > 0) p.hp = Math.min(p.maxHp, p.hp + G.stats.regen * dt);
@@ -9015,7 +9049,7 @@
           if (G.powerTimers.laser <= 0) {
             if (fireLaser()) {
               G.powerTimers.laser = Math.max(0.9,
-                (3.0 - G.stats.laserLvl * 0.28) / G.stats.rateMul) * abilityCdr();
+                (3.0 - G.stats.laserLvl * 0.28) / G.stats.rateMul);
             } else G.powerTimers.laser = 0.25;
           }
         }
@@ -9023,21 +9057,21 @@
           G.powerTimers.mine -= dt;
           if (G.powerTimers.mine <= 0) {
             spawnMine();
-            G.powerTimers.mine = Math.max(1.0, 3.4 - G.stats.mineLvl * 0.32) * abilityCdr();
+            G.powerTimers.mine = Math.max(1.0, 3.4 - G.stats.mineLvl * 0.32);
           }
         }
         if (G.stats.turretLvl > 0) {
           G.powerTimers.turret -= dt;
           if (G.powerTimers.turret <= 0) {
             spawnTurrets();
-            G.powerTimers.turret = Math.max(5, 15 - G.stats.turretLvl * 1.3) * abilityCdr();
+            G.powerTimers.turret = Math.max(5, 15 - G.stats.turretLvl * 1.3);
           }
         }
         if (G.stats.cloneLvl > 0) {
           G.powerTimers.clone -= dt;
           if (G.powerTimers.clone <= 0) {
             spawnClones();
-            G.powerTimers.clone = Math.max(11, 24 - G.stats.cloneLvl * 1.6) * abilityCdr();
+            G.powerTimers.clone = Math.max(11, 24 - G.stats.cloneLvl * 1.6);
           }
         }
 
@@ -9046,14 +9080,14 @@
           G.timers.missiles -= dt;
           if (G.timers.missiles <= 0 && G.enemies.length > 0) {
             fireMissiles();
-            G.timers.missiles = Math.max(0.4, (2.1 - G.weapons.missiles * 0.22 - (G.weapons.missiles >= 5 ? 0.35 : 0)) / G.stats.rateMul) * abilityCdr();
+            G.timers.missiles = Math.max(0.4, (2.1 - G.weapons.missiles * 0.22 - (G.weapons.missiles >= 5 ? 0.35 : 0)) / G.stats.rateMul);
           }
         }
         if (G.weapons.lightning > 0) {
           G.timers.lightning -= dt;
           if (G.timers.lightning <= 0) {
             fireLightning();
-            G.timers.lightning = Math.max(0.3, (1.9 - G.weapons.lightning * 0.24 - (G.weapons.lightning >= 5 ? 0.3 : 0)) / G.stats.rateMul) * abilityCdr();
+            G.timers.lightning = Math.max(0.3, (1.9 - G.weapons.lightning * 0.24 - (G.weapons.lightning >= 5 ? 0.3 : 0)) / G.stats.rateMul);
           }
         }
         if (G.weapons.nova > 0) {
@@ -9095,48 +9129,11 @@
           G.timers.drone -= dt;
           if (G.timers.drone <= 0 && G.enemies.length > 0) {
             fireDrone();
-            G.timers.drone = Math.max(0.16, (0.84 - G.weapons.drone * 0.09 - (G.weapons.drone >= 5 ? 0.16 : 0)) / G.stats.rateMul) * abilityCdr();
+            G.timers.drone = Math.max(0.16, (0.84 - G.weapons.drone * 0.09 - (G.weapons.drone >= 5 ? 0.16 : 0)) / G.stats.rateMul);
           }
         }
-        if (G.weapons.shockwave > 0) {
-          G.timers.shockwave -= dt;
-          if (G.timers.shockwave <= 0) {
-            fireShockwave();
-            G.timers.shockwave = Math.max(1.15, (4.4 - G.weapons.shockwave * 0.42 - (G.weapons.shockwave >= 5 ? 0.55 : 0)) / G.stats.rateMul) * abilityCdr();
-          }
-        }
-        /* Orbes orbitais */
-        G.orbAngle += dt * (2.4 + G.weapons.orbs * 0.35) / Math.max(0.55, abilityCdr());
-        if (G.weapons.orbs > 0) {
-          var orbMax = G.weapons.orbs >= 5;
-          var orbCount = G.weapons.orbs + 1 + (orbMax ? 1 : 0);
-          var orbR = (74 + G.weapons.orbs * 7 + (orbMax ? 12 : 0)) * G.stats.areaMul;
-          var orbDmg = (19 + (G.weapons.orbs - 1) * 12) *
-            (orbMax ? 1.35 : 1) * G.stats.dmgMul * auxPowerMul();
-          for (var oi = 0; oi < orbCount; oi++) {
-            var oa = G.orbAngle + (oi / orbCount) * Math.PI * 2;
-            var ox = p.x + Math.cos(oa) * orbR, oy = p.y + Math.sin(oa) * orbR;
-            for (var ei = 0; ei < G.enemies.length; ei++) {
-              var oe = G.enemies[ei];
-              var hitR = oe.r + (orbMax ? 21 : 15);
-              if (oe.orbCd <= 0 && dist2(ox, oy, oe.x, oe.y) < hitR * hitR) {
-                oe.orbCd = (orbMax ? 0.3 : 0.38) * abilityCdr();
-                damageEnemy(oe, orbDmg, (wd(oe.x - p.x)) * 2.4, (wd(oe.y - p.y)) * 2.4,
-                  orbMax ? '#d9a441' : '#9a7fd4');
-              }
-            }
-            if (orbMax) {
-              /* Orbes dourados apagam os tiros vermelhos que tocam */
-              for (var ebi = G.ebullets.length - 1; ebi >= 0; ebi--) {
-                var ebul = G.ebullets[ebi];
-                if (dist2(ox, oy, ebul.x, ebul.y) < 26 * 26) {
-                  burst(ebul.x, ebul.y, '#d9a441', 4, 120);
-                  G.ebullets.splice(ebi, 1);
-                }
-              }
-            }
-          }
-        }
+        /* Ângulo orbital da sentinela */
+        G.orbAngle += dt * 2.4;
         /* Dono dos projéteis/meteoros criados neste quadro */
         for (var bi2 = bulletsBefore; bi2 < G.bullets.length; bi2++) {
           if (!G.bullets[bi2].owner) G.bullets[bi2].owner = h;
@@ -9153,7 +9150,8 @@
       if (keys['arrowright'] || keys['d']) mx += 1;
       if (keys['arrowup'] || keys['w']) my -= 1;
       if (keys['arrowdown'] || keys['s']) my += 1;
-      /* Vetor direto do dedo, de 0 a 100% do arrasto. */
+      /* Vetor direto do dedo: direção pura a 100% da
+         velocidade, sem rampa nem controle pelo arrasto. */
       mx += stickSmooth.x; my += stickSmooth.y;
       return { x: mx, y: my };
     }
@@ -9250,24 +9248,8 @@
           withHero(owner, function () {
             G._ultDamage = !!met.ult;
             try {
-              if (met.kettle) {
-                /* Impacto do kettlebell colossal: treme a tela e
-                   deixa quem sobreviveu cambaleando um instante */
-                G.shake = Math.max(G.shake, 10);
-                G.rings.push({ x: met.x, y: met.y, r: 24,
-                  maxR: met.r * 1.25, life: 0.5, color: '#39d0d8' });
-                for (var ksi = 0; ksi < G.enemies.length; ksi++) {
-                  var kse = G.enemies[ksi];
-                  if (!kse.boss && !kse.dead &&
-                      dist2(met.x, met.y, kse.x, kse.y) <
-                        (met.r + kse.r) * (met.r + kse.r)) {
-                    kse.slowT = Math.max(kse.slowT, 0.7);
-                    kse.slowFactor = Math.min(kse.slowFactor || 1, 0.45);
-                  }
-                }
-              }
               explodeAt(met.x, met.y, met.r, met.dmg, false,
-                met.kettle ? '#39d0d8' : (met.toy ? '#ff8fb8' : null));
+                met.toy ? '#ff8fb8' : null);
             } finally { G._ultDamage = false; }
           });
         }
@@ -9337,7 +9319,6 @@
         if (e.dead) { G.enemies.splice(i, 1); continue; }
         if (e.flash > 0) e.flash -= dt;
         if (e.touchCd > 0) e.touchCd -= dt;
-        if (e.orbCd > 0) e.orbCd -= dt;
         if (e.slowT > 0) {
           e.slowT -= dt;
           if (e.slowT <= 0) e.slowFactor = 0.62;
@@ -9778,7 +9759,7 @@
             if (bd2 < 30) { G.bullets.splice(i, 1); continue; }
           }
         }
-        if (b.kind === 'shuriken' || b.kind === 'gear' || b.kind === 'kettle') b.spin = (b.spin || 0) + dt * 18;
+        if (b.kind === 'shuriken' || b.kind === 'gear' || b.kind === 'kettle' || b.kind === 'kettleRoll') b.spin = (b.spin || 0) + dt * 18;
         if (b.homing) {
           /* Tiro dourado do Blaster nível 5 persegue o inimigo */
           var ht = nearestEnemy(b.x, b.y, 560);
@@ -9828,31 +9809,21 @@
           b.vx = wvx;
         }
         if (b.accel) { b.vx *= 1 + b.accel * dt; b.vy *= 1 + b.accel * dt; }
-        /* Campo gravitacional: o ataque básico curva levemente
-           para o inimigo mais próximo (mira assistida crescente).
-           Não vale para ultimate, míssil nem bumerangue voltando. */
-        if (b.basic && !b.ult && G.stats.gravityLvl > 0 &&
-            b.kind !== 'missile' && b.kind !== 'blade' && !b.returning && !b.ricochetTarget) {
-          var gt = nearestEnemy(b.x, b.y, 540);
-          if (gt && !(b.hitSet && b.hitSet.indexOf(gt) >= 0)) {
-            var gwant = Math.atan2(wd(gt.y - b.y), wd(gt.x - b.x));
-            var gcur = Math.atan2(b.vy, b.vx);
-            var gdiff = gwant - gcur;
-            while (gdiff > Math.PI) gdiff -= Math.PI * 2;
-            while (gdiff < -Math.PI) gdiff += Math.PI * 2;
-            var gturn = (0.5 + G.stats.gravityLvl * 0.42) * dt;
-            var gna = gcur + clamp(gdiff, -gturn, gturn);
-            var gspd = Math.hypot(b.vx, b.vy);
-            if (gspd > 0) {
-              b.vx = Math.cos(gna) * gspd;
-              b.vy = Math.sin(gna) * gspd;
-            }
-          }
+        if (b.kind === 'kettleRoll' && fxLevel < 2 &&
+            Math.random() < 0.75) {
+          /* Poeira e faísca do ferro rolando pelo chão */
+          G.particles.push({ x: b.x + rand(-16, 16),
+            y: b.y + b.r * 0.55 + rand(-4, 8),
+            vx: rand(-60, 60), vy: rand(-90, -20),
+            life: 0.42, maxLife: 0.42,
+            color: Math.random() < 0.5 ? '#c9a35c' : '#39d0d8',
+            size: rand(3, 7) });
         }
         if (b.growR) b.r = Math.min(b.growMax || 28, b.r + b.growR * dt);
         if (b.growOnReturn && b.returning) {
           b.r = Math.min(31, b.r + 17 * dt);
         }
+        b._px = b.x; b._py = b.y;
         b.x = wrapPos(b.x + b.vx * dt); b.y = wrapPos(b.y + b.vy * dt);
         G._ultDamage = !!b.ult;
         G._basicDamage = !!b.basic && !b.ult;
@@ -9877,7 +9848,12 @@
                 damageCrate(crate, b.dmg);
                 burst(b.x, b.y, '#c98a4b', 4, 150);
                 if (b.kind === 'evSlash') evSlashSplash(b, null);
-                if (b.pierce > 0) {
+                if (b.kind === 'kettle' || b.kind === 'kettleRoll') {
+                  /* Baú no caminho não gasta a perfuração: ela é
+                     para atravessar inimigo. */
+                  if (!b.hitSet) b.hitSet = [];
+                  b.hitSet.push(crate);
+                } else if (b.pierce > 0) {
                   if (b.pierce < 900) b.pierce--;
                   if (!b.hitSet) b.hitSet = [];
                   b.hitSet.push(crate);
@@ -9907,7 +9883,24 @@
             var e = nearEnemies[j];
             if (e.dead) continue;
             if (b.hitSet && b.hitSet.indexOf(e) >= 0) continue;
-            if (dist2(b.x, b.y, e.x, e.y) < (b.r + e.r) * (b.r + e.r)) {
+            var bHit = dist2(b.x, b.y, e.x, e.y) <
+              (b.r + e.r) * (b.r + e.r);
+            if (!bHit && (b.kind === 'kettle' ||
+                b.kind === 'kettleRoll') && b._px !== undefined) {
+              /* Kettlebell rápido não pula inimigo entre um
+                 quadro e outro: testa o caminho inteiro do
+                 quadro, para a perfuração valer de verdade. */
+              var segX = wd(b.x - b._px), segY = wd(b.y - b._py);
+              var segL2 = segX * segX + segY * segY;
+              var segT = segL2 > 0 ? clamp(
+                (wd(e.x - b._px) * segX + wd(e.y - b._py) * segY) /
+                segL2, 0, 1) : 0;
+              var segDx = wd(e.x - (b._px + segX * segT));
+              var segDy = wd(e.y - (b._py + segY * segT));
+              bHit = segDx * segDx + segDy * segDy <
+                (b.r + e.r) * (b.r + e.r);
+            }
+            if (bHit) {
               if (b.kind === 'kettle' && b.splash > 0 &&
                   !(b.hitSet && b.hitSet.indexOf(e) >= 0)) {
                 /* MARJORY nível 3+: o kettlebell explode ao acertar
@@ -10224,6 +10217,16 @@
         var p = hero.player;
         var d2 = dist2(g.x, g.y, p.x, p.y);
         var d = Math.sqrt(d2) || 1;
+        if (g.kind === 'roleta' && (hero.roletas || 0) >= 3) {
+          /* Bolsa cheia (3/3): a roleta FICA no chão, esperando
+             vaga ou o parceiro — nunca some nem entra além de 3. */
+          if (d < 76 && (!g.fullT || G.time - g.fullT > 2.5)) {
+            g.fullT = G.time;
+            floatText(p.x, p.y - 40, 'BOLSA CHEIA! ROLETA 3/3',
+              '#ffd166', true);
+          }
+          continue;
+        }
         if (g.kind === 'xp' && g.magnetized) {
           /* Runa do baú: puxa TODAS as cristais do chão, de
              qualquer distância. O passo nunca passa do herói:
@@ -10268,6 +10271,18 @@
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 120, life: 0.55, color: '#fff3b0' });
               burst(p.x, p.y, '#fff3b0', 26, 280);
               AudioSys.phaseUp();
+            } else if (g.kind === 'roleta') {
+              /* Roleta do baú: vai para a bolsa (máx. 3) e troca
+                 os 4 cards na tela de evoluir de nível. */
+              hero.roletas = Math.min(3, (hero.roletas || 0) + 1);
+              floatText(p.x, p.y - 38,
+                'ROLETA NA BOLSA! ' + hero.roletas + '/3',
+                '#ffd166', true);
+              G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 120,
+                life: 0.5, color: '#ffd166' });
+              burst(p.x, p.y, '#ffd166', 22, 260);
+              burst(p.x, p.y, '#ff5c8a', 10, 200);
+              AudioSys.phaseUp();
             } else if (g.kind === 'magnet') {
               /* Runa de ímã: com os dois vivos, metade das gemas
                  para cada herói; com um caído/morto, todas para
@@ -10291,20 +10306,6 @@
               AudioSys.phaseUp();
             } else {
               AudioSys.collect();
-              /* Coletor de guerra: cristal restaura escudo
-                 (cria o teto se ainda não tiver) e, no nível 5,
-                 um pouco de carga de ultimate. */
-              if (G.stats.collectorLvl > 0) {
-                var colCap = Math.max(G.shieldMaxHp,
-                  24 + G.stats.collectorLvl * 10);
-                G.shieldMaxHp = Math.min(170, colCap);
-                G.shieldHp = Math.min(G.shieldMaxHp,
-                  G.shieldHp + (0.7 + G.stats.collectorLvl * 0.55) *
-                    Math.min(3, g.value));
-                if (G.stats.collectorLvl >= 5 && !G.ultActive) {
-                  G.ult = Math.min(G.ultMax, G.ult + 0.35);
-                }
-              }
               /* Cristal fundido carrega a carga de ultimate de
                  todas as partes (ultValue), sem perder nada */
               gainUlt(g.ultValue !== undefined ? g.ultValue : g.value);
@@ -10847,34 +10848,6 @@
     }
 
 
-    /* Orbes orbitais de um herói (local ou parceiro) */
-    function drawOrbs(h, now) {
-      var p = h.player;
-      if (!(h.weapons.orbs > 0) || G.mode === 'over' || h.dead) return;
-      var orbMaxR = h.weapons.orbs >= 5;
-      var orbCount = h.weapons.orbs + 1 + (orbMaxR ? 1 : 0);
-      var orbR = (74 + h.weapons.orbs * 7 + (orbMaxR ? 12 : 0)) * (h.stats.areaMul || 1);
-      ctx.strokeStyle = orbMaxR ? 'rgba(255,210,63,.4)' : 'rgba(183,139,255,.20)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(p.x, p.y, orbR, 0, Math.PI * 2); ctx.stroke();
-      for (var oi = 0; oi < orbCount; oi++) {
-        var oa = h.orbAngle + (oi / orbCount) * Math.PI * 2;
-        var oxp = p.x + Math.cos(oa) * orbR, oyp = p.y + Math.sin(oa) * orbR;
-        ctx.fillStyle = orbMaxR ? 'rgba(255,210,63,.38)' : 'rgba(183,139,255,.32)';
-        ctx.beginPath(); ctx.arc(oxp, oyp, orbMaxR ? 25 : 20, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = orbGrad(oxp, oyp, 15, '#ffffff',
-          orbMaxR ? '#d99a00' : '#6d4fa8');
-        ctx.beginPath(); ctx.arc(oxp, oyp, orbMaxR ? 15 : 12, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = orbMaxR ? '#8a6a34' : '#322154'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.save();
-        ctx.translate(oxp, oyp); ctx.rotate(now * 0.006 + oi);
-        ctx.fillStyle = '#f4e5ba';
-        ctx.beginPath();
-        ctx.moveTo(0, -7); ctx.lineTo(4.5, 0); ctx.lineTo(0, 7); ctx.lineTo(-4.5, 0);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-    }
     /* Sentinela(s) rúnica(s) de um herói */
     function drawDrones(h, now) {
       if (!(h.weapons.drone > 0) || G.mode === 'over' || h.dead) return;
@@ -11387,7 +11360,7 @@
       });
     }
     /* Ultimate ativo (10 segundos) de um herói: aura, tempo
-       restante, kettlebell da MARJORY e lâminas do ERIC. */
+       restante, anel no chão da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
       var p = h.player, ua = h.ultActive;
@@ -11404,36 +11377,24 @@
       ctx.stroke();
       ctx.restore();
       if (ua.type === 'sniper') {
-        /* MARJORY — KETTLEBELL COLOSSAL: o kettlebell gigante
-           cresce e treme acima da cabeça dela enquanto carrega
-           o próximo arremesso (ciclo de 0,9s). */
-        var kPhase = ((ua.spin || 0) % 0.9) / 0.9;
-        var kR = 26 + kPhase * 30;
-        var kShake = kPhase > 0.75 ? Math.sin(now * 0.09) * 3 : 0;
+        /* MARJORY — KETTLEBELL ROLANTE: só um anel de força no
+           CHÃO, ao redor dos pés, e faíscas baixas. Nada acima
+           da cabeça: as barras de vida e escudo ficam livres. */
         ctx.save();
-        ctx.translate(p.x + kShake, p.y - 96 - kPhase * 16);
         ctx.strokeStyle = 'rgba(57,208,216,.55)';
         ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.setLineDash([10, 9]);
-        ctx.lineDashOffset = -now * 0.06;
-        ctx.beginPath(); ctx.arc(0, 6, kR + 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([16, 12]);
+        ctx.lineDashOffset = -now * 0.09;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 30, 86, 30, 0, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.setLineDash([]);
-        ctx.strokeStyle = OUTLINE; ctx.lineWidth = kR * 0.5;
+        ctx.strokeStyle = 'rgba(201,163,92,.5)';
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, -kR * 0.32, kR * 0.74, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.ellipse(p.x, p.y + 30, 62, 21, 0,
+          ua.spin * 3.2, ua.spin * 3.2 + 4.2);
         ctx.stroke();
-        ctx.strokeStyle = '#39445c'; ctx.lineWidth = kR * 0.3;
-        ctx.beginPath();
-        ctx.arc(0, -kR * 0.32, kR * 0.74, Math.PI * 1.02, Math.PI * 1.98);
-        ctx.stroke();
-        ctx.fillStyle = orbGrad(0, kR * 0.28, kR * 1.15, '#aebbd2', '#1c2130');
-        ctx.beginPath(); ctx.arc(0, kR * 0.28, kR, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3; ctx.stroke();
-        ctx.fillStyle = '#d96aa8';
-        ctx.beginPath();
-        ctx.moveTo(0, -kR * 0.18); ctx.lineTo(kR * 0.34, kR * 0.28);
-        ctx.lineTo(0, kR * 0.78); ctx.lineTo(-kR * 0.34, kR * 0.28);
-        ctx.closePath(); ctx.fill();
         ctx.restore();
       } else if (ua.type === 'shotgun') {
         /* JOEY — SOBRECARGA: arcos elétricos verdes estalando ao
@@ -11574,7 +11535,7 @@
     function drawRemoteHero(h, now) {
       if (!h || G.mode === 'over') return;
       var p = h.player;
-      drawOrbs(h, now);
+      
       drawDrones(h, now);
       shadow(p.x, p.y + 18, 25);
       var maxedN = maxedPowerCount(h);
@@ -11872,6 +11833,33 @@
           ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2; ctx.stroke();
           ctx.restore();
+        } else if (g.kind === 'roleta') {
+          /* Roleta: roda colorida girando devagar, com ponteiro */
+          ctx.fillStyle = 'rgba(255,209,102,.26)';
+          ctx.beginPath(); ctx.arc(g.x, gy, 30, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.translate(g.x, gy); ctx.rotate(g.t * 0.55);
+          var wheelCols = ['#d64550', '#ffd166', '#57c46a', '#39d0d8',
+            '#9a7fd4', '#ff8a3d', '#ff5c8a', '#7fd8ff'];
+          for (var wsi = 0; wsi < 8; wsi++) {
+            ctx.fillStyle = wheelCols[wsi];
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, 21, wsi * Math.PI / 4, (wsi + 1) * Math.PI / 4);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#17102e';
+          ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#fff3b0';
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(g.x - 7, gy - 31); ctx.lineTo(g.x + 7, gy - 31);
+          ctx.lineTo(g.x, gy - 19); ctx.closePath();
+          ctx.fill(); ctx.stroke();
         } else if (g.kind === 'magnet') {
           /* Pedra rúnica de atração */
           ctx.fillStyle = 'rgba(217,164,65,.24)';
@@ -12070,8 +12058,8 @@
          brinquedo, na ultimate da Stella) */
       G.meteors.forEach(function (met) {
         var prog = 1 - clamp(met.t / met.maxT, 0, 1);
-        ctx.strokeStyle = met.kettle ? 'rgba(57,208,216,.95)'
-          : (met.toy ? 'rgba(255,143,184,.9)' : 'rgba(255,107,53,.85)');
+        ctx.strokeStyle = met.toy ? 'rgba(255,143,184,.9)'
+          : 'rgba(255,107,53,.85)';
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(met.x, met.y, met.r * (0.35 + prog * 0.65), 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.5)';
@@ -12079,47 +12067,12 @@
         var fall = (1 - prog) * 340;
         ctx.fillStyle = 'rgba(0,0,0,.4)';
         ctx.beginPath(); ctx.ellipse(met.x, met.y, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = met.kettle ? 'rgba(57,208,216,.45)'
-          : (met.toy ? 'rgba(255,143,184,.55)' : 'rgba(255,150,61,.55)');
+        ctx.strokeStyle = met.toy ? 'rgba(255,143,184,.55)'
+          : 'rgba(255,150,61,.55)';
         ctx.lineWidth = 17; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(met.x + 60, met.y - fall - 90); ctx.lineTo(met.x, met.y - fall); ctx.stroke();
         var metRock = clamp(met.r * 0.17, 15, 26);
-        if (met.kettle) {
-          /* Kettlebell colossal caindo de ponta-cabeça, girando */
-          var kFallR = 54 + prog * 26;
-          ctx.save();
-          ctx.translate(met.x, met.y - fall);
-          ctx.rotate((1 - prog) * 2.8);
-          ctx.strokeStyle = OUTLINE; ctx.lineWidth = kFallR * 0.48;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(0, -kFallR * 0.32, kFallR * 0.74,
-            Math.PI * 1.02, Math.PI * 1.98);
-          ctx.stroke();
-          ctx.strokeStyle = '#39445c'; ctx.lineWidth = kFallR * 0.28;
-          ctx.beginPath();
-          ctx.arc(0, -kFallR * 0.32, kFallR * 0.74,
-            Math.PI * 1.02, Math.PI * 1.98);
-          ctx.stroke();
-          ctx.fillStyle = orbGrad(0, kFallR * 0.28, kFallR * 1.15,
-            '#aebbd2', '#141824');
-          ctx.beginPath();
-          ctx.arc(0, kFallR * 0.28, kFallR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 4; ctx.stroke();
-          ctx.fillStyle = '#d96aa8';
-          ctx.beginPath();
-          ctx.moveTo(0, -kFallR * 0.18);
-          ctx.lineTo(kFallR * 0.34, kFallR * 0.28);
-          ctx.lineTo(0, kFallR * 0.78);
-          ctx.lineTo(-kFallR * 0.34, kFallR * 0.28);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,.85)';
-          ctx.beginPath();
-          ctx.arc(-kFallR * 0.34, kFallR * 0.02, kFallR * 0.16, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        } else if (met.toy) {
+        if (met.toy) {
           /* Bloco de montar colorido com estrela, girando ao cair */
           ctx.save();
           ctx.translate(met.x, met.y - fall);
@@ -12210,8 +12163,6 @@
           }
         }
       });
-
-      drawOrbs(G.localHero, now);
 
       /* Aura Congelante (de qualquer herói que a tenha) */
       G.heroes.forEach(function (fh) {
@@ -12420,6 +12371,54 @@
           ctx.lineTo(-ss * 0.6, ss); ctx.lineTo(-ss * 0.45, ss * 0.25);
           ctx.lineTo(-ss, -ss * 0.25); ctx.lineTo(-ss * 0.3, -ss * 0.3);
           ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else if (b.kind === 'kettleRoll') {
+          /* MARJORY (ultimate): kettlebell GIGANTE rolando pelo
+             chão — sombra colada no solo, sulco de poeira atrás
+             e o ferro girando na altura dos pés, sem tapar
+             barra de vida/escudo de ninguém. */
+          var rtx = b.x - Math.cos(ang) * 92;
+          var rty = b.y - Math.sin(ang) * 92;
+          ctx.strokeStyle = 'rgba(20,14,8,.5)';
+          ctx.lineWidth = b.r * 1.25; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(rtx, rty + b.r * 0.62);
+          ctx.lineTo(b.x, b.y + b.r * 0.62); ctx.stroke();
+          ctx.strokeStyle = 'rgba(201,163,92,.4)';
+          ctx.lineWidth = b.r * 0.7;
+          ctx.beginPath(); ctx.moveTo(rtx, rty + b.r * 0.55);
+          ctx.lineTo(b.x, b.y + b.r * 0.55); ctx.stroke();
+          ctx.fillStyle = 'rgba(0,0,0,.45)';
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y + b.r * 0.72, b.r * 1.05, b.r * 0.34,
+            0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.save();
+          ctx.translate(b.x, b.y); ctx.rotate(b.spin || 0);
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = b.r * 0.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, -b.r * 0.34, b.r * 0.76,
+            Math.PI * 1.02, Math.PI * 1.98);
+          ctx.stroke();
+          ctx.strokeStyle = '#39445c'; ctx.lineWidth = b.r * 0.3;
+          ctx.beginPath();
+          ctx.arc(0, -b.r * 0.34, b.r * 0.76,
+            Math.PI * 1.02, Math.PI * 1.98);
+          ctx.stroke();
+          ctx.fillStyle = orbGrad(0, b.r * 0.24, b.r * 1.15,
+            '#aebbd2', '#141824');
+          ctx.beginPath(); ctx.arc(0, b.r * 0.24, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 4; ctx.stroke();
+          ctx.fillStyle = '#d96aa8';
+          ctx.beginPath();
+          ctx.moveTo(0, -b.r * 0.24); ctx.lineTo(b.r * 0.34, b.r * 0.24);
+          ctx.lineTo(0, b.r * 0.8); ctx.lineTo(-b.r * 0.34, b.r * 0.24);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.beginPath();
+          ctx.arc(-b.r * 0.36, b.r * 0.02, b.r * 0.15, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         } else if (b.kind === 'kettle') {
           /* MARJORY: kettlebell girando, com rastro de força */
@@ -12708,6 +12707,9 @@
       scoreNum: $('scoreNum'), killNum: $('killNum'), timeNum: $('timeNum'),
       bossPct: $('bossPct'), bossbar: $('bossbar'), banner: $('banner'),
       ultHud: $('ultHud'), ultHudPct: $('ultHudPct'),
+      bagHud: $('bagHud'), roletaChip: $('roletaChip'),
+      roletaCount: $('roletaCount'), reviveBadge: $('reviveBadge'),
+      reviveBadgeTxt: $('reviveBadgeTxt'),
       expLevel: $('expLevel'), expFill: $('expFill'), expText: $('expText')
     };
     /* Vida do chefe em % (100% até 0%), sem barra: uma casa
@@ -12777,6 +12779,30 @@
         hudEls.ultHud.classList.toggle('ready', ultPct >= 100);
       }
       hudEls.ultHud.classList.toggle('show', G.mode === 'playing' || G.mode === 'levelup' || G.mode === 'paused');
+      /* Bolsa: roletas guardadas (0/3 a 3/3) sempre visível na
+         partida; o selo do REVIVER aparece assim que o poder é
+         adquirido e muda para USADO depois de ressuscitar. */
+      var bagShow = G.mode === 'playing' || G.mode === 'levelup' ||
+        G.mode === 'paused';
+      hudEls.bagHud.classList.toggle('show', bagShow);
+      if (bagShow) {
+        var nRoletas = Math.max(0, Math.min(3, lh.roletas || 0));
+        setText(hudEls.roletaCount, nRoletas + '/3');
+        hudEls.roletaChip.classList.toggle('empty', nRoletas <= 0);
+        hudEls.roletaChip.classList.toggle('full', nRoletas >= 3);
+        var reviveGot = !!(lh.powerLvls && lh.powerLvls.revive > 0);
+        var reviveUsed = !!(lh.stats && lh.stats.reviveUsed > 0);
+        hudEls.reviveBadge.classList.toggle('show', reviveGot);
+        hudEls.reviveBadge.classList.toggle('used', reviveUsed);
+        if (reviveGot) {
+          setText(hudEls.reviveBadgeTxt,
+            reviveUsed ? 'REVIVER USADO' : 'REVIVER \u2713');
+        }
+        if (G.mode === 'levelup' ||
+            $('levelOverlay').classList.contains('show')) {
+          refreshRoletaBtn();
+        }
+      }
     }
 
     /* ---------------- Fluxo do jogo ---------------- */
@@ -12853,7 +12879,7 @@
         var shortWeapon = { kael: 'Arcos Guiados', brutus: 'Garra', yuki: 'Slashes',
           vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
         var shortUlt = { kael: 'VÓRTICES ROXOS', brutus: 'SOBRECARGA',
-          yuki: 'SLASHES', vesper: 'KETTLEBELL COLOSSAL',
+          yuki: 'SLASHES', vesper: 'KETTLEBELL ROLANTE',
           nova9: 'BRINQUEDOS', rex: 'ROBÔ EVANGELION' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
@@ -13201,6 +13227,10 @@
           (k === '1' || k === '2' || k === '3' || k === '4')) {
         chooseUpgrade(parseInt(k, 10) - 1);
       }
+      if ((G.mode === 'levelup' ||
+          $('levelOverlay').classList.contains('show')) && k === 'r') {
+        useRoleta();
+      }
       if (G.mode === 'select' && k >= '1' && k <= '6') {
         chooseCharacter(CHARACTERS[parseInt(k, 10) - 1]);
       }
@@ -13272,20 +13302,12 @@
          do celular) e a área de toque é só o círculo um pouco
          maior em volta dela (#stickZone) — tocar no resto da
          arena não move o herói;
-       - tocar já fora do centro anda naquela direção (a deflexão
-         inicial é o afastamento do centro, limitada ao curso),
-         e daí em diante vale o ROLAR do polegar: CURSO CURTO,
-         velocidade máxima com ~28px de rolagem. A velocidade é
-         DIRETA e LINEAR de 0 a 100% conforme o arrasto, sem
-         rampa crescente no tempo (pedido do Joey, 26/12/2026);
-       - o PONTO DE REFERÊNCIA persegue o dedo com suavidade: se
-         o polegar andar além do curso, a referência desliza atrás
-         dele e a deflexão volta ao curso, então mudar de direção
-         é sempre um movimento curto a partir de onde a mão já
-         está — a base desenhada não sai do rodapé, mas nunca é
-         preciso soltar, voltar e reposicionar a mão;
-       - o vetor aplicado ao herói copia o dedo NA HORA: arrastou
-         50% do curso, anda a 50% da velocidade; soltou, para.
+       - tocar já fora do centro anda naquela direção a 100%
+         da velocidade NA HORA (pedido do Joey, 26/12/2026):
+         sem aceleração de 0 a 100, sem pausa, sem freio e sem
+         controle de velocidade pelo tamanho do arrasto — o
+         dedo só escolhe a DIREÇÃO; a velocidade é sempre
+         máxima enquanto estiver tocando, e soltou, para;
        Só a área do controlador recebe esse toque: ULTIMATE, sair
        da tela cheia, botões superiores e telas sobrepostas
        (pausa, melhoria, fim de jogo, seleção) nunca viram
@@ -13300,13 +13322,10 @@
       var hasFinger = false;
       var stickPointerType = 'touch';
 
-      /* Medidas em px de tela: curso até a velocidade máxima
-         (full), raio em que a referência começa a perseguir o
-         dedo (follow, um pouco além do curso para a velocidade
-         máxima se manter com o dedo parado) e zona morta (dead),
-         bem pequena para o herói responder ao menor rolar do
-         polegar. No mouse, que não dói a mão, o curso é maior e
-         mais preciso. */
+      /* Medidas em px de tela: curso de referência (full),
+         raio em que a referência começa a perseguir o dedo
+         (follow) e zona morta (dead), bem pequena — passou
+         dela, já é 100% da velocidade na direção do dedo. */
       function metrics() {
         var vminPx = Math.min(stage.clientWidth || 480, stage.clientHeight || 480);
         var full = stickPointerType === 'mouse'
@@ -13324,17 +13343,18 @@
         var dx = fingerX - originX, dy = fingerY - originY;
         var d = Math.hypot(dx, dy);
         var ux = d > 0 ? dx / d : 0, uy = d > 0 ? dy / d : 0;
-        /* Direto de 0 a 100%: a fração do curso arrastada é a
-           fração da velocidade, sem curva e sem rampa no tempo. */
-        var mag = d <= m.dead ? 0
-          : Math.min(1, (d - m.dead) / (m.full - m.dead));
+        /* 100% NA HORA: passou da zona morta mínima, a
+           velocidade é máxima naquela direção. Nada de passar
+           número por número de 0 a 100, nada de freio ao mudar
+           de direção — só a direção importa. */
+        var mag = d <= m.dead ? 0 : 1;
         stickMove.x = ux * mag;
         stickMove.y = uy * mag;
         stickMove.active = true;
         stickSmooth.x = stickMove.x;
         stickSmooth.y = stickMove.y;
         var size = el.offsetWidth || 116;
-        var knobTravel = size * 0.27 * Math.min(1, d / m.full);
+        var knobTravel = size * 0.27 * mag;
         var arrowRot = d > m.dead
           ? (Math.atan2(uy, ux) * 180 / Math.PI + 90) : 0;
         knob.style.transform =
@@ -13390,8 +13410,8 @@
           stickSmooth.x = 0; stickSmooth.y = 0;
           return;
         }
-        /* Sem suavização: o herói anda exatamente no que o dedo
-           manda, de 0 a 100%, e para na hora que solta. */
+        /* Sem suavização e sem rampa: tocou numa direção, é
+           100% da velocidade na hora; soltou, para na hora. */
         stickSmooth.x = stickMove.active ? stickMove.x : 0;
         stickSmooth.y = stickMove.active ? stickMove.y : 0;
       };
@@ -13445,6 +13465,8 @@
       window.addEventListener('pointercancel', endPointer);
       zone.addEventListener('lostpointercapture', endPointer);
     })();
+
+    bindTap($('roletaBtn'), useRoleta);
 
     /* ---------------- Botões ---------------- */
     function updateSoundUI() {
@@ -14521,8 +14543,15 @@
                ignorado para não apagar o primeiro pick. */
             var guestSeq = Number(d.seq);
             if (!isFinite(guestSeq)) break;
+            /* Reenvio igual é ignorado, mas REROLL da roleta
+               (mesma sessão, cards novos) reabre com os novos 4. */
             if (MP.guestChoiceSeq === guestSeq &&
-                $('levelOverlay').classList.contains('show')) break;
+                $('levelOverlay').classList.contains('show') &&
+                !d.reroll) break;
+            if (isFinite(Number(d.roletas)) && G.localHero) {
+              G.localHero.roletas =
+                Math.max(0, Math.min(3, Number(d.roletas)));
+            }
             MP.guestChoiceSeq = guestSeq;
             MP.guestChoiceSnapSeq = isFinite(Number(d.snapSeq))
               ? Number(d.snapSeq) : -1;
@@ -14558,6 +14587,22 @@
             MP.waitingChoice = false;
             /* Sem aviso no meio da tela: parceiro evoluir não
                interrompe nem cobre a visão de quem luta. */
+          }
+          break;
+        case 'roleta':
+          /* Convidado gastou 1 roleta da bolsa dele: sorteia
+             outros 4 powerups SÓ para o herói dele, na mesma
+             sessão de escolha, e manda de volta. Pode repetir
+             até gastar as 3 na mesma tela. */
+          if (MP.isHost && G.remoteHero && G.remoteHero.choosing &&
+              Number(d.seq) === G.remoteHero._choiceSeq &&
+              (G.remoteHero.roletas || 0) > 0) {
+            G.remoteHero.roletas--;
+            withHero(G.remoteHero, function () {
+              G.remoteHero._choices = pickUpgrades();
+            });
+            sendRemoteLevelUp(G.remoteHero, true);
+            mpSendSnapshot(true);
           }
           break;
         case 'choose':
@@ -14819,8 +14864,9 @@
     /* ---------- Estado do mundo (anfitrião → convidado) ---------- */
     var MP_ENEMY_ORDER = ['slime', 'bat', 'spitter', 'bomber', 'brute', 'boss'];
     var MP_BULLET_ORDER = ['bolt', 'pellet', 'rail', 'plasma', 'missile', 'nova', 'blade', 'shuriken',
-      'crutch', 'energy', 'kettle', 'bubble', 'gear', 'kickwave', 'evSlash'];
-    var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet', 'invinc'];
+      'crutch', 'energy', 'kettle', 'bubble', 'gear', 'kickwave', 'evSlash',
+      'kettleRoll'];
+    var MP_GEM_ORDER = ['xp', 'heart', 'shield', 'magnet', 'invinc', 'roleta'];
     function mpRound(v, dec) {
       var f = Math.pow(10, dec || 0);
       return Math.round(v * f) / f;
@@ -14855,7 +14901,7 @@
         cp: h.pendingLevels || 0,
         inv: mpRound(p.invuln, 2), hf: mpRound(p.hurtFlash, 2),
         spd: Math.round(p.speed), oa: mpRound(h.orbAngle, 3),
-        sw: mpRound(h.secondWindT || 0, 2),
+        rl: h.roletas || 0, ru: h.stats.reviveUsed ? 1 : 0,
         wp: h.weapons, pl: h.powerLvls
       };
     }
@@ -15089,7 +15135,8 @@
       h._srvChoiceSeq = isFinite(Number(d.cs)) ? Number(d.cs) : -1;
       h._srvPendingLevels = d.cp || 0;
       h.orbAngle = d.oa;
-      h.secondWindT = d.sw || 0;
+      h.roletas = Math.max(0, Math.min(3, Number(d.rl) || 0));
+      if (h.stats) h.stats.reviveUsed = d.ru ? 1 : 0;
       if (d.wp) h.weapons = d.wp;
       if (d.pl) h.powerLvls = d.pl;
       if (isLocal && d.hp < prevHp - 0.5 && G.mode === 'playing') {
@@ -15429,7 +15476,6 @@
           if (local.player.moving) {
             var sp = local.player.speed *
               ultSpeedMulFor(local.charId, local.ultActive) *
-              (local.secondWindT > 0 ? 1.38 : 1) *
               Math.min(1, mlen);
             local.player.x += (vec.x / (mlen || 1)) * sp * dt;
             local.player.y += (vec.y / (mlen || 1)) * sp * dt;
@@ -15514,8 +15560,7 @@
             h.ultActive.spin += dt;
             if (h.ultActive.t <= 0) h.ultActive = null;
           }
-          if (h.secondWindT > 0) h.secondWindT -= dt;
-        h.orbAngle += dt * (2.4 + h.weapons.orbs * 0.35);
+        h.orbAngle += dt * 2.4;
         });
         var ek = 1 - Math.exp(-dt * 18);
         G.enemies.forEach(function (e) {
@@ -15540,7 +15585,8 @@
             b.y = wrapPos(b.y + b.vy * dt);
           }
           if (b.kind === 'blade' || b.kind === 'shuriken' ||
-              b.kind === 'gear' || b.kind === 'kettle') b.spin = (b.spin || 0) + dt * 20;
+              b.kind === 'gear' || b.kind === 'kettle' ||
+              b.kind === 'kettleRoll') b.spin = (b.spin || 0) + dt * 20;
         });
         G.ebullets.forEach(function (b) {
           if (b._tx !== undefined) {
