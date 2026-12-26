@@ -3677,7 +3677,7 @@
     var CHARACTERS = [
       { id:'kael', name:'PÂMELLA', role:'Guardiã Determinada', weapon:'Arcos Guiados das Muletas', range:'Longo alcance',
         trait:'Arcos de luz marcam o inimigo e ricocheteiam guiados entre os próximos.',
-        ultName:'ARCO GUIADO DAS MULETAS', ultDesc:'Arcos de luz ricocheteiam guiados entre os inimigos marcados e cortes em X limpam a área.',
+        ultName:'VÓRTICES ROXOS', ultDesc:'Atira vórtex roxos no chão: cada um dura 5 segundos, prende os monstros girando e tira dano deles. No chefe, só o dano.',
         weaponType:'blaster', icon:'crutch', ultIcon:'ultCrutch', hp:112, speed:250, dmgMul:1, crit:0.05, rate:0.30,
         color:'#14666b', dark:'#0b3d44', light:'#4fb3ad', accent:'#ffd166', trim:'#c9a35c',
         banner:'#0e4a52', hair:'#b3271e', skin:'#eebd93', eye:'#2e5f8a' },
@@ -3695,7 +3695,7 @@
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
       { id:'vesper', name:'MARJORY', role:'Força da Academia', weapon:'Kettlebell Perfurante', range:'Longo alcance',
         trait:'Arremessos pesados de kettlebell que atravessam a horda.',
-        ultName:'TREINO EXTREMO', ultDesc:'Três feixes de força que varrem a horda.',
+        ultName:'KETTLEBELL COLOSSAL', ultDesc:'Um kettlebell gigante cai no inimigo mais forte a cada golpe: o mesmo dano, concentrado num ponto só.',
         weaponType:'sniper', icon:'kettle', ultIcon:'ultGym', hp:96, speed:240, dmgMul:1, crit:0.10, rate:0.92,
         color:'#8e2a63', dark:'#4d1738', light:'#d96aa8', accent:'#39d0d8', trim:'#ffd166',
         banner:'#5c1d42', hair:'#2b1608', skin:'#e0aa84', eye:'#4d1738', glasses:true },
@@ -3707,7 +3707,7 @@
         banner:'#8e4a6e', hair:'#14100e', skin:'#f6d7b8', eye:'#3a2410' },
       { id:'rex', name:'ERIC', role:'Piloto da Oficina', weapon:'Engrenagens Bumerangue', range:'Curto alcance',
         trait:'Engrenagens que cortam na ida, giram como serra e voltam ainda mais fortes.',
-        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes frequentes protegidos de tiros e de ataques curtos, com empurrão que causa dano em área ampla ao chegar, e slashes largos perfurantes.',
+        ultName:'ROBÔ EVANGELION', ultDesc:'Vira um robô estilizado: velocidade, dashes protegidos com dano em área ainda maior e rastro de eletricidade no chão que dá dano em cadeia, e slashes largos perfurantes.',
         weaponType:'blades', icon:'gear', ultIcon:'ultRobot', hp:126, speed:260, dmgMul:1, crit:0.09, rate:0.84,
         color:'#2b2f38', dark:'#14171d', light:'#5c6678', accent:'#ff8a3d', trim:'#c9a35c',
         banner:'#23262e', hair:'#33200f', skin:'#f0c8a0', eye:'#2a160c', glasses:true }
@@ -3781,7 +3781,7 @@
       ultBlades:'<path d="M32 5l7 21-7 6-7-6zM57 45l-22 2-4-8 8-5zM7 45l15-17 9 3-2 9z"/><circle cx="32" cy="34" r="6" fill="#fff"/>',
       /* PÂMELLA: muleta com arco de energia / muletas de luz */
       crutch:'<path d="M18 8h24l-3 8H21z"/><path d="M27 16l-6 40h7l6-28 4 28h7l-9-40z"/><path d="M20 30h18" stroke="#fff" stroke-width="5"/><path d="M44 14c8 8 8 22 0 32" fill="none" stroke-width="5"/>',
-      ultCrutch:'<path d="M8 10h20l-2 7H10zM36 10h20l-2 7H38z"/><path d="M16 17l-5 39h7l4-27 3 27h7l-8-39zM44 17l-5 39h7l4-27 3 27h7l-8-39z"/><path d="M32 2l2.5 6L41 10l-6.5 2L32 18l-2.5-6L23 10l6.5-2z" fill="#fff"/>',
+      ultCrutch:'<path d="M32 6a26 26 0 1 1-18 44" fill="none" stroke-width="7"/><path d="M32 16a16 16 0 1 0 11 27" fill="none" stroke="#fff" stroke-width="6"/><circle cx="32" cy="32" r="5" fill="#fff"/><path d="M14 50l-4 10 12-3z"/>',
       /* JOEY: lata de energético genérica (sem marca) / garra abstrata */
       can:'<path d="M22 12h20l2 6v34l-4 6H24l-4-6V18z"/><ellipse cx="32" cy="11" rx="10" ry="4" fill="#fff"/><path d="M38 22c-5 6-8 12-9 20M46 24c-5 5-8 11-9 18M30 22c-4 6-6 12-7 19" stroke="#fff" stroke-width="4" fill="none"/>',
       ultClaw:'<path d="M14 6c10 14 12 30 8 48-8-14-11-30-8-48zM32 4c9 15 10 32 5 52C30 41 28 23 32 4zM50 6c7 15 7 31 1 48-6-15-7-31-1-48z"/>',
@@ -5114,7 +5114,7 @@
         mines: [], turrets: [], clones: [],
         texts: [], bolts: [], rings: [], meteors: [], slashes: [], beams: [],
         spawnT: 0.4, boss: null, shake: 0, hazards: [],
-        kickRings: [],
+        kickRings: [], vortexes: [], elecTrails: [],
         sanitizeT: 0,
         bannerT: 0, hudT: 0, autoTarget: null
       };
@@ -5123,11 +5123,10 @@
 
     var cam = { x: ARENA / 2, y: ARENA / 2 };
     var keys = {};
-    /* stickMove é o vetor-ALVO do dedo; stickSmooth é o vetor
-       realmente aplicado ao herói, suavizado a cada quadro pelo
-       tickFloatingStick (definido em bindFloatingStick). É essa
-       suavização que tira os trancos dos eventos de toque e faz a
-       parada deslizar por ~100ms em vez de travar de repente. */
+    /* stickMove é o vetor do dedo (0 a 100% conforme o arrasto,
+       direto e linear); stickSmooth é o vetor aplicado ao herói
+       e copia o dedo NA HORA, sem rampa de velocidade crescente
+       nem deslize ao soltar (pedido do Joey, 26/12/2026). */
     var stickMove = { x: 0, y: 0, active: false };
     var stickSmooth = { x: 0, y: 0 };
     var tickFloatingStick = null;
@@ -5141,6 +5140,7 @@
     function releaseFloatingStick() {
       stickPointerId = null;
       stickMove.x = 0; stickMove.y = 0; stickMove.active = false;
+      stickSmooth.x = 0; stickSmooth.y = 0; /* soltou: para na hora */
       var el = $('stickMove');
       if (el) {
         el.classList.remove('show');
@@ -5213,6 +5213,7 @@
         xp: base.xp, score: base.score,
         flash: 0, touchCd: 0, shootCd: rand(1.2, 2.6), orbCd: 0,
         slowT: 0, slowFactor: 0.62, frostCd: 0,
+        trappedT: 0, elecCd: 0,
         frozenT: 0, freezeImmuneT: 0, poisonSpreadCd: 0, acidStackCd: 0,
         burnT: 0, burnDps: 0, burnOwner: null, burnTick: 0,
         poisonT: 0, poisonDps: 0, poisonStacks: 0, poisonOwner: null, poisonTick: 0,
@@ -6056,7 +6057,6 @@
       return { lvl: 5, dmg: phaseMul, rate: 1, area: 1,
         speed: 1, size: 1, extra: 0 };
     }
-    function ultMarjoryBeams() { return 3; }
     /* ERIC transformado: o robô anda bem mais rápido que o humano
        (o dash dos slashes vem por cima, em updateUltimate).
        JOEY em SOBRECARGA também acelera um pouco: energético
@@ -6077,6 +6077,8 @@
     var KICK_RING_SPEED = 760;
     function spawnKickRing(x, y, pw, owner) {
       if (!G.kickRings) G.kickRings = [];
+      if (!G.vortexes) G.vortexes = [];
+      if (!G.elecTrails) G.elecTrails = [];
       G.kickRings.push({ x: x, y: y, r: 70, maxR: KICK_RING_MAXR,
         dmg: 54 * pw.dmg, owner: owner || null, hitSet: [],
         seed: Math.random() * Math.PI * 2 });
@@ -6131,6 +6133,177 @@
           saveHero(G._ctx); loadHero(prevCtx);
         }
         if (ring.r >= ring.maxR) G.kickRings.splice(i, 1);
+      }
+    }
+    /* ---------- Efeitos de ultimate no chão ----------
+       VÓRTEX ROXO da Pâmella e RASTRO ELÉTRICO do robô do Eric.
+       São entidades do mundo (não do herói): continuam valendo
+       mesmo depois que a ultimate de 10s acaba, cada um com o
+       próprio tempo — vórtex 5s no chão, rastro 2s por trecho.
+       O dano é o da ultimate (ultPower, sem powerups), guardado
+       no nascimento e creditado ao dono. No multiplayer viajam
+       no snapshot (vortexes/elecTrails) só para desenhar; quem
+       simula é sempre o anfitrião. */
+    var VORTEX_R = 150;       /* tamanho médio, pedido do Joey */
+    var VORTEX_LIFE = 5;      /* segundos no chão, por vórtex */
+    var ELEC_TRAIL_LIFE = 2;  /* segundos por trecho do rastro */
+    function spawnVortex(sx, sy, tx, ty, pw, owner) {
+      if (!G.vortexes) G.vortexes = [];
+      G.vortexes.push({ x: sx, y: sy, sx: sx, sy: sy,
+        tx: wrapPos(tx), ty: wrapPos(ty), r: VORTEX_R,
+        flying: true, flyT: 0.45, flyMax: 0.45,
+        t: VORTEX_LIFE, maxT: VORTEX_LIFE, tickT: 0.18,
+        dmg: 27 * pw.dmg, owner: owner || G._ctx,
+        seed: Math.random() * Math.PI * 2 });
+      if (G.vortexes.length > 14) G.vortexes.shift();
+    }
+    function spawnElecTrail(x, y, pw, owner) {
+      if (!G.elecTrails) G.elecTrails = [];
+      G.elecTrails.push({ x: wrapPos(x), y: wrapPos(y), r: 66,
+        t: ELEC_TRAIL_LIFE, maxT: ELEC_TRAIL_LIFE, tickT: 0,
+        dmg: 26 * pw.dmg, owner: owner || G._ctx,
+        seed: Math.random() * 1000 });
+      if (G.elecTrails.length > 90) G.elecTrails.shift();
+    }
+    /* Dano em cadeia do rastro: o choque salta do inimigo que
+       pisou para os vizinhos próximos (até 3 saltos, perdendo
+       força). elecCd impede o mesmo inimigo de tomar choque de
+       vários trechos sobrepostos no mesmo instante. */
+    function elecChainFrom(first, dmg, owner) {
+      var hit = [], from = first, cur = dmg;
+      for (var hop = 0; hop < 4 && from; hop++) {
+        if (from.elecCd > 0 || from.dead || from.hp <= 0) break;
+        from.elecCd = 0.38;
+        hit.push(from);
+        if (!from.boss) {
+          from.slowT = Math.max(from.slowT, 0.5);
+          from.slowFactor = Math.min(from.slowFactor || 1, 0.5);
+        }
+        burst(from.x, from.y - 10, '#9be8ff', 6, 190);
+        damageEnemy(from, cur, 0, 0, '#9be8ff');
+        var next = null, bestD2 = 250 * 250;
+        for (var i = 0; i < G.enemies.length; i++) {
+          var cand = G.enemies[i];
+          if (cand.dead || cand.hp <= 0 || cand.elecCd > 0 ||
+              hit.indexOf(cand) >= 0) continue;
+          var cd2 = dist2(from.x, from.y, cand.x, cand.y);
+          if (cd2 < bestD2) { bestD2 = cd2; next = cand; }
+        }
+        if (next) {
+          G.bolts.push({ x1: from.x, y1: from.y - 14,
+            x2: next.x, y2: next.y - 14, life: 0.2, color: '#9be8ff' });
+        }
+        from = next;
+        cur *= 0.72;
+      }
+    }
+    function updateGroundUltimates(dt) {
+      var i, j, e;
+      /* --- Vórtex roxos da Pâmella --- */
+      if (G.vortexes) {
+        for (i = G.vortexes.length - 1; i >= 0; i--) {
+          var v = G.vortexes[i];
+          if (v.flying) {
+            /* O golpe viaja da Pâmella até o ponto no chão */
+            v.flyT -= dt;
+            var fp = clamp(1 - v.flyT / v.flyMax, 0, 1);
+            v.x = wrapPos(v.sx + wd(v.tx - v.sx) * fp);
+            v.y = wrapPos(v.sy + wd(v.ty - v.sy) * fp);
+            if (v.flyT <= 0) {
+              v.flying = false;
+              v.x = v.tx; v.y = v.ty;
+              G.rings.push({ x: v.x, y: v.y, r: 20, maxR: v.r,
+                life: 0.4, color: '#b388ff' });
+              burst(v.x, v.y, '#b388ff', 18, 260);
+              AudioSys.noise(0.18, 0.16, 0, 900);
+            }
+            continue;
+          }
+          v.t -= dt;
+          if (v.t <= 0) { G.vortexes.splice(i, 1); continue; }
+          /* Tiros vermelhos que entram no vórtex são sugados */
+          for (j = G.ebullets.length - 1; j >= 0; j--) {
+            if (dist2(v.x, v.y, G.ebullets[j].x, G.ebullets[j].y) <
+                v.r * v.r) {
+              burst(G.ebullets[j].x, G.ebullets[j].y, '#b388ff', 3, 120);
+              G.ebullets.splice(j, 1);
+            }
+          }
+          /* Prende e gira os monstros (chefe NÃO é preso nem
+             puxado: nele o vórtex só tira dano) */
+          for (j = 0; j < G.enemies.length; j++) {
+            e = G.enemies[j];
+            if (e.dead || e.hp <= 0 || e.boss) continue;
+            var edx = wd(e.x - v.x), edy = wd(e.y - v.y);
+            var ed = Math.hypot(edx, edy) || 1;
+            if (ed < v.r + 48 + e.r * 0.4) {
+              var ang = Math.atan2(edy, edx) + dt * 3.6;
+              var wantR = ed > v.r
+                ? Math.max(v.r * 0.72, ed - 340 * dt)
+                : ed + (clamp(ed, 36, v.r * 0.66) - ed) *
+                    Math.min(1, dt * 2.4);
+              e.x = wrapPos(v.x + Math.cos(ang) * wantR);
+              e.y = wrapPos(v.y + Math.sin(ang) * wantR);
+              if (ed <= v.r + e.r * 0.4) {
+                e.trappedT = 0.16;
+                e.kx = 0; e.ky = 0;
+              }
+            }
+          }
+          /* Dano contínuo em quem está dentro (chefe incluído) */
+          v.tickT -= dt;
+          if (v.tickT <= 0) {
+            v.tickT = 0.5;
+            withHero(v.owner || G.localHero, function () {
+              G._ultDamage = true; G._dotDamage = true;
+              try {
+                for (var vi = G.enemies.length - 1; vi >= 0; vi--) {
+                  var ve = G.enemies[vi];
+                  if (ve.dead || ve.hp <= 0) continue;
+                  if (dist2(v.x, v.y, ve.x, ve.y) <
+                      (v.r + ve.r * 0.4) * (v.r + ve.r * 0.4)) {
+                    burst(ve.x, ve.y - 8, '#c9a8ff', 3, 140);
+                    damageEnemy(ve, v.dmg, 0, 0, '#c9a8ff');
+                  }
+                }
+                for (var vc = G.crates.length - 1; vc >= 0; vc--) {
+                  if (dist2(v.x, v.y, G.crates[vc].x, G.crates[vc].y) <
+                      (v.r + G.crates[vc].r) * (v.r + G.crates[vc].r)) {
+                    damageCrate(G.crates[vc], v.dmg);
+                  }
+                }
+              } finally { G._ultDamage = false; G._dotDamage = false; }
+            });
+          }
+        }
+      }
+      /* --- Rastro de eletricidade do dash do robô --- */
+      if (G.elecTrails) {
+        for (i = G.elecTrails.length - 1; i >= 0; i--) {
+          var tr = G.elecTrails[i];
+          tr.t -= dt;
+          if (tr.t <= 0) { G.elecTrails.splice(i, 1); continue; }
+          tr.tickT -= dt;
+          if (tr.tickT > 0) continue;
+          tr.tickT = 0.32;
+          var stepped = null;
+          for (j = 0; j < G.enemies.length; j++) {
+            e = G.enemies[j];
+            if (e.dead || e.hp <= 0 || e.elecCd > 0) continue;
+            if (dist2(tr.x, tr.y, e.x, e.y) <
+                (tr.r + e.r * 0.5) * (tr.r + e.r * 0.5)) {
+              stepped = e; break;
+            }
+          }
+          if (stepped) {
+            withHero(tr.owner || G.localHero, function () {
+              G._ultDamage = true; G._dotDamage = true;
+              try { elecChainFrom(stepped, tr.dmg, tr.owner); }
+              finally { G._ultDamage = false; G._dotDamage = false; }
+            });
+            AudioSys.noise(0.08, 0.10, 0, 9000);
+          }
+        }
       }
     }
     function gainUlt(v) {
@@ -6192,81 +6365,52 @@
       var pw = ultPower();
       u.pulses++;
       if (u.type === 'blaster') {
-        /* PÂMELLA — ARCO GUIADO DAS MULETAS (refeita 20/12/2026):
-           nada de órbita. A cada pulso, três arcos de luz saem
-           dela mirando inimigos diferentes e ricocheteiam GUIADOS
-           entre os próximos, preferindo os marcados (marca
-           consumida = +35%). A cada 3 pulsos, um corte em X
-           atravessa a área limpando inimigos e projéteis.
-           Limpeza forte sem overpower: dano cai a cada ricochete.
-           Força própria, sem powerups, 10s automática. */
-        var ultTargets = [];
-        var sortedNear = G.enemies.filter(function (e2) {
-          return !e2.dead && e2.hp > 0 &&
-            dist2(p.x, p.y, e2.x, e2.y) < 900 * 900;
-        }).sort(function (a2, b2) {
-          return dist2(p.x, p.y, a2.x, a2.y) - dist2(p.x, p.y, b2.x, b2.y);
-        });
-        for (var ti = 0; ti < sortedNear.length && ultTargets.length < 3; ti++) {
-          var candT = sortedNear[ti];
-          var farEnough = ultTargets.every(function (ot) {
-            return dist2(candT.x, candT.y, ot.x, ot.y) > 150 * 150;
-          });
-          if (farEnough) ultTargets.push(candT);
-        }
-        if (!ultTargets.length) {
-          var crateT = nearestCrate(p.x, p.y, 900);
-          if (crateT) ultTargets.push(crateT);
-        }
-        var arcAngles = ultTargets.length
-          ? ultTargets.map(function (t2) {
-              return Math.atan2(wd(t2.y - p.y), wd(t2.x - p.x));
-            })
-          : [p.aim - 0.4, p.aim, p.aim + 0.4];
-        arcAngles.forEach(function (aa, ai) {
-          G.bullets.push({
-            x: p.x + Math.cos(aa) * 26, y: p.y + Math.sin(aa) * 26,
-            vx: Math.cos(aa) * 830, vy: Math.sin(aa) * 830,
-            r: 11, dmg: 40 * pw.dmg, pierce: 0, life: 1.7,
-            guidedRicochet: 5, markHit: true,
-            kind: 'crutch',
-            color: ai % 2 ? '#ffd166' : '#4fb3ad', hitSet: [] });
-        });
-        if (u.pulses % 3 === 0) {
-          /* Corte em X: duas faixas diagonais pela área. */
-          [p.aim - 0.78, p.aim + 0.78].forEach(function (xa) {
-            G.slashes.push({ x: p.x, y: p.y, a: xa, r: 430,
-              life: 0.34, color: '#ffd166', full: false });
-            G.slashes.push({ x: p.x, y: p.y, a: xa + Math.PI, r: 430,
-              life: 0.34, color: '#8fe3dc', full: false });
-            var cosX = Math.cos(xa), sinX = Math.sin(xa);
-            for (var xi = G.enemies.length - 1; xi >= 0; xi--) {
-              var xe = G.enemies[xi];
-              if (xe.dead || xe.hp <= 0) continue;
-              var xdx = wd(xe.x - p.x), xdy = wd(xe.y - p.y);
-              var along = xdx * cosX + xdy * sinX;
-              var sideD = Math.abs(-xdx * sinX + xdy * cosX);
-              if (Math.abs(along) < 470 && sideD < 66 + xe.r) {
-                damageEnemy(xe, 46 * pw.dmg,
-                  cosX * (along >= 0 ? 380 : -380),
-                  sinX * (along >= 0 ? 380 : -380), '#ffd166');
-              }
+        /* PÂMELLA — VÓRTICES ROXOS (26/12/2026, pedido do Joey):
+           a cada pulso ela ATIRA um golpe de vórtex roxo num
+           grupo de inimigos; o vórtex pousa no chão, dura 5
+           segundos, PRENDE os monstros girando dentro dele e
+           tira dano contínuo de quem está preso. Tamanho médio
+           (raio 150). O CHEFE não é preso nem puxado — nele o
+           vórtex só tira o dano. Tiros vermelhos que entram no
+           vórtex são sugados. Força própria, sem powerups. */
+        var vTarget = null, vBestScore = -1;
+        for (i = 0; i < G.enemies.length; i++) {
+          var vcand = G.enemies[i];
+          if (vcand.dead || vcand.hp <= 0) continue;
+          if (dist2(p.x, p.y, vcand.x, vcand.y) > 880 * 880) continue;
+          /* Não empilha vórtex onde já tem um girando */
+          var covered = false;
+          for (var vj = 0; vj < (G.vortexes || []).length; vj++) {
+            var vv = G.vortexes[vj];
+            var vpx = vv.flying ? vv.tx : vv.x;
+            var vpy = vv.flying ? vv.ty : vv.y;
+            if (dist2(vcand.x, vcand.y, vpx, vpy) < 230 * 230) {
+              covered = true; break;
             }
-            for (var xbi = G.ebullets.length - 1; xbi >= 0; xbi--) {
-              var xb = G.ebullets[xbi];
-              var xbdx = wd(xb.x - p.x), xbdy = wd(xb.y - p.y);
-              var xAlong = xbdx * cosX + xbdy * sinX;
-              var xSide = Math.abs(-xbdx * sinX + xbdy * cosX);
-              if (Math.abs(xAlong) < 470 && xSide < 80) {
-                burst(xb.x, xb.y, '#ffd166', 3, 120);
-                G.ebullets.splice(xbi, 1);
-              }
-            }
-          });
-          G.shake = Math.max(G.shake, 5);
+          }
+          if (covered) continue;
+          var density = vcand.boss ? 6 : 0;
+          for (var vk = 0; vk < G.enemies.length; vk++) {
+            var vother = G.enemies[vk];
+            if (vother.dead || vother.hp <= 0) continue;
+            if (dist2(vcand.x, vcand.y, vother.x, vother.y) <
+                VORTEX_R * VORTEX_R) density++;
+          }
+          if (density > vBestScore) { vBestScore = density; vTarget = vcand; }
         }
-        burst(p.x, p.y - 18, '#8fe3dc', 5, 200);
-        AudioSys.shoot('bolt');
+        if (!vTarget) vTarget = nearestCrate(p.x, p.y, 880);
+        var vTx, vTy;
+        if (vTarget) {
+          vTx = vTarget.x; vTy = vTarget.y;
+          p.face = wd(vTx - p.x) >= 0 ? 1 : -1;
+        } else {
+          vTx = p.x + Math.cos(p.aim) * 340;
+          vTy = p.y + Math.sin(p.aim) * 340;
+        }
+        spawnVortex(p.x, p.y - 18, vTx, vTy, pw, G._ctx);
+        burst(p.x, p.y - 18, '#b388ff', 8, 220);
+        AudioSys.noise(0.14, 0.15, 0, 1400);
+        AudioSys.tone(520, 0.22, 'sine', 0.10, 0, 180);
       } else if (u.type === 'shotgun') {
         /* JOEY — SOBRECARGA DE ENERGÉTICO (20/12/2026, no lugar
            da chuva ácida e do rastro de veneno, que não funcionava
@@ -6372,35 +6516,51 @@
         }
         AudioSys.noise(0.12, 0.15, 0, 6500);
       } else if (u.type === 'sniper') {
-        /* MARJORY — TREINO EXTREMO (reforçado para o late game):
-           feixe largo que persegue a horda; com a arma principal
-           no nível 3 abre o 2º feixe e no nível 5, o 3º. */
-        var beams = ultMarjoryBeams();
-        var offsets = beams === 3 ? [0, -0.26, 0.26]
-          : (beams === 2 ? [-0.14, 0.14] : [0]);
-        var beamDmg = 80 * pw.dmg;
-        var beamHalf = 62;
-        for (var bj = 0; bj < offsets.length; bj++) {
-          var ba = u.angle + offsets[bj];
-          var cosA = Math.cos(ba), sinA = Math.sin(ba);
-          for (i = G.enemies.length - 1; i >= 0; i--) {
-            var se = G.enemies[i];
-            var t = clamp((wd(se.x - p.x)) * cosA + (wd(se.y - p.y)) * sinA, 0, 1250);
-            var px = p.x + cosA * t, py = p.y + sinA * t;
-            if (dist2(px, py, se.x, se.y) < (beamHalf + se.r) * (beamHalf + se.r)) {
-              damageEnemy(se, beamDmg, cosA * 260, sinA * 260, '#ffffff');
-            }
+        /* MARJORY — KETTLEBELL COLOSSAL (26/12/2026): os três
+           feixes varriam a tela inteira e limpavam a horda
+           sozinhos. Agora o dano é o MESMO por segundo, mas
+           concentrado: a cada 3 pulsos (0,9s) um kettlebell
+           GIGANTE cai bem em cima do inimigo mais forte (chefe
+           primeiro, depois elite, depois quem tem mais vida),
+           com 270 de dano de impacto num raio de 190 — é
+           80 x 3 pulsos, mais um respiro pelo tempo de queda.
+           Limpa um ponto, não a tela: quem está longe nem sente.
+           Força própria, sem powerups. */
+        if (u.pulses % 3 !== 1) {
+          /* Carregando o próximo arremesso acima da cabeça */
+          burst(p.x, p.y - 74, '#39d0d8', 2, 90);
+        } else {
+          var kTarget = null, kBestScore = -1;
+          for (i = 0; i < G.enemies.length; i++) {
+            var kcand = G.enemies[i];
+            if (kcand.dead || kcand.hp <= 0) continue;
+            var kd2 = dist2(p.x, p.y, kcand.x, kcand.y);
+            if (kd2 > 1080 * 1080) continue;
+            var kScore = (kcand.boss ? 1e12 : 0) +
+              (kcand.elite ? 1e9 : 0) + kcand.maxHp * 1000 -
+              Math.sqrt(kd2);
+            if (kScore > kBestScore) { kBestScore = kScore; kTarget = kcand; }
           }
-          for (i = G.crates.length - 1; i >= 0; i--) {
-            var scr = G.crates[i];
-            var st = clamp((wd(scr.x - p.x)) * cosA + (wd(scr.y - p.y)) * sinA, 0, 1250);
-            var spx = p.x + cosA * st, spy = p.y + sinA * st;
-            if (dist2(spx, spy, scr.x, scr.y) < (beamHalf + scr.r) * (beamHalf + scr.r)) {
-              damageCrate(scr, beamDmg);
-            }
+          if (!kTarget) kTarget = nearestCrate(p.x, p.y, 1080);
+          var kTx, kTy;
+          if (kTarget) {
+            /* Mira um pouco à frente de quem está andando */
+            kTx = kTarget.x + (kTarget.vx || 0) * 0.42;
+            kTy = kTarget.y + (kTarget.vy || 0) * 0.42;
+            u.angle = Math.atan2(wd(kTy - p.y), wd(kTx - p.x));
+            p.face = wd(kTx - p.x) >= 0 ? 1 : -1;
+          } else {
+            kTx = p.x + Math.cos(p.aim) * 430;
+            kTy = p.y + Math.sin(p.aim) * 430;
           }
+          G.meteors.push({ x: wrapPos(kTx), y: wrapPos(kTy),
+            t: 0.62, maxT: 0.62, dmg: 270 * pw.dmg, r: 190,
+            kettle: true });
+          floatText(p.x, p.y - 86, 'KETTLEBELL COLOSSAL!', '#39d0d8', true);
+          burst(p.x, p.y - 60, '#d96aa8', 10, 240);
+          AudioSys.noise(0.16, 0.18, 0, 2400);
+          AudioSys.tone(300, 0.3, 'sawtooth', 0.09, 0, 90);
         }
-        burst(p.x + Math.cos(u.angle) * 46, p.y + Math.sin(u.angle) * 46, '#8fc3d8', 3, 160);
       } else if (u.type === 'plasma') {
         /* STELLA — CHUVA DE BRINQUEDOS (20/12/2026): bombardeio
            MIRADO — os brinquedos caem do céu bem em cima dos
@@ -6501,12 +6661,18 @@
              respiro termina antes do próximo dash, para o robô
              não ficar invulnerável a ultimate inteira. */
           u.dashGraceT = 0.45;
+          /* Rastro de eletricidade: nasce no ponto de partida
+             e vai sendo deixado pelo caminho do dash (trechos
+             a cada ~34px, em updateUltimate), cada trecho
+             2 segundos no chão dando dano em cadeia. */
+          u.trailX = p.x; u.trailY = p.y;
+          spawnElecTrail(p.x, p.y, pw, G._ctx);
           p.invuln = Math.max(p.invuln, 0.45);
           p.face = Math.cos(dashA) >= 0 ? 1 : -1;
-          G.slashes.push({ x: p.x, y: p.y, a: dashA, r: 235,
+          G.slashes.push({ x: p.x, y: p.y, a: dashA, r: 290,
             life: 0.30, color: '#b388ff', full: false });
           G.slashes.push({ x: destX, y: destY,
-            a: dashA + u.slashSide * 0.55, r: 265,
+            a: dashA + u.slashSide * 0.55, r: 335,
             life: 0.34, color: '#ff8a3d', full: false });
           burst(p.x, p.y, '#b388ff', 12, 260);
           burst(destX, destY, '#ff8a3d', 14, 300);
@@ -6519,13 +6685,13 @@
             var nearX = p.x + segX * projT, nearY = p.y + segY * projT;
             var cutD = Math.hypot(wd(de.x - nearX), wd(de.y - nearY));
             var endD = Math.hypot(wd(de.x - destX), wd(de.y - destY));
-            if (cutD < 158 + de.r || endD < 215 + de.r) {
+            if (cutD < 205 + de.r || endD < 275 + de.r) {
               var pushA = Math.atan2(wd(de.y - nearY), wd(de.x - nearX));
               if (!de.boss) {
                 de.slowT = Math.max(de.slowT, 0.45);
                 de.slowFactor = Math.min(de.slowFactor || 1, 0.55);
               }
-              damageEnemy(de, 72 * pw.dmg,
+              damageEnemy(de, 92 * pw.dmg,
                 Math.cos(pushA) * 620, Math.sin(pushA) * 620, '#d8c8ff');
             }
           }
@@ -6535,10 +6701,10 @@
               ? clamp(((wd(dcr.x - p.x)) * segX + (wd(dcr.y - p.y)) * segY) / segLen2, 0, 1)
               : 0;
             if (dist2(p.x + segX * crProjT, p.y + segY * crProjT,
-                dcr.x, dcr.y) < (175 + dcr.r) * (175 + dcr.r) ||
+                dcr.x, dcr.y) < (225 + dcr.r) * (225 + dcr.r) ||
                 dist2(destX, destY, dcr.x, dcr.y) <
-                  (215 + dcr.r) * (215 + dcr.r)) {
-              damageCrate(dcr, 72 * pw.dmg);
+                  (275 + dcr.r) * (275 + dcr.r)) {
+              damageCrate(dcr, 92 * pw.dmg);
             }
           }
           /* EMPURRÃO DO DASH: ao chegar, o robô solta uma onda
@@ -6549,7 +6715,7 @@
              ele não ficar cercado pelo ataque curto. Chefes
              levam o dano (reduzido, como em toda ultimate) e só
              um empurrão pequeno; elites são empurrados menos. */
-          var pushR = 350;
+          var pushR = 440;
           G.rings.push({ x: destX, y: destY, r: 26,
             maxR: pushR, life: 0.46, color: '#ff8a3d' });
           G.rings.push({ x: destX, y: destY, r: 14,
@@ -6572,7 +6738,7 @@
             }
             var pushKnock = 1150 * (0.55 + 0.45 * pushFall) *
               (pe.elite ? 0.6 : 1);
-            damageEnemy(pe, 32 * pw.dmg * (0.65 + 0.35 * pushFall),
+            damageEnemy(pe, 46 * pw.dmg * (0.65 + 0.35 * pushFall),
               Math.cos(pushA2) * pushKnock,
               Math.sin(pushA2) * pushKnock, '#ffb03d');
           }
@@ -6580,7 +6746,7 @@
             var pcr = G.crates[i];
             if (dist2(destX, destY, pcr.x, pcr.y) <
                 (pushR + pcr.r) * (pushR + pcr.r)) {
-              damageCrate(pcr, 32 * pw.dmg);
+              damageCrate(pcr, 46 * pw.dmg);
             }
           }
           G.shake = Math.max(G.shake, 5);
@@ -6600,8 +6766,8 @@
             G.bullets.push({
               x: p.x + Math.cos(sa) * 42, y: p.y + Math.sin(sa) * 42,
               vx: Math.cos(sa) * 960, vy: Math.sin(sa) * 960,
-              r: 30, dmg: 68 * pw.dmg, pierce: 999, life: 0.92,
-              kind: 'evSlash', splash: 138,
+              r: 36, dmg: 84 * pw.dmg, pierce: 999, life: 0.92,
+              kind: 'evSlash', splash: 190,
               color: idx === 1 ? '#ff8a3d' : '#b388ff',
               hitSet: [], splashSet: [] });
           });
@@ -6612,7 +6778,7 @@
         }
       }
     }
-    var ULT_TICK = { blaster: 0.42, shotgun: 0.40, katana: 0.46,
+    var ULT_TICK = { blaster: 0.63, shotgun: 0.40, katana: 0.46,
       sniper: 0.30, plasma: 0.58, blades: 0.27 };
     function updateUltimate(dt) {
       var u = G.ultActive;
@@ -6632,6 +6798,20 @@
           p.y = wrapPos(p.y + (u.dashVy || 0) * dashStep);
           p.moving = true;
           p.walkT += dt * 18;
+          /* Deixa o rastro elétrico pelo caminho: um trecho a
+             cada ~34px percorridos, interpolado para o dash
+             rápido não deixar buraco no rastro. */
+          var trailPw = ultPower();
+          var tdx = wd(p.x - (u.trailX !== undefined ? u.trailX : p.x));
+          var tdy = wd(p.y - (u.trailY !== undefined ? u.trailY : p.y));
+          var tdist = Math.hypot(tdx, tdy);
+          while (tdist >= 34) {
+            u.trailX = wrapPos(u.trailX + (tdx / tdist) * 34);
+            u.trailY = wrapPos(u.trailY + (tdy / tdist) * 34);
+            spawnElecTrail(u.trailX, u.trailY, trailPw, G._ctx);
+            tdx = wd(p.x - u.trailX); tdy = wd(p.y - u.trailY);
+            tdist = Math.hypot(tdx, tdy);
+          }
           if (fxLevel < 2 && G.particles.length < (IS_COARSE ? 110 : 200)) {
             G.particles.push({
               x: p.x + rand(-18, 18), y: p.y + rand(-8, 26),
@@ -6642,33 +6822,12 @@
           }
         }
       }
-      if (u.type === 'sniper') {
-        /* Os feixes giram atrás do alvo mais próximo (inimigo ou
-           baú), rápido o bastante para não perder a horda. */
-        var target = nearestAutoTarget(p.x, p.y, 1100);
-        var want = target ? Math.atan2(wd(target.y - p.y), wd(target.x - p.x)) : p.aim;
-        var diff = want - u.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        u.angle += clamp(diff, -3.4 * dt, 3.4 * dt);
-      }
       if (u.type === 'katana') {
         /* Perto dela, o giro apaga projéteis inimigos; longe, quem
            apaga é a frente dos anéis de chute (updateKickRings). */
         for (var ebi3 = G.ebullets.length - 1; ebi3 >= 0; ebi3--) {
           if (dist2(p.x, p.y, G.ebullets[ebi3].x, G.ebullets[ebi3].y) <
               300 * 300) G.ebullets.splice(ebi3, 1);
-        }
-      }
-      if (u.type === 'blaster') {
-        /* Ultimate da Pâmella apaga projéteis colados nela;
-           o corte em X limpa os das faixas diagonais. */
-        for (var ebi4 = G.ebullets.length - 1; ebi4 >= 0; ebi4--) {
-          if (dist2(p.x, p.y, G.ebullets[ebi4].x, G.ebullets[ebi4].y) <
-              170 * 170) {
-            burst(G.ebullets[ebi4].x, G.ebullets[ebi4].y, '#8fe3dc', 3, 120);
-            G.ebullets.splice(ebi4, 1);
-          }
         }
       }
       u.tickT -= dt;
@@ -7072,11 +7231,8 @@
       if (maxed) {
         G.rings.push({ x: p.x, y: p.y, r: 10, maxR: radius * 0.62,
           life: 0.3, color: '#8fc3d8' });
-        /* O terremoto puxa todas as cristais de energia da área */
-        G.gems.forEach(function (g) {
-          if (g.kind === 'xp' &&
-              dist2(p.x, p.y, g.x, g.y) < radius * radius) g.magnetized = true;
-        });
+        /* Cristal só voa com a runa do baú: a onda não puxa mais
+           os cristais da área (pedido do Joey, 26/12/2026). */
       }
       for (var i = G.enemies.length - 1; i >= 0; i--) {
         var e = G.enemies[i];
@@ -8761,7 +8917,7 @@
 
         /* --- Movimento --- */
         var mlen = Math.hypot(mx, my);
-        p.moving = mlen > 0.12;
+        p.moving = mlen > 0.03;
         if (p.moving) {
           var sp = p.speed * ultSpeedMulFor(G.charId, G.ultActive) *
             (G.secondWindT > 0 ? 1.38 : 1) * Math.min(1, mlen);
@@ -8997,8 +9153,7 @@
       if (keys['arrowright'] || keys['d']) mx += 1;
       if (keys['arrowup'] || keys['w']) my -= 1;
       if (keys['arrowdown'] || keys['s']) my += 1;
-      /* Vetor suavizado (não o alvo cru do dedo): inclui o breve
-         deslize da parada depois de soltar, até zerar sozinho. */
+      /* Vetor direto do dedo, de 0 a 100% do arrasto. */
       mx += stickSmooth.x; my += stickSmooth.y;
       return { x: mx, y: my };
     }
@@ -9076,15 +9231,10 @@
         }
         if (h === G.localHero) updateHero(h, dt, localVec.x, localVec.y);
         else {
-          /* Vetor do parceiro suavizado: chega a 30 Hz pela rede,
-             mas o boneco acelera/desacelera sem trancos. */
-          var ik = 1 - Math.exp(-dt * 45);
-          h.input.x += ((h._inputTx || 0) - h.input.x) * ik;
-          h.input.y += ((h._inputTy || 0) - h.input.y) * ik;
-          if (!h._inputTx && !h._inputTy &&
-              Math.abs(h.input.x) < 0.02 && Math.abs(h.input.y) < 0.02) {
-            h.input.x = 0; h.input.y = 0;
-          }
+          /* Vetor do parceiro direto, igual ao local: de 0 a
+             100% do arrasto dele, sem rampa de aceleração. */
+          h.input.x = h._inputTx || 0;
+          h.input.y = h._inputTy || 0;
           updateHero(h, dt, h.input.x, h.input.y);
         }
       });
@@ -9100,8 +9250,24 @@
           withHero(owner, function () {
             G._ultDamage = !!met.ult;
             try {
+              if (met.kettle) {
+                /* Impacto do kettlebell colossal: treme a tela e
+                   deixa quem sobreviveu cambaleando um instante */
+                G.shake = Math.max(G.shake, 10);
+                G.rings.push({ x: met.x, y: met.y, r: 24,
+                  maxR: met.r * 1.25, life: 0.5, color: '#39d0d8' });
+                for (var ksi = 0; ksi < G.enemies.length; ksi++) {
+                  var kse = G.enemies[ksi];
+                  if (!kse.boss && !kse.dead &&
+                      dist2(met.x, met.y, kse.x, kse.y) <
+                        (met.r + kse.r) * (met.r + kse.r)) {
+                    kse.slowT = Math.max(kse.slowT, 0.7);
+                    kse.slowFactor = Math.min(kse.slowFactor || 1, 0.45);
+                  }
+                }
+              }
               explodeAt(met.x, met.y, met.r, met.dmg, false,
-                met.toy ? '#ff8fb8' : null);
+                met.kettle ? '#39d0d8' : (met.toy ? '#ff8fb8' : null));
             } finally { G._ultDamage = false; }
           });
         }
@@ -9135,6 +9301,9 @@
       updateCrates(dt);
       updateHazards(dt);
       updateKickRings(dt);
+      /* Vórtex e rastro elétrico antes da horda andar: quem
+         está preso no vórtex já entra no updateEnemies parado */
+      updateGroundUltimates(dt);
       updateEnemies(dt);
       if (G.mode !== 'playing') return;
       updateBullets(dt);
@@ -9177,9 +9346,15 @@
         if (e.frozenT > 0) e.frozenT -= dt;
         if (e.freezeImmuneT > 0) e.freezeImmuneT -= dt;
         if (e.poisonSpreadCd > 0) e.poisonSpreadCd -= dt;
+        if (e.trappedT > 0) e.trappedT -= dt;
+        if (e.elecCd > 0) e.elecCd -= dt;
         if (e.markT > 0) e.markT -= dt;
         if (e.acidStackCd > 0) e.acidStackCd -= dt;
         var frozen = e.frozenT > 0;
+        /* Preso no vórtex roxo da Pâmella (chefe nunca): não
+           anda, não atira, não explode e não encosta — só gira
+           dentro do vórtex levando dano até ele acabar. */
+        var trapped = e.trappedT > 0 && !e.boss;
         /* Queimadura e veneno: dano contínuo creditado ao dono */
         if (e.burnT > 0) {
           e.burnT -= dt; e.burnTick -= dt;
@@ -9220,8 +9395,8 @@
            chefe até alguém voltar para a batalha. */
         var targetHero = nearestHero(e.x, e.y);
         if (!targetHero) {
-          e.vx = frozen ? 0 : e.kx;
-          e.vy = frozen ? 0 : e.ky;
+          e.vx = (frozen || trapped) ? 0 : e.kx;
+          e.vy = (frozen || trapped) ? 0 : e.ky;
           e.x += e.vx * dt;
           e.y += e.vy * dt;
           e.kx *= Math.pow(0.0018, dt);
@@ -9252,7 +9427,7 @@
             if (e.dead) { G.enemies.splice(i, 1); continue; }
           }
         }
-        var speedMul = frozen ? 0 : (e.slowT > 0
+        var speedMul = (frozen || trapped) ? 0 : (e.slowT > 0
           ? Math.min(e.slowFactor || 0.62,
               Math.max(0.42, 1 - (0.24 + frostLvl * 0.07))) : 1);
         /* Veneno: lento e longo — também reduz a velocidade. */
@@ -9263,6 +9438,8 @@
 
         if (frozen) {
           /* bloco de gelo: sem movimento próprio nem ações */
+        } else if (trapped) {
+          /* preso no vórtex: sem movimento próprio nem ações */
         } else if (e.type === 'bat') {
           var sway = Math.sin(e.wob * 1.7) * 70;
           vx += (-dy / d) * sway; vy += (dx / d) * sway;
@@ -9360,7 +9537,7 @@
         }
 
         e.vx = vx + e.kx; e.vy = vy + e.ky;
-        if (frozen) { e.vx = 0; e.vy = 0; }
+        if (frozen || trapped) { e.vx = 0; e.vy = 0; }
         e.x += e.vx * dt;
         e.y += e.vy * dt;
         e.kx *= Math.pow(0.0018, dt); e.ky *= Math.pow(0.0018, dt);
@@ -9368,7 +9545,7 @@
         e.y = wrapPos(e.y);
 
         /* Contato com o herói perseguido */
-        if (!frozen && !targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
+        if (!frozen && !trapped && !targetHero.dead && d < e.r + p.r - 4 && e.touchCd <= 0) {
           /* Encostado na horda, o dano de contato volta cada vez
              mais rápido depois da fase 20. */
           e.touchCd = Math.max(0.34, 0.75 - Math.max(0, G.phase - 12) * 0.008 -
@@ -9411,11 +9588,11 @@
               var dd = ddx * ddx + ddy * ddy;
               if (dd > 0.01 && dd < sepR * sepR) {
                 var dist = Math.sqrt(dd), push = (sepR - dist) / dist * 0.32;
-                if (!a.boss && !(a.frozenT > 0)) {
+                if (!a.boss && !(a.frozenT > 0) && !(a.trappedT > 0)) {
                   a.x = wrapPos(a.x - ddx * push);
                   a.y = wrapPos(a.y - ddy * push);
                 }
-                if (!b.boss && !(b.frozenT > 0)) {
+                if (!b.boss && !(b.frozenT > 0) && !(b.trappedT > 0)) {
                   b.x = wrapPos(b.x + ddx * push);
                   b.y = wrapPos(b.y + ddy * push);
                 }
@@ -9485,20 +9662,20 @@
         var e = G.enemies[i];
         if (e === exclude || e.dead || e.hp <= 0) continue;
         if (b.splashSet.indexOf(e) >= 0) continue;
-        var rr2 = (b.splash || 138) + e.r;
+        var rr2 = (b.splash || 190) + e.r;
         var d2 = dist2(b.x, b.y, e.x, e.y);
         if (d2 < rr2 * rr2) near.push({ e: e, d2: d2 });
       }
       near.sort(function (x, y) { return x.d2 - y.d2; });
-      for (var j = 0; j < Math.min(10, near.length); j++) {
+      for (var j = 0; j < Math.min(14, near.length); j++) {
         var t = near[j].e;
         b.splashSet.push(t);
         var d = Math.hypot(wd(t.x - b.x), wd(t.y - b.y)) || 1;
-        damageEnemy(t, b.dmg * 0.50,
+        damageEnemy(t, b.dmg * 0.65,
           ((wd(t.x - b.x)) / d) * 420, ((wd(t.y - b.y)) / d) * 420, '#d8c8ff');
       }
       if (near.length) {
-        G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 138,
+        G.rings.push({ x: b.x, y: b.y, r: 12, maxR: b.splash || 190,
           life: 0.28, color: '#b388ff' });
       }
     }
@@ -9970,50 +10147,56 @@
       }
     }
 
-    function mergeXpGems() {
-      /* As cristais verdes nunca somem com o tempo; se acumularem
-         demais longe do jogador, as vizinhas se fundem em cristais
-         de valor ate 3 (mesmo XP e mesmo ultimate no total), para a
-         atualizacao nao pesar no celular. */
+    function mergeXpGems(cell, chunk) {
+      /* Cristal NUNCA some, NUNCA voa sozinho e NUNCA é coletado
+         sem o herói passar por ele (ou sem a runa do baú). Se
+         acumular demais no chão, os vizinhos se fundem num
+         cristal maior PARADO no lugar onde um deles já estava —
+         mesmo XP e mesma carga de ultimate no total — só para a
+         atualização não pesar no celular. Nada de posição
+         aleatória a cada fusão: era isso que fazia os cristais
+         tremerem no chão nas fases altas (26/12/2026). */
       var buckets = {}, kept = [];
       G.gems.forEach(function (g) {
         if (g.kind !== 'xp') { kept.push(g); return; }
-        var key = Math.floor(g.x / 340) + ':' + Math.floor(g.y / 340) +
-          ':' + (g.magnetHero ? G.heroes.indexOf(g.magnetHero) : -1);
+        var key = Math.floor(g.x / cell) + ':' + Math.floor(g.y / cell) +
+          ':' + (g.magnetHero ? G.heroes.indexOf(g.magnetHero) : -1) +
+          ':' + (g.magnetized ? 1 : 0);
         if (!buckets[key]) buckets[key] = { x: g.x, y: g.y, value: 0,
-          magnetized: false, magnetHero: g.magnetHero || null };
+          ultValue: 0, t: g.t || 0,
+          magnetized: !!g.magnetized, magnetHero: g.magnetHero || null };
         buckets[key].value += g.value;
-        if (g.magnetized) buckets[key].magnetized = true;
+        buckets[key].ultValue += (g.ultValue !== undefined
+          ? g.ultValue : Math.min(g.value, 3));
       });
       Object.keys(buckets).forEach(function (key) {
-        var b = buckets[key], left = b.value;
+        var b = buckets[key], left = b.value, ultLeft = b.ultValue;
         while (left > 0) {
-          var v = Math.min(IS_COARSE ? 10 : 5, left); left -= v;
-          kept.push({ x: b.x + rand(-14, 14), y: b.y + rand(-14, 14),
-            vx: 0, vy: 0, value: v, kind: 'xp', t: Math.random() * 6, age: 0,
+          var v = Math.min(chunk, left); left -= v;
+          var uv = left > 0 ? ultLeft * (v / (v + left)) : ultLeft;
+          ultLeft -= uv;
+          kept.push({ x: b.x, y: b.y,
+            vx: 0, vy: 0, value: v, ultValue: uv, kind: 'xp',
+            t: b.t, age: 0,
             magnetized: b.magnetized, magnetHero: b.magnetHero });
         }
       });
       G.gems = kept;
     }
     function updateGems(dt) {
+      /* Quantidade NÃO coleta cristal: sem runa do baú, cristal
+         fica no chão até o herói passar por ele, mesmo com o
+         chão lotado. O teto abaixo só funde vizinhos em cristais
+         maiores parados no lugar (mergeXpGems), com respiro
+         entre fusões para nada tremer nem re-fundir a cada quadro. */
       var gemLimit = IS_COARSE ? 180 : 320;
-      if (G.gems.length > gemLimit) {
-        mergeXpGems();
-        if (G.gems.length > gemLimit + 20) {
-          /* Ainda demais: os cristais mais longe voam para o herói
-             (nada de XP/ultimate se perde) e a lista encolhe. */
-          var lp2 = G.localHero.player;
-          var far = G.gems.filter(function (g) {
-            return g.kind === 'xp' && !g.magnetized;
-          }).sort(function (a, b) {
-            return dist2(b.x, b.y, lp2.x, lp2.y) -
-              dist2(a.x, a.y, lp2.x, lp2.y);
-          });
-          for (var fi2 = 0; fi2 < Math.min(far.length, 90); fi2++) {
-            far[fi2].magnetized = true;
-          }
-        }
+      G.gemMergeT = (G.gemMergeT || 0) - dt;
+      if (G.gems.length > gemLimit && G.gemMergeT <= 0) {
+        G.gemMergeT = 0.6;
+        mergeXpGems(340, 25);
+        if (G.gems.length > gemLimit) mergeXpGems(680, 100);
+        if (G.gems.length > gemLimit) mergeXpGems(1360, 400);
+        if (G.gems.length > gemLimit) mergeXpGems(ARENA, 100000);
       }
       for (var i = G.gems.length - 1; i >= 0; i--) {
         var g = G.gems[i];
@@ -10042,18 +10225,24 @@
         var d2 = dist2(g.x, g.y, p.x, p.y);
         var d = Math.sqrt(d2) || 1;
         if (g.kind === 'xp' && g.magnetized) {
-          /* Runa do baú: puxa TODAS as cristais do chão, de qualquer distância. */
-          var mpull = 980;
-          g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * mpull * dt);
-          g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * mpull * dt);
+          /* Runa do baú: puxa TODAS as cristais do chão, de
+             qualquer distância. O passo nunca passa do herói:
+             cristal que atravessa e volta era a tremedeira ao
+             redor do boneco. */
+          var mstep = Math.min(980 * dt, d);
+          g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * mstep);
+          g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * mstep);
         } else {
           var magnetR = g.kind === 'xp' ? hero.stats.magnet : 120;
           if (d2 < magnetR * magnetR) {
             var pull = 560 * (1 - d / (magnetR * 1.6)) + 190;
-            g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * pull * dt);
-            g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * pull * dt);
+            var pstep = Math.min(pull * dt, d);
+            g.x = wrapPos(g.x + (wd(p.x - g.x) / d) * pstep);
+            g.y = wrapPos(g.y + (wd(p.y - g.y) / d) * pstep);
           }
         }
+        /* Coleta confere a posição DEPOIS de mover, não a de antes */
+        d2 = dist2(g.x, g.y, p.x, p.y);
         /* Cristais de energia NUNCA somem com o tempo: só saem ao serem pegas. */
         if (!hero.dead && !hero.choosing && d2 < (hero.stats.collectR || 34) * (hero.stats.collectR || 34)) {
           G.gems.splice(i, 1);
@@ -10116,7 +10305,9 @@
                   G.ult = Math.min(G.ultMax, G.ult + 0.35);
                 }
               }
-              gainUlt(g.value);   /* bolinha verde enche o ultimate (devagar) */
+              /* Cristal fundido carrega a carga de ultimate de
+                 todas as partes (ultValue), sem perder nada */
+              gainUlt(g.ultValue !== undefined ? g.ultValue : g.value);
               gainXp(g.value);
             }
           });
@@ -10133,6 +10324,19 @@
           hz.t -= dt;
           if (hz.kind === 'ring') hz.r += (hz.speed || 270) * dt;
         });
+      }
+      if (MP.active && !MP.isHost) {
+        /* Convidado: vórtex e rastro só envelhecem entre snapshots */
+        (G.vortexes || []).forEach(function (v) {
+          if (v.flying) {
+            v.flyT -= dt;
+            var fp2 = clamp(1 - v.flyT / (v.flyMax || 0.45), 0, 1);
+            v.x = wrapPos(v.sx + wd(v.tx - v.sx) * fp2);
+            v.y = wrapPos(v.sy + wd(v.ty - v.sy) * fp2);
+            if (v.flyT <= 0) { v.flying = false; v.x = v.tx; v.y = v.ty; }
+          } else v.t -= dt;
+        });
+        (G.elecTrails || []).forEach(function (tr) { tr.t -= dt; });
       }
       if (MP.active && !MP.isHost && G.kickRings) {
         /* Convidado: o anel continua se expandindo entre snapshots */
@@ -11040,8 +11244,150 @@
         ctx.restore();
       }
     }
+    /* Efeitos de ultimate no chão: vórtex roxos da Pâmella
+       (voando e girando no chão por 5s) e rastro de
+       eletricidade do dash do robô (2s por trecho). */
+    function drawGroundUltimates(now) {
+      if (G.mode === 'over') return;
+      (G.elecTrails || []).forEach(function (tr) {
+        var fade = clamp(tr.t / 0.45, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = 0.85 * fade;
+        ctx.fillStyle = 'rgba(57,160,255,.18)';
+        ctx.beginPath();
+        ctx.ellipse(tr.x, tr.y + 6, tr.r, tr.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(155,232,255,.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(tr.x, tr.y + 6, tr.r * 0.82, tr.r * 0.58, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        /* Raios estalando no chão, mudando a cada ~90ms */
+        ctx.lineCap = 'round';
+        var bucket = Math.floor(now / 90);
+        for (var li = 0; li < 4; li++) {
+          var lseed = tr.seed + li * 137.5 + bucket * 61.7;
+          var la = (lseed * 0.01745) % (Math.PI * 2);
+          var lr = tr.r * (0.35 + ((lseed * 0.371) % 1) * 0.55);
+          var lx1 = tr.x + Math.cos(la) * lr * 0.25;
+          var ly1 = tr.y + 6 + Math.sin(la) * lr * 0.2;
+          var lx2 = tr.x + Math.cos(la) * lr;
+          var ly2 = tr.y + 6 + Math.sin(la) * lr * 0.72;
+          var lmx = (lx1 + lx2) / 2 + Math.sin(lseed) * 14;
+          var lmy = (ly1 + ly2) / 2 + Math.cos(lseed * 1.3) * 10;
+          ctx.strokeStyle = li % 2 ? 'rgba(87,200,255,.9)' : 'rgba(230,250,255,.95)';
+          ctx.lineWidth = li % 2 ? 4 : 6;
+          ctx.beginPath();
+          ctx.moveTo(lx1, ly1); ctx.lineTo(lmx, lmy); ctx.lineTo(lx2, ly2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(230,250,255,.9)';
+        ctx.beginPath(); ctx.arc(tr.x, tr.y + 4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+      (G.vortexes || []).forEach(function (v) {
+        if (v.flying) {
+          /* Alvo no chão + golpe roxo voando em arco até ele */
+          {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(179,136,255,.85)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([16, 12]);
+            ctx.lineDashOffset = -now * 0.05;
+            ctx.beginPath();
+            ctx.ellipse(v.tx, v.ty + 6, v.r, v.r * 0.8, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+          var prog = clamp(1 - v.flyT / (v.flyMax || 0.45), 0, 1);
+          var lift = Math.sin(prog * Math.PI) * 130;
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,.35)';
+          ctx.beginPath();
+          ctx.ellipse(v.x, v.y + 6, 20, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.translate(v.x, v.y - lift);
+          ctx.fillStyle = 'rgba(122,63,242,.35)';
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = orbGrad(0, 0, 24, '#e6d4ff', '#5b21b6');
+          ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.9)';
+          ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+          for (var fai = 0; fai < 3; fai++) {
+            var faa = now * 0.02 + fai * Math.PI * 2 / 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 27, faa, faa + 1.6);
+            ctx.stroke();
+          }
+          ctx.restore();
+          return;
+        }
+        var vfade = clamp(v.t / 0.5, 0, 1);
+        var spin = now * 0.006 + (v.seed || 0);
+        ctx.save();
+        ctx.globalAlpha = vfade;
+        /* Disco roxo no chão, mais escuro no centro */
+        ctx.fillStyle = 'rgba(76,29,149,.42)';
+        ctx.beginPath();
+        ctx.ellipse(v.x, v.y + 8, v.r, v.r * 0.82, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(109,40,217,.38)';
+        ctx.beginPath();
+        ctx.ellipse(v.x, v.y + 8, v.r * 0.72, v.r * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(30,10,60,.75)';
+        ctx.beginPath();
+        ctx.ellipse(v.x, v.y + 8, v.r * 0.34, v.r * 0.27, 0, 0, Math.PI * 2);
+        ctx.fill();
+        /* Braços do redemoinho girando */
+        ctx.lineCap = 'round';
+        for (var arm = 0; arm < 3; arm++) {
+          for (var seg = 0; seg < 3; seg++) {
+            var rr2 = v.r * (0.38 + seg * 0.24);
+            var aa = spin + arm * Math.PI * 2 / 3 + seg * 0.55;
+            ctx.strokeStyle = seg === 2
+              ? 'rgba(196,165,255,.95)' : 'rgba(150,90,255,.85)';
+            ctx.lineWidth = 9 - seg * 2;
+            ctx.beginPath();
+            ctx.ellipse(v.x, v.y + 8, rr2, rr2 * 0.82, 0, aa, aa + 1.35);
+            ctx.stroke();
+          }
+        }
+        /* Borda e tempo restante */
+        ctx.strokeStyle = 'rgba(196,165,255,.8)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(v.x, v.y + 8, v.r, v.r * 0.82, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#e9d5ff';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(v.x, v.y + 8, v.r + 7, (v.r + 7) * 0.82, 0,
+          -Math.PI / 2,
+          -Math.PI / 2 + clamp(v.t / (v.maxT || VORTEX_LIFE), 0, 1) *
+            Math.PI * 2);
+        ctx.stroke();
+        /* Poeira roxa subindo em espiral */
+        if (fxLevel < 2) {
+          for (var dpi = 0; dpi < 10; dpi++) {
+            var dphase = (now * 0.0016 + dpi * 0.37) % 1;
+            var dang = spin * 2 + dpi * 2.399;
+            var drad = v.r * (0.85 - dphase * 0.55);
+            ctx.fillStyle = 'rgba(196,165,255,' +
+              (0.85 * (1 - dphase)) + ')';
+            ctx.beginPath();
+            ctx.arc(v.x + Math.cos(dang) * drad,
+              v.y + 8 + Math.sin(dang) * drad * 0.82 - dphase * 74,
+              3.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      });
+    }
     /* Ultimate ativo (10 segundos) de um herói: aura, tempo
-       restante, feixe da MARJORY e lâminas do ERIC. */
+       restante, kettlebell da MARJORY e lâminas do ERIC. */
     function drawUltAura(h, now) {
       if (!h.ultActive || G.mode === 'over' || h.dead) return;
       var p = h.player, ua = h.ultActive;
@@ -11058,28 +11404,36 @@
       ctx.stroke();
       ctx.restore();
       if (ua.type === 'sniper') {
-        /* MARJORY: 1 a 3 feixes conforme o nível da arma principal */
-        var beamN = ultMarjoryBeams();
-        var beamOff = beamN === 3 ? [0, -0.26, 0.26]
-          : (beamN === 2 ? [-0.14, 0.14] : [0]);
+        /* MARJORY — KETTLEBELL COLOSSAL: o kettlebell gigante
+           cresce e treme acima da cabeça dela enquanto carrega
+           o próximo arremesso (ciclo de 0,9s). */
+        var kPhase = ((ua.spin || 0) % 0.9) / 0.9;
+        var kR = 26 + kPhase * 30;
+        var kShake = kPhase > 0.75 ? Math.sin(now * 0.09) * 3 : 0;
         ctx.save();
-        ctx.lineCap = 'round';
-        for (var bdi = 0; bdi < beamOff.length; bdi++) {
-          var bda = ua.angle + beamOff[bdi];
-          var bx2 = p.x + Math.cos(bda) * 1250;
-          var by2 = p.y + Math.sin(bda) * 1250;
-          ctx.globalAlpha = 0.30 + Math.sin(now * 0.03) * 0.08;
-          ctx.strokeStyle = '#39d0d8'; ctx.lineWidth = 78;
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
-          ctx.globalAlpha = 0.9;
-          ctx.lineWidth = 32;
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
-          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 12;
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx2, by2); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 15 + Math.sin(now * 0.04) * 3, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(p.x + kShake, p.y - 96 - kPhase * 16);
+        ctx.strokeStyle = 'rgba(57,208,216,.55)';
+        ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.setLineDash([10, 9]);
+        ctx.lineDashOffset = -now * 0.06;
+        ctx.beginPath(); ctx.arc(0, 6, kR + 16, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = kR * 0.5;
+        ctx.beginPath();
+        ctx.arc(0, -kR * 0.32, kR * 0.74, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.stroke();
+        ctx.strokeStyle = '#39445c'; ctx.lineWidth = kR * 0.3;
+        ctx.beginPath();
+        ctx.arc(0, -kR * 0.32, kR * 0.74, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.stroke();
+        ctx.fillStyle = orbGrad(0, kR * 0.28, kR * 1.15, '#aebbd2', '#1c2130');
+        ctx.beginPath(); ctx.arc(0, kR * 0.28, kR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#d96aa8';
+        ctx.beginPath();
+        ctx.moveTo(0, -kR * 0.18); ctx.lineTo(kR * 0.34, kR * 0.28);
+        ctx.lineTo(0, kR * 0.78); ctx.lineTo(-kR * 0.34, kR * 0.28);
+        ctx.closePath(); ctx.fill();
         ctx.restore();
       } else if (ua.type === 'shotgun') {
         /* JOEY — SOBRECARGA: arcos elétricos verdes estalando ao
@@ -11127,38 +11481,28 @@
         ctx.setLineDash([]);
         ctx.restore();
       } else if (ua.type === 'blaster') {
-        /* PÂMELLA — marcas guiadas girando ao redor dela e
-           arcos de luz apontando para fora (sem órbita). */
+        /* PÂMELLA — redemoinhos roxos girando ao redor dela
+           enquanto atira os vórtex no chão. */
         ctx.save();
-        ctx.strokeStyle = 'rgba(79,179,173,.45)';
+        ctx.strokeStyle = 'rgba(150,90,255,.5)';
         ctx.lineWidth = 4;
         ctx.setLineDash([18, 14]);
         ctx.lineDashOffset = -now * 0.05;
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 8, 150, 150 * 0.94, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y + 8, 132, 132 * 0.9, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        for (var mdi = 0; mdi < 6; mdi++) {
-          var mdAng = ua.spin * 2.2 + mdi * Math.PI / 3;
-          var mdx = p.x + Math.cos(mdAng) * 150;
-          var mdy = p.y + 8 + Math.sin(mdAng) * 141;
-          ctx.save();
-          ctx.translate(mdx, mdy);
-          ctx.rotate(mdAng + Math.PI / 4);
-          ctx.fillStyle = mdi % 2 ? '#ffd166' : '#4fb3ad';
-          ctx.strokeStyle = 'rgba(255,255,255,.9)';
-          ctx.lineWidth = 2.5;
-          ctx.fillRect(-10, -10, 20, 20);
-          ctx.strokeRect(-10, -10, 20, 20);
-          ctx.restore();
-        }
         ctx.lineCap = 'round';
-        for (var mai = 0; mai < 3; mai++) {
-          var maAng = ua.spin * 1.4 + mai * Math.PI * 2 / 3;
-          ctx.strokeStyle = mai ? 'rgba(79,179,173,.8)' : 'rgba(255,209,102,.9)';
-          ctx.lineWidth = 7;
+        for (var vai = 0; vai < 3; vai++) {
+          var vaa = ua.spin * 3.4 + vai * Math.PI * 2 / 3;
+          ctx.strokeStyle = vai ? 'rgba(150,90,255,.85)' : 'rgba(220,190,255,.95)';
+          ctx.lineWidth = 8;
           ctx.beginPath();
-          ctx.arc(p.x, p.y + 4, 104 + mai * 22, maAng, maAng + 1.5);
+          ctx.ellipse(p.x, p.y + 6, 92, 82, 0, vaa, vaa + 1.5);
+          ctx.stroke();
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 6, 58, 51, 0, -vaa, -vaa + 1.3);
           ctx.stroke();
         }
         ctx.restore();
@@ -11280,8 +11624,19 @@
       (G.heroes || []).forEach(function (h) { un(h.player); });
       ['enemies', 'bullets', 'ebullets', 'gems', 'crates',
        'particles', 'texts', 'rings', 'meteors', 'slashes',
-       'hazards', 'mines', 'turrets', 'clones', 'kickRings'
+       'hazards', 'mines', 'turrets', 'clones', 'kickRings',
+       'vortexes', 'elecTrails'
       ].forEach(function (k) {
+        if (k === 'vortexes') {
+          (G.vortexes || []).forEach(function (v) {
+            un(v);
+            v.tx = v.x + wd(v.tx - v.x);
+            v.ty = v.y + wd(v.ty - v.y);
+            v.sx = v.x + wd((v.sx !== undefined ? v.sx : v.x) - v.x);
+            v.sy = v.y + wd((v.sy !== undefined ? v.sy : v.y) - v.y);
+          });
+          return;
+        }
         (G[k] || []).forEach(un);
       });
       /* Segmentos (raios/feixes): a ponta final desembrulha em
@@ -11434,7 +11789,7 @@
         ctx.beginPath();
         G.gems.forEach(function (g) {
           if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
-          var cbr = g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5);
+          var cbr = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
           var cgy = g.y + Math.sin(g.t) * 3;
           ctx.moveTo(g.x, cgy - cbr * 1.35);
           ctx.lineTo(g.x + cbr * 0.72, cgy - cbr * 0.25);
@@ -11449,7 +11804,7 @@
         ctx.beginPath();
         G.gems.forEach(function (g) {
           if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
-          var cbr2 = g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5);
+          var cbr2 = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
           var cgy2 = g.y + Math.sin(g.t) * 3;
           ctx.moveTo(g.x, cgy2 - cbr2 * 1.35);
           ctx.lineTo(g.x + cbr2 * 0.72, cgy2 - cbr2 * 0.25);
@@ -11540,7 +11895,7 @@
           ctx.restore();
         } else {
           /* Cristal de energia: fragmento esmeralda facetado */
-          var br = g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5);
+          var br = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
           var pulse = 1 + Math.sin(g.t * 1.8) * 0.10;
           ctx.fillStyle = 'rgba(87,196,106,.28)';
           ctx.beginPath(); ctx.arc(g.x, gy, br * 1.9 * pulse, 0, Math.PI * 2); ctx.fill();
@@ -11572,6 +11927,8 @@
 
       /* Anéis da Mabelly se expandindo pelo chão */
       drawKickRings(now);
+      /* Vórtex roxos e rastro elétrico no chão, sob os inimigos */
+      drawGroundUltimates(now);
 
       /* Avisos dos chefes no chão: linha do avanço, círculos de
          impacto/teleporte e anel de choque — sempre visíveis
@@ -11713,7 +12070,8 @@
          brinquedo, na ultimate da Stella) */
       G.meteors.forEach(function (met) {
         var prog = 1 - clamp(met.t / met.maxT, 0, 1);
-        ctx.strokeStyle = met.toy ? 'rgba(255,143,184,.9)' : 'rgba(255,107,53,.85)';
+        ctx.strokeStyle = met.kettle ? 'rgba(57,208,216,.95)'
+          : (met.toy ? 'rgba(255,143,184,.9)' : 'rgba(255,107,53,.85)');
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(met.x, met.y, met.r * (0.35 + prog * 0.65), 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,255,255,.5)';
@@ -11721,11 +12079,47 @@
         var fall = (1 - prog) * 340;
         ctx.fillStyle = 'rgba(0,0,0,.4)';
         ctx.beginPath(); ctx.ellipse(met.x, met.y, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = met.toy ? 'rgba(255,143,184,.55)' : 'rgba(255,150,61,.55)';
+        ctx.strokeStyle = met.kettle ? 'rgba(57,208,216,.45)'
+          : (met.toy ? 'rgba(255,143,184,.55)' : 'rgba(255,150,61,.55)');
         ctx.lineWidth = 17; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(met.x + 60, met.y - fall - 90); ctx.lineTo(met.x, met.y - fall); ctx.stroke();
         var metRock = clamp(met.r * 0.17, 15, 26);
-        if (met.toy) {
+        if (met.kettle) {
+          /* Kettlebell colossal caindo de ponta-cabeça, girando */
+          var kFallR = 54 + prog * 26;
+          ctx.save();
+          ctx.translate(met.x, met.y - fall);
+          ctx.rotate((1 - prog) * 2.8);
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = kFallR * 0.48;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(0, -kFallR * 0.32, kFallR * 0.74,
+            Math.PI * 1.02, Math.PI * 1.98);
+          ctx.stroke();
+          ctx.strokeStyle = '#39445c'; ctx.lineWidth = kFallR * 0.28;
+          ctx.beginPath();
+          ctx.arc(0, -kFallR * 0.32, kFallR * 0.74,
+            Math.PI * 1.02, Math.PI * 1.98);
+          ctx.stroke();
+          ctx.fillStyle = orbGrad(0, kFallR * 0.28, kFallR * 1.15,
+            '#aebbd2', '#141824');
+          ctx.beginPath();
+          ctx.arc(0, kFallR * 0.28, kFallR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 4; ctx.stroke();
+          ctx.fillStyle = '#d96aa8';
+          ctx.beginPath();
+          ctx.moveTo(0, -kFallR * 0.18);
+          ctx.lineTo(kFallR * 0.34, kFallR * 0.28);
+          ctx.lineTo(0, kFallR * 0.78);
+          ctx.lineTo(-kFallR * 0.34, kFallR * 0.28);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.85)';
+          ctx.beginPath();
+          ctx.arc(-kFallR * 0.34, kFallR * 0.02, kFallR * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (met.toy) {
           /* Bloco de montar colorido com estrela, girando ao cair */
           ctx.save();
           ctx.translate(met.x, met.y - fall);
@@ -11896,7 +12290,7 @@
         ctx.restore();
         ctx.globalAlpha = 1;
       });
-      /* Feixe do ultimate da MARJORY */
+      /* Feixe do laser (powerup) */
       G.beams.forEach(function (bm) {
         var ba = clamp(bm.life / 0.5, 0, 1);
         ctx.save();
@@ -12458,8 +12852,8 @@
            da arma e do ultimate com os nomes ao lado. */
         var shortWeapon = { kael: 'Arcos Guiados', brutus: 'Garra', yuki: 'Slashes',
           vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
-        var shortUlt = { kael: 'ARCO GUIADO', brutus: 'SOBRECARGA',
-          yuki: 'SLASHES', vesper: 'TREINO EXTREMO',
+        var shortUlt = { kael: 'VÓRTICES ROXOS', brutus: 'SOBRECARGA',
+          yuki: 'SLASHES', vesper: 'KETTLEBELL COLOSSAL',
           nova9: 'BRINQUEDOS', rex: 'ROBÔ EVANGELION' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
@@ -12881,18 +13275,17 @@
        - tocar já fora do centro anda naquela direção (a deflexão
          inicial é o afastamento do centro, limitada ao curso),
          e daí em diante vale o ROLAR do polegar: CURSO CURTO,
-         velocidade máxima com ~28px de rolagem, com curva de
-         resposta que entrega velocidade cedo e mantém o controle
-         fino perto do centro;
+         velocidade máxima com ~28px de rolagem. A velocidade é
+         DIRETA e LINEAR de 0 a 100% conforme o arrasto, sem
+         rampa crescente no tempo (pedido do Joey, 26/12/2026);
        - o PONTO DE REFERÊNCIA persegue o dedo com suavidade: se
          o polegar andar além do curso, a referência desliza atrás
          dele e a deflexão volta ao curso, então mudar de direção
          é sempre um movimento curto a partir de onde a mão já
          está — a base desenhada não sai do rodapé, mas nunca é
          preciso soltar, voltar e reposicionar a mão;
-       - o vetor aplicado ao herói é SUAVIZADO a cada quadro
-         (tickFloatingStick), tirando os trancos dos eventos de
-         toque e fazendo a parada deslizar em vez de travar.
+       - o vetor aplicado ao herói copia o dedo NA HORA: arrastou
+         50% do curso, anda a 50% da velocidade; soltou, para.
        Só a área do controlador recebe esse toque: ULTIMATE, sair
        da tela cheia, botões superiores e telas sobrepostas
        (pausa, melhoria, fim de jogo, seleção) nunca viram
@@ -12931,14 +13324,15 @@
         var dx = fingerX - originX, dy = fingerY - originY;
         var d = Math.hypot(dx, dy);
         var ux = d > 0 ? dx / d : 0, uy = d > 0 ? dy / d : 0;
-        /* Curva de resposta: sobe rápido no começo (pouco rolar
-           já anda bem) e achata perto do máximo (controle fino). */
-        var norm = d <= m.dead ? 0
+        /* Direto de 0 a 100%: a fração do curso arrastada é a
+           fração da velocidade, sem curva e sem rampa no tempo. */
+        var mag = d <= m.dead ? 0
           : Math.min(1, (d - m.dead) / (m.full - m.dead));
-        var mag = Math.pow(norm, 0.55);
         stickMove.x = ux * mag;
         stickMove.y = uy * mag;
         stickMove.active = true;
+        stickSmooth.x = stickMove.x;
+        stickSmooth.y = stickMove.y;
         var size = el.offsetWidth || 116;
         var knobTravel = size * 0.27 * Math.min(1, d / m.full);
         var arrowRot = d > m.dead
@@ -12996,17 +13390,10 @@
           stickSmooth.x = 0; stickSmooth.y = 0;
           return;
         }
-        /* Suavização exponencial: rápida para responder ao dedo
-           (sem sensação de atraso), um pouco mais lenta ao soltar,
-           para a parada deslizar em vez de travar. */
-        var rate = stickMove.active ? 34 : 20;
-        var k = dt > 0 ? 1 - Math.exp(-dt * rate) : 0;
-        stickSmooth.x += (stickMove.x - stickSmooth.x) * k;
-        stickSmooth.y += (stickMove.y - stickSmooth.y) * k;
-        if (!stickMove.active &&
-            Math.abs(stickSmooth.x) < 0.01 && Math.abs(stickSmooth.y) < 0.01) {
-          stickSmooth.x = 0; stickSmooth.y = 0;
-        }
+        /* Sem suavização: o herói anda exatamente no que o dedo
+           manda, de 0 a 100%, e para na hora que solta. */
+        stickSmooth.x = stickMove.active ? stickMove.x : 0;
+        stickSmooth.y = stickMove.active ? stickMove.y : 0;
       };
       /* Só a área do controlador fixo começa o movimento. Tocar
          fora do centro já anda naquela direção; tocar no centro
@@ -14570,7 +14957,7 @@
             .slice(0, 24).map(function (m) {
               return [mpW(m.x), mpW(m.y),
                 mpRound(m.t, 2), mpRound(m.maxT, 2), Math.round(m.r),
-                m.toy ? 1 : 0];
+                m.toy ? 1 : 0, m.kettle ? 1 : 0];
             }),
           hazards: (G.hazards || []).slice(0, 14).map(function (hz) {
             var code = hz.kind === 'line' ? 0 : (hz.kind === 'zone' ? 1
@@ -14588,6 +14975,20 @@
             return [mpW(ring.x), mpW(ring.y),
               Math.round(ring.r), Math.round(ring.maxR || KICK_RING_MAXR),
               mpRound(ring.seed || 0, 3)];
+          }),
+          vortexes: (G.vortexes || []).filter(function (v) {
+            return near(v.x, v.y, 1750) || near(v.tx, v.ty, 1750);
+          }).slice(0, 14).map(function (v) {
+            return [mpW(v.x), mpW(v.y), Math.round(v.r),
+              mpRound(v.t, 2), v.flying ? 1 : 0,
+              mpW(v.tx), mpW(v.ty), mpRound(v.flyT, 2),
+              mpW(v.sx), mpW(v.sy), mpRound(v.seed || 0, 3)];
+          }),
+          elecTrails: (G.elecTrails || []).filter(function (tr) {
+            return near(tr.x, tr.y, 1550);
+          }).slice(0, 60).map(function (tr) {
+            return [mpW(tr.x), mpW(tr.y), mpRound(tr.t, 2),
+              Math.round(tr.seed || 0)];
           }),
           boss: (G.boss && !G.boss.dead)
             ? [Math.round(G.boss.hp), Math.round(G.boss.maxHp),
@@ -14899,7 +15300,7 @@
         m.x = a[0]; m.y = a[1];
         m.t = sameM ? Math.min(m.t, a[2]) : a[2];
         m.maxT = a[3]; m.r = a[4];
-        m.dmg = 0; m.owner = null; m.toy = !!a[5];
+        m.dmg = 0; m.owner = null; m.toy = !!a[5]; m.kettle = !!a[6];
         return m;
       });
       G.hazards = mpReuseList(G.hazards || [], d.hazards || [],
@@ -14923,6 +15324,23 @@
           ring.maxR = a[3]; ring.seed = a[4] || 0;
           ring.dmg = 0; ring.owner = null; ring.hitSet = [];
           return ring;
+        });
+      G.vortexes = mpReuseList(G.vortexes || [], d.vortexes || [],
+        function (v, a) {
+          v.x = a[0]; v.y = a[1]; v.r = a[2];
+          v.t = a[3]; v.maxT = VORTEX_LIFE;
+          v.flying = !!a[4]; v.tx = a[5]; v.ty = a[6];
+          v.flyT = a[7]; v.flyMax = 0.45;
+          v.sx = a[8]; v.sy = a[9]; v.seed = a[10] || 0;
+          v.dmg = 0; v.owner = null; v.tickT = 9;
+          return v;
+        });
+      G.elecTrails = mpReuseList(G.elecTrails || [], d.elecTrails || [],
+        function (tr, a) {
+          tr.x = a[0]; tr.y = a[1]; tr.r = 66;
+          tr.t = a[2]; tr.maxT = ELEC_TRAIL_LIFE;
+          tr.seed = a[3] || 0; tr.dmg = 0; tr.owner = null; tr.tickT = 9;
+          return tr;
         });
       if (d.boss) {
         var bbGuest = $('bossbar');
@@ -16593,7 +17011,8 @@
       if (!isFinite(G.shake)) G.shake = 0;
       ['enemies', 'bullets', 'ebullets', 'gems', 'particles', 'texts',
        'rings', 'meteors', 'slashes', 'crates', 'hazards',
-       'mines', 'turrets', 'clones', 'kickRings'].forEach(function (k) {
+       'mines', 'turrets', 'clones', 'kickRings',
+       'vortexes', 'elecTrails'].forEach(function (k) {
         if (G[k]) G[k] = G[k].filter(function (o) {
           return o && isFinite(o.x) && isFinite(o.y);
         });
@@ -16607,6 +17026,7 @@
         texts: IS_COARSE ? 18 : 26,
         rings: 32, slashes: 32, meteors: 32, hazards: 20,
         mines: 32, turrets: 12, clones: 12, kickRings: 24,
+        vortexes: 14, elecTrails: 90,
         ebullets: IS_COARSE ? 180 : 220,
         bullets: IS_COARSE ? 340 : 600 };
       Object.keys(caps2).forEach(function (k) {
