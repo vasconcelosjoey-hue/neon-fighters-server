@@ -716,6 +716,7 @@
         color:var(--bone);
         text-shadow:0 3px 0 #3a2a10, 0 6px 0 rgba(0,0,0,.65), 0 0 34px rgba(217,164,65,.35)}
       #banner .sub{color:#d8dfec; text-shadow:0 2px 0 #000; font-weight:700}
+      #banner.symbol .big{font-size:clamp(34px,7vmin,54px); letter-spacing:0}
       #banner.boss .big{color:#f2a7b3;
         text-shadow:0 3px 0 #4d0a18, 0 6px 0 rgba(0,0,0,.7), 0 0 34px rgba(201,58,84,.5)}
 
@@ -2579,7 +2580,7 @@
 
       <div id="banner" aria-live="polite">
         <div>
-          <div class="big" id="bannerBig">FASE 1</div>
+          <div class="big" id="bannerBig">⚔️ 1</div>
           <div class="sub" id="bannerSub" style="display:none"></div>
         </div>
       </div>
@@ -3824,9 +3825,9 @@
         weaponType:'shotgun', icon:'can', ultIcon:'ultOverdrive', hp:168, speed:216, dmgMul:1, crit:0.05, rate:0.78,
         color:'#14251a', dark:'#0a140d', light:'#2e5c3a', accent:'#57ff6a', trim:'#d7ffd7',
         banner:'#10281a', hair:'#241610', skin:'#c98a5e', eye:'#1d7a35' },
-      { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Slashes de Chute', range:'Médio alcance',
-        trait:'Ela não segura arma: os chutes das pernas geram slashes de área um pouco maior, com push forte.',
-        ultName:'CHUTES CONSECUTIVOS', ultDesc:'Vários chutes consecutivos, um atrás do outro, com slashes amplos e push forte que afastam a horda e apagam projéteis inimigos.',
+      { id:'yuki', name:'MABELLY', role:'Mestra de Taekwondo', weapon:'Slashes à Distância', range:'Longo alcance',
+        trait:'Ela não segura arma: os chutes geram slashes cortantes que voam longe, atravessam a fila e empurram forte.',
+        ultName:'CHUTES CONSECUTIVOS', ultDesc:'Slashes consecutivos à distância, um atrás do outro, atravessando a horda com push forte e apagando projéteis inimigos no caminho.',
         weaponType:'katana', icon:'kick', ultIcon:'ultTornado', hp:108, speed:288, dmgMul:1, crit:0.14, rate:0.46,
         color:'#f0ead8', dark:'#23232e', light:'#ffffff', accent:'#d64550', trim:'#23232e',
         banner:'#3a3f52', hair:'#17110d', skin:'#6b3f26', eye:'#2a160c' },
@@ -5830,7 +5831,7 @@
         if (!big) return; /* números pequenos cedem lugar aos avisos */
         G.texts.shift();
       }
-      G.texts.push({ x: x + rand(-8, 8), y: y - 18, str: str, color: color || '#ffffff', life: 0.85, big: !!big });
+      G.texts.push({ x: x + rand(-8, 8), y: y - 18, str: str, color: color || '#ffffff', life: big ? 1.05 : 0.85, big: !!big });
     }
 
     /* ---------------- Armas ---------------- */
@@ -5994,140 +5995,55 @@
         return;
       }
       if (c.weaponType === 'katana') {
-        /* MABELLY (27/12/2026, pedido do Joey): ela não segura
-           arco — o básico são SLASHES dos chutes das pernas, NÃO
-           ataque de perto: área um pouco maior que a de um ataque
-           básico comum (alcance 235-322 e arco mais aberto) com
-           PUSH forte, empurrando a horda para longe dela.
-           1: 1 slash largo alternando o lado ·
-           2: slash duplo em X ·
-           3: slash maior + onda cortante que voa empurrando ·
-           4: três slashes em leque + onda ·
-           5: slashes dourados em cruz (frente, lados e costas)
-              + 2 ondas cortantes.
-           Projéteis viram slashes extras; Ricochete salta a força
-           do corte entre inimigos. O básico NÃO apaga projéteis
-           inimigos — só a ultimate apaga. */
-        var slashRange = [235, 252, 272, 292, 322][lvl - 1] *
-          (1 + G.stats.pierceBonus * 0.03);
-        var slashDmg = [36, 40, 45, 50, 56][lvl - 1] *
-          G.stats.dmgMul * volleyMul();
-        var slashHalf = Math.min(1.62,
-          [1.12, 1.18, 1.24, 1.30, 1.40][lvl - 1] +
-          G.stats.pierceBonus * 0.06);
-        var slashPush = [1020, 1120, 1220, 1330, 1480][lvl - 1];
-        function slashArc(angle, arcRange, dmg, color, push, allowRicochet) {
-          G.slashes.push({ x: p.x, y: p.y, a: angle, r: arcRange,
-            life: 0.24, color: color, full: false });
-          var hitList = [];
-          for (var ei = G.enemies.length - 1; ei >= 0; ei--) {
-            var e = G.enemies[ei];
-            var edx = wd(e.x - p.x), edy = wd(e.y - p.y);
-            var d = Math.hypot(edx, edy) || 1;
-            if (d > arcRange + e.r) continue;
-            var da = Math.atan2(edy, edx) - angle;
-            while (da > Math.PI) da -= Math.PI * 2;
-            while (da < -Math.PI) da += Math.PI * 2;
-            if (Math.abs(da) < slashHalf || d < 64) {
-              hitList.push(e);
-              var pushNow = push * (1 - Math.min(1, d / arcRange) * 0.3) *
-                (e.elite ? 0.55 : 1);
-              damageEnemy(e, dmg, (edx / d) * pushNow,
-                (edy / d) * pushNow, color);
-            }
-          }
-          for (var ci = G.crates.length - 1; ci >= 0; ci--) {
-            var cr = G.crates[ci];
-            if (dist2(p.x, p.y, cr.x, cr.y) <
-                (arcRange + cr.r) * (arcRange + cr.r)) {
-              var cda = Math.atan2(wd(cr.y - p.y), wd(cr.x - p.x)) - angle;
-              while (cda > Math.PI) cda -= Math.PI * 2;
-              while (cda < -Math.PI) cda += Math.PI * 2;
-              if (Math.abs(cda) < slashHalf) damageCrate(cr, dmg);
-            }
-          }
-          if (allowRicochet && G.stats.ricochet > 0 && hitList.length) {
-            var visited = hitList.slice();
-            var from = hitList[0], bestD = Infinity;
-            hitList.forEach(function (he) {
-              var hd = dist2(p.x, p.y, he.x, he.y);
-              if (hd < bestD) { bestD = hd; from = he; }
-            });
-            for (var rs = 0; rs < G.stats.ricochet; rs++) {
-              var next = null, nd = 370 * 370;
-              for (var rj = 0; rj < G.enemies.length; rj++) {
-                var re = G.enemies[rj];
-                if (re.dead || re.hp <= 0 || visited.indexOf(re) >= 0) continue;
-                var rd = dist2(from.x, from.y, re.x, re.y);
-                if (rd < nd) { nd = rd; next = re; }
-              }
-              if (!next) break;
-              G.bolts.push({ x1: from.x, y1: from.y - 12,
-                x2: next.x, y2: next.y - 12, life: 0.2, color: '#7fd8ff' });
-              burst(next.x, next.y, '#7fd8ff', 7, 170);
-              var ndx = wd(next.x - from.x), ndy = wd(next.y - from.y);
-              var ndd = Math.hypot(ndx, ndy) || 1;
-              damageEnemy(next, dmg * 0.62 * Math.pow(0.85, rs),
-                (ndx / ndd) * push * 0.7, (ndy / ndd) * push * 0.7,
-                '#7fd8ff');
-              visited.push(next);
-              from = next;
-            }
-          }
-        }
-        var mainColor = lvl >= 5 ? '#ffd166' : c.accent;
-        G.kickSide = -(G.kickSide || 1);
-        if (lvl <= 1) {
-          slashArc(aimAngle + G.kickSide * 0.18, slashRange, slashDmg,
-            mainColor, slashPush, true);
-        } else if (lvl === 2) {
-          slashArc(aimAngle - 0.42, slashRange, slashDmg,
-            mainColor, slashPush, true);
-          slashArc(aimAngle + 0.42, slashRange * 0.96, slashDmg * 0.72,
-            '#ff8fa0', slashPush * 0.9, false);
-        } else if (lvl === 3) {
-          slashArc(aimAngle + G.kickSide * 0.14, slashRange, slashDmg,
-            mainColor, slashPush, true);
-        } else if (lvl === 4) {
-          slashArc(aimAngle, slashRange, slashDmg,
-            mainColor, slashPush, true);
-          slashArc(aimAngle - 0.68, slashRange * 0.94, slashDmg * 0.62,
-            '#ff8fa0', slashPush * 0.85, false);
-          slashArc(aimAngle + 0.68, slashRange * 0.94, slashDmg * 0.62,
-            '#ff8fa0', slashPush * 0.85, false);
-        } else {
-          slashArc(aimAngle, slashRange, slashDmg,
-            mainColor, slashPush, true);
-          slashArc(aimAngle - 1.18, slashRange * 0.95, slashDmg * 0.66,
-            '#ffe9a8', slashPush * 0.9, false);
-          slashArc(aimAngle + 1.18, slashRange * 0.95, slashDmg * 0.66,
-            '#ffe9a8', slashPush * 0.9, false);
-          slashArc(aimAngle + Math.PI, slashRange * 0.9, slashDmg * 0.6,
-            '#ffb3c2', slashPush * 0.9, false);
-        }
+        /* MABELLY (27/12/2026, pedido do Joey): nada de ataque
+           de perto nem perna/pé desenhado — o básico são SLASHES
+           À DISTÂNCIA: crescentes cortantes que nascem depois do
+           boneco (fireBasicVolley empurra para fora do sprite),
+           voam longe, atravessam a fila e empurram forte quem
+           acertam. Área um pouco maior que a de um projétil
+           comum (raio 25-34, crescendo no voo).
+           1: 1 slash · 2: 2 em leque · 3: 3 em leque ·
+           4: 4 em leque aberto · 5: 5 dourados que atravessam
+           a fila inteira. Projéteis viram slashes extras;
+           Ricochete e Perfuração somam como em qualquer arma.
+           O básico NÃO apaga projéteis inimigos — só a ultimate. */
+        var slashAngles = [
+          [0],
+          [-0.20, 0.20],
+          [-0.28, 0, 0.28],
+          [-0.42, -0.14, 0.14, 0.42],
+          [-0.56, -0.28, 0, 0.28, 0.56]
+        ][lvl - 1].slice();
         if (G.stats.extraProj > 0) {
-          [0.85, -0.85, 1.6, -1.6, 2.6]
-            .slice(0, G.stats.extraProj).forEach(function (off) {
-              slashArc(aimAngle + off, slashRange * 0.92, slashDmg * 0.5,
-                '#ffb3c2', slashPush * 0.8, false);
-            });
+          slashAngles = slashAngles.concat(
+            [-0.78, 0.78, -1.02, 1.02, 3.14].slice(0, G.stats.extraProj));
         }
-        if (lvl >= 3) {
-          var waves = lvl >= 5 ? [-0.18, 0.18] : [0];
-          waves.forEach(function (off) {
-            var wa = aimAngle + off, wspd = 760 * G.stats.projSpeedMul;
-            G.bullets.push({ x: p.x + Math.cos(wa) * 36,
-              y: p.y + Math.sin(wa) * 36,
-              vx: Math.cos(wa) * wspd, vy: Math.sin(wa) * wspd,
-              r: (lvl >= 5 ? 17 : 15) * G.stats.projSizeMul,
-              dmg: slashDmg * (lvl >= 5 ? 0.5 : 0.58),
-              pierce: lvl >= 5 ? 4 : 3,
-              life: 0.62,
-              growR: 20, growMax: 34 * G.stats.projSizeMul,
-              knockMul: 3.2, kind: 'kickwave',
-              color: lvl >= 5 ? '#ffd166' : '#ff8fa0', hitSet: [] });
-          });
+        G.kickSide = -(G.kickSide || 1);
+        var slashDmg = [48, 40, 38, 36, 40][lvl - 1] *
+          G.stats.dmgMul * volleyMul();
+        var slashSpd = 840 * G.stats.projSpeedMul;
+        var slashLife = [0.74, 0.78, 0.84, 0.90, 0.98][lvl - 1];
+        var slashR = [25, 27, 29, 31, 34][lvl - 1] *
+          G.stats.projSizeMul;
+        var slashPierce = [4, 5, 6, 8, 999][lvl - 1];
+        var slashKnock = [5.5, 6, 6.5, 7, 8][lvl - 1];
+        for (i = 0; i < slashAngles.length; i++) {
+          a = aimAngle + slashAngles[i] +
+            (lvl <= 1 ? G.kickSide * 0.08 : 0);
+          G.bullets.push({
+            x: p.x + Math.cos(a) * 36, y: p.y + Math.sin(a) * 36,
+            vx: Math.cos(a) * slashSpd, vy: Math.sin(a) * slashSpd,
+            r: slashR, dmg: slashDmg, pierce: slashPierce,
+            life: slashLife, growR: 14,
+            growMax: slashR + 12,
+            knockMul: slashKnock, kind: 'kickwave',
+            color: lvl >= 5 ? '#ffd166'
+              : (i % 2 ? '#ff8fa0' : c.accent),
+            hitSet: [] });
         }
+        burst(p.x + Math.cos(aimAngle) * 96,
+          p.y + Math.sin(aimAngle) * 96,
+          lvl >= 5 ? '#ffd166' : '#ff8fa0', 5, 200);
         AudioSys.noise(0.12, 0.16, 0, 6500);
         AudioSys.tone(1150, 0.11, 'sawtooth', 0.06, 0, 320);
         return;
@@ -6508,7 +6424,9 @@
           if (!e.boss) { e.slowT = Math.max(e.slowT, 0.6); e.slowFactor = 0.55; }
         }
       }
-      floatText(p.x, p.y - 58, c.ultName + '!', '#d9a441', true);
+      var ultSymbol = { blaster: '🌀', shotgun: '⚡', katana: '🌪️',
+          sniper: '🏋️', plasma: '🧸', blades: '🤖' }[c.weaponType] || '★';
+      floatText(p.x, p.y - 58, ultSymbol, '#d9a441', true);
       G.shake = Math.max(G.shake, 8);
       G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 250, life: 0.5, color: c.accent });
       burst(p.x, p.y, c.accent, 30, 320);
@@ -6605,7 +6523,7 @@
         var chainJump = poisonChain ? 470 : 320;
         if (poisonChain && u.pulses % 3 === 1) {
           floatText(poisonFirst.x, poisonFirst.y - 52,
-            'CADEIA VENENOSA!', '#7fe89a', true);
+            '☠️⚡', '#7fe89a', true);
         }
         for (var cj2 = 0; cj2 < chainMax; cj2++) {
           var cNext = null, cBestD = (cj2 === 0 ? 620 : chainJump) *
@@ -6674,69 +6592,40 @@
         AudioSys.noise(0.12, 0.14, 0, 7200);
         AudioSys.tone(1320, 0.1, 'sawtooth', 0.07, 0, 240);
       } else if (u.type === 'katana') {
-        /* MABELLY — CHUTES CONSECUTIVOS (27/12/2026, pedido do
-           Joey): a ultimate são vários chutes um atrás do outro
-           (um a cada 0,22s), alternando a perna e mirando no
-           inimigo mais próximo, cada chute com slash amplo e
-           PUSH forte que joga a horda para longe dela. A cada
-           5º chute vai um chute giratório maior, que acerta ao
-           redor dela inteira. Projéteis inimigos perto dela são
-           apagados (updateUltimate). Força própria, sem
+        /* MABELLY — CHUTES CONSECUTIVOS À DISTÂNCIA
+           (27/12/2026, pedido do Joey): nada de chute de perto
+           nem perna/pé desenhado. A cada 0,22s ela solta um
+           slash cortante grande que voa até o inimigo mais
+           próximo, atravessa a fila inteira, empurra forte e
+           apaga os projéteis inimigos no caminho; a cada 5º
+           vão três slashes em leque. Força própria, sem
            powerups, 10s automática. */
-        var kickTarget = nearestAutoTarget(p.x, p.y, 760);
+        var kickTarget = nearestAutoTarget(p.x, p.y, 900);
         var kickBase = kickTarget
           ? Math.atan2(wd(kickTarget.y - p.y), wd(kickTarget.x - p.x))
           : p.aim;
         u.kickSide = -(u.kickSide || 1);
         var spinning = u.pulses % 5 === 0;
         var kickAngles = spinning
-          ? [kickBase, kickBase + 2.1, kickBase - 2.1]
-          : [kickBase + u.kickSide * 0.22];
-        kickAngles.forEach(function (ka, kIdx) {
-          var kickR = spinning ? 380 : 360;
-          G.slashes.push({ x: p.x, y: p.y, a: ka, r: kickR,
-            life: 0.26,
+          ? [kickBase - 0.45, kickBase, kickBase + 0.45]
+          : [kickBase + u.kickSide * 0.10];
+        kickAngles.forEach(function (ka) {
+          var kSpd = 920;
+          G.bullets.push({
+            /* Nasce depois do boneco, fora do corpo dela. */
+            x: p.x + Math.cos(ka) * 92, y: p.y + Math.sin(ka) * 92,
+            vx: Math.cos(ka) * kSpd, vy: Math.sin(ka) * kSpd,
+            r: spinning ? 38 : 36,
+            dmg: (spinning ? 54 : 62) * pw.dmg,
+            pierce: 999, life: 0.88, growR: 16, growMax: 50,
+            knockMul: 8.5, slowOnHit: true, kind: 'kickwave',
             color: spinning ? '#ffd166'
               : (u.kickSide > 0 ? c.accent : '#ff8fa0'),
-            full: false });
-          for (var kei = G.enemies.length - 1; kei >= 0; kei--) {
-            var ke2 = G.enemies[kei];
-            if (ke2.dead || ke2.hp <= 0) continue;
-            var kdx = wd(ke2.x - p.x), kdy = wd(ke2.y - p.y);
-            var kd2 = Math.hypot(kdx, kdy) || 1;
-            if (kd2 > kickR + ke2.r) continue;
-            var kda = Math.atan2(kdy, kdx) - ka;
-            while (kda > Math.PI) kda -= Math.PI * 2;
-            while (kda < -Math.PI) kda += Math.PI * 2;
-            if (Math.abs(kda) < 1.12 || kd2 < 84) {
-              if (!ke2.boss) {
-                ke2.slowT = Math.max(ke2.slowT, 0.5);
-                ke2.slowFactor = Math.min(ke2.slowFactor || 1, 0.55);
-              }
-              var kickPush = (spinning ? 1380 : 1240) *
-                (ke2.elite ? 0.6 : 1);
-              damageEnemy(ke2,
-                (spinning ? 50 : 56) * pw.dmg,
-                (kdx / kd2) * kickPush, (kdy / kd2) * kickPush,
-                spinning ? '#ffd166' : c.accent);
-            }
-          }
-          for (var kci = G.crates.length - 1; kci >= 0; kci--) {
-            var kcr = G.crates[kci];
-            if (dist2(p.x, p.y, kcr.x, kcr.y) <
-                (kickR + kcr.r) * (kickR + kcr.r)) {
-              var kcda = Math.atan2(wd(kcr.y - p.y),
-                wd(kcr.x - p.x)) - ka;
-              while (kcda > Math.PI) kcda -= Math.PI * 2;
-              while (kcda < -Math.PI) kcda += Math.PI * 2;
-              if (Math.abs(kcda) < 1.12) {
-                damageCrate(kcr, 56 * pw.dmg);
-              }
-            }
-          }
-          burst(p.x + Math.cos(ka) * 110, p.y + Math.sin(ka) * 110,
-            spinning ? '#ffd166' : '#ff8fa0', 6, 220);
+            hitSet: [] });
         });
+        burst(p.x + Math.cos(kickBase) * 104,
+          p.y + Math.sin(kickBase) * 104,
+          spinning ? '#ffd166' : '#ff8fa0', 6, 220);
         p.face = Math.cos(kickBase) >= 0 ? 1 : -1;
         if (spinning) G.shake = Math.max(G.shake, 4);
         AudioSys.noise(0.10, 0.15, 0, 6500);
@@ -6846,7 +6735,7 @@
           });
           G.meteors.push({ x: wrapPos(bestSpot.x), y: wrapPos(bestSpot.y),
             t: 0.8, maxT: 0.8, dmg: 118 * pw.dmg, r: 248, toy: true });
-          floatText(bestSpot.x, bestSpot.y - 60, 'URSINHO!', '#ff8fb8', true);
+          floatText(bestSpot.x, bestSpot.y - 60, '🧸', '#ff8fb8', true);
         }
         burst(p.x, p.y - 30, '#ff8fb8', 6, 180);
         AudioSys.shoot('missile');
@@ -7030,10 +6919,10 @@
         value: kind === 'heart' ? 35
           : (kind === 'shield' ? 50 : (kind === 'invinc' ? 10 : 0)) });
       floatText(cr.x, cr.y - 36,
-        kind === 'heart' ? 'CORAÇÃO!'
-          : (kind === 'invinc' ? 'INVENCIBILIDADE!'
-            : (kind === 'roleta' ? 'ROLETA!'
-              : (kind === 'shield' ? 'ESCUDO!' : 'RUNA!'))),
+        kind === 'heart' ? '❤️'
+          : (kind === 'invinc' ? '★'
+            : (kind === 'roleta' ? '🎡'
+              : (kind === 'shield' ? '🛡️' : '🧲'))),
         kind === 'heart' ? '#ff8fa0'
           : (kind === 'invinc' ? '#fff3b0'
             : (kind === 'roleta' ? '#ffd166'
@@ -7416,7 +7305,7 @@
         hit++;
       }
       if (hit > 0) {
-        floatText(source.x, source.y - 44, 'VENENO ESPALHOU!', '#7fe89a', true);
+        floatText(source.x, source.y - 44, '☠️↖↗', '#7fe89a', true);
       }
       return hit;
     }
@@ -7448,10 +7337,10 @@
         color = '#ff2e63';
         if (e.boss) {
           dmg += e.maxHp * 0.04;
-          floatText(e.x, e.y - e.r - 26, 'GOLPE FATAL!', '#ff2e63', true);
+          floatText(e.x, e.y - e.r - 26, '💀', '#ff2e63', true);
         } else {
           dmg = Math.max(dmg, e.hp);
-          floatText(e.x, e.y - e.r - 26, 'KO!', '#ff2e63', true);
+          floatText(e.x, e.y - e.r - 26, '💥', '#ff2e63', true);
         }
         burst(e.x, e.y, '#ff2e63', e.boss ? 30 : 20, 320);
         G.rings.push({ x: e.x, y: e.y, r: 12, maxR: e.r + 46,
@@ -7490,7 +7379,7 @@
               (e.boss ? 0.35 : (e.elite ? 0.8 : 1.15)));
             e.freezeImmuneT = e.frozenT + (e.boss ? 4.5 : 3.2);
             e.kx = 0; e.ky = 0;
-            floatText(e.x, e.y - e.r - 18, 'CONGELADO!', '#c8f2ff', true);
+            floatText(e.x, e.y - e.r - 18, '❄️', '#c8f2ff', true);
             burst(e.x, e.y, '#c8f2ff', 14, 190);
             G.rings.push({ x: e.x, y: e.y, r: 12,
               maxR: e.r + 34, life: 0.35, color: '#9fe8ff' });
@@ -7511,7 +7400,7 @@
             var wasBasicB = G._basicDamage;
             G._basicDamage = false; G._dotDamage = true;
             try {
-              floatText(e.x, e.y - e.r - 20, 'EXPLODIU!', '#ffb03d', true);
+              floatText(e.x, e.y - e.r - 20, '💥', '#ffb03d', true);
               burst(e.x, e.y, '#ff6b35', 22, 300);
               G.rings.push({ x: e.x, y: e.y, r: 10, maxR: e.r + 52,
                 life: 0.32, color: '#ff8a3d' });
@@ -7569,7 +7458,7 @@
       if (G.stats.luckLvl > 0 &&
           Math.random() < 0.05 * G.stats.luckLvl) {
         remaining += Math.max(1, Math.round(e.xp * 0.8));
-        floatText(e.x, e.y - e.r - 24, 'SORTE! CRISTAL MAIOR', '#ffd166', true);
+        floatText(e.x, e.y - e.r - 24, '🍀◆', '#ffd166', true);
       }
       while (remaining > 0) {
         var v = remaining >= 10 ? 10 : (remaining >= 5 ? 5 : 1);
@@ -7623,7 +7512,7 @@
         if (G._ctx) G.invincT = Math.max(G.invincT, 10);
         AudioSys.phaseUp();
         updateHUD(true);
-        showBanner('CHEFE DERROTADO!', '★ Invencível por 10s!', false);
+        showBanner('☠️', '★ 10s', false);
         burst(e.x, e.y, '#ffd166', 50, 380);
       }
     }
@@ -7637,7 +7526,7 @@
       if (p.invuln > 0 || G.mode !== 'playing') return;
       if (G.stats.dodge > 0 && Math.random() < G.stats.dodge) {
         p.invuln = 0.55;
-        floatText(p.x, p.y - 30, 'ESQUIVA!', '#8fc3d8', true);
+        floatText(p.x, p.y - 30, '💨', '#8fc3d8', true);
         burst(p.x, p.y, '#8fc3d8', 10, 180);
         AudioSys.click();
         return;
@@ -7654,10 +7543,10 @@
         if (G.shieldHp <= 0) {
           G.shieldHp = 0;
           if (!(G.stats.regenShieldCap > 0)) G.shieldMaxHp = 0;
-          floatText(p.x, p.y - 34, 'ESCUDO QUEBROU!', '#8fc3d8', true);
+          floatText(p.x, p.y - 34, '🛡️✖', '#8fc3d8', true);
           burst(p.x, p.y, '#8fc3d8', 22, 260);
         } else {
-          floatText(p.x, p.y - 34, 'ESCUDO ' + Math.ceil(G.shieldHp), '#8fc3d8', false);
+          floatText(p.x, p.y - 34, '🛡️ ' + Math.ceil(G.shieldHp), '#8fc3d8', false);
         }
         AudioSys.tone(720, 0.14, 'triangle', 0.16, 0, 420);
         if (remaining <= 0) { updateHUD(true); return; }
@@ -7701,7 +7590,7 @@
           }
           G.shake = Math.max(G.shake, 12);
           /* Aviso único e curto: só que foi ressuscitado. */
-          showBanner('RESSUSCITADO!', '', false);
+          showBanner('✚', '', false);
           burst(p.x, p.y, '#9fe8b0', 70, 420);
           burst(p.x, p.y, '#fff3b0', 44, 320);
           G.rings.push({ x: p.x, y: p.y, r: 20, maxR: 420, life: 0.7, color: '#9fe8b0' });
@@ -7731,11 +7620,10 @@
             hero._choiceSeq = -1;
             if (hero === G.localHero) clearLocalChoiceUI();
             p.moving = false;
-            floatText(p.x, p.y - 44, charById(hero.charId).name + ' CAIU!', '#f2a7b3', true);
+            floatText(p.x, p.y - 44, '💀', '#f2a7b3', true);
             burst(p.x, p.y, '#63c7d6', 34, 300);
-            showBanner(charById(hero.charId).name + ' CAIU!',
-              'Parceiro: chegue perto do corpo e fique ' + REVIVE_CHANNEL +
-              's para ressuscitar (' + DOWN_TIME + 's no relógio)', false);
+            showBanner('💀',
+              '✚ ' + REVIVE_CHANNEL + 's · ⏳ ' + DOWN_TIME + 's', false);
             AudioSys.gameOver();
           } else {
             gameOver();
@@ -7750,7 +7638,7 @@
       if (G.stats.doubleXpChance > 0 &&
           Math.random() < G.stats.doubleXpChance) {
         v *= 2;
-        floatText(p.x, p.y - 42, 'EXP ×2!', '#b8f2c2', false);
+        floatText(p.x, p.y - 42, '◆×2', '#b8f2c2', false);
       }
       p.xp += v * G.stats.xpMul;
       while (p.xp >= p.xpNext) {
@@ -7791,10 +7679,10 @@
         'Nível 3: a garra central estoura na ponta.',
         'Nível 4: garras pesadas dos flancos estouram.',
         '★ Nível 5: tempestade dourada que puxa a horda!'],
-      katana: ['Nível 2: slash duplo em X com push maior.',
-        'Nível 3: slash maior + onda cortante que empurra.',
-        'Nível 4: três slashes em leque + onda.',
-        '★ Nível 5: slashes dourados em cruz + 2 ondas!'],
+      katana: ['Nível 2: dois slashes à distância em leque.',
+        'Nível 3: três slashes que atravessam mais inimigos.',
+        'Nível 4: quatro slashes em leque aberto, push maior.',
+        '★ Nível 5: cinco slashes dourados que atravessam a fila!'],
       sniper: ['Nível 2: dois kettlebells entrelaçados que ricocheteiam.',
         'Nível 3: os kettlebells explodem e ricocheteiam.',
         'Nível 4: o do meio gigante e explosivo.',
@@ -8527,7 +8415,7 @@
       G.rings.push({ x: p.x, y: p.y, r: 24, maxR: radius,
         life: 0.55, color: '#ffe98a' });
       burst(p.x, p.y, '#ffe98a', 36, 360);
-      floatText(p.x, p.y - 46, '★ INVENCÍVEL 3s!', '#fff3b0', true);
+      floatText(p.x, p.y - 46, '★ 3s', '#fff3b0', true);
     }
 
     function openLevelUp(hero) {
@@ -8736,9 +8624,11 @@
       /* Sem subtexto, a linha de baixo nem existe na tela. */
       $('bannerSub').style.display = sub ? '' : 'none';
       b.classList.toggle('boss', !!isBoss);
+      /* Aviso de efeito é símbolo (sem frase): símbolo bem maior. */
+      b.classList.toggle('symbol', !/[A-Za-zÀ-ÿ]/.test(String(big)));
       b.classList.add('show');
       G.bannerT = 2.4;
-      if (String(big).indexOf('RESSUSCITADO') >= 0) {
+      if (String(big).indexOf('✚') >= 0) {
         var flash = $('reviveFlash');
         if (flash) {
           flash.classList.add('show');
@@ -8780,7 +8670,7 @@
          Nas fases de chefe, o nome dele aparece em branco no
          cartão do chefe, logo acima deste aviso. */
       if (bossDefForPhase(G.phase)) spawnBoss();
-      showBanner('FASE ' + G.phase, '', false);
+      showBanner('⚔️ ' + G.phase, '', false);
       /* Rajada inicial da fase (com teto, para o celular aguentar) */
       var burstCount = Math.min(38, Math.floor(6 + G.phase * 3.2 +
         lateOver(G.phase) * 0.8));
@@ -8908,7 +8798,7 @@
       G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 150,
         life: 0.4, color: '#a8b6cc' });
       floatText(p.x, p.y - 52,
-        lvl > 1 ? lvl + ' TORRETAS!' : 'TORRETA!', '#d8e2f2', true);
+        lvl > 1 ? lvl + ' ⚙️' : '⚙️', '#d8e2f2', true);
     }
     /* Clone: 1 clone por nível — nível 5 são 5 clones
        ao mesmo tempo na tela. O grupo novo substitui o anterior
@@ -8938,7 +8828,7 @@
       G.rings.push({ x: p.x, y: p.y, r: 18, maxR: 130,
         life: 0.4, color: '#b79ae0' });
       floatText(p.x, p.y - 52,
-        lvl > 1 ? lvl + ' CLONES!' : 'CLONE!', '#d8c8ff', true);
+        lvl > 1 ? lvl + ' 👥' : '👥', '#d8c8ff', true);
     }
     function updatePowerEntities(dt) {
       var i, e;
@@ -9031,7 +8921,7 @@
         var cloneRange = (cloneHero.weaponType === 'shotgun' ? 405
           : (cloneHero.weaponType === 'blades' ? 475
             : (cloneHero.weaponType === 'katana'
-              ? 205 + cl.owner.weapons.blaster * 22 : 950))) *
+              ? 780 : 950))) *
           ownerStats.rangeMul;
         var ctDist = ct ? Math.hypot(wd(ct.x - cl.x), wd(ct.y - cl.y)) : Infinity;
         if (ct && ctDist <= cloneRange && cl.shootCd <= 0) {
@@ -9139,7 +9029,7 @@
           var shortRange = (hero.weaponType === 'shotgun' ? 405
             : (hero.weaponType === 'blades' ? 475
               : (hero.weaponType === 'katana'
-                ? 205 + G.weapons.blaster * 22 : 950))) *
+                ? 780 : 950))) *
             G.stats.rangeMul;
           var targetDist = autoTarget
             ? Math.hypot(wd(autoTarget.x - p.x), wd(autoTarget.y - p.y)) : Infinity;
@@ -9316,11 +9206,11 @@
                 h.player.invuln = 3;
                 h.invincT = Math.max(h.invincT || 0, 3);
                 floatText(h.player.x, h.player.y - 44,
-                  charById(h.charId).name + ' RESSUSCITOU!', '#9fe8b0', true);
+                  '✚', '#9fe8b0', true);
                 burst(h.player.x, h.player.y, '#57c46a', 40, 320);
                 G.rings.push({ x: h.player.x, y: h.player.y, r: 16,
                   maxR: 190, life: 0.5, color: '#9fe8b0' });
-                showBanner('RESSUSCITADO!', '', false);
+                showBanner('✚', '', false);
                 AudioSys.heal();
                 AudioSys.phaseUp();
                 if (h.pendingLevels > 0) openLevelUp(h);
@@ -9333,10 +9223,9 @@
                 h.reviveProg = 0;
                 h.permaDead = true;
                 floatText(h.player.x, h.player.y - 44,
-                  charById(h.charId).name + ' NÃO VOLTOU…', '#f2a7b3', true);
+                  '✖', '#f2a7b3', true);
                 burst(h.player.x, h.player.y, '#54688f', 26, 220);
-                showBanner(charById(h.charId).name + ' NÃO VOLTOU',
-                  'Fora da partida — sobreviva pelo ranking!', false);
+                showBanner('✖', '💀', false);
                 AudioSys.gameOver();
               }
             }
@@ -9954,6 +9843,17 @@
         }
         b._px = b.x; b._py = b.y;
         b.x = wrapPos(b.x + b.vx * dt); b.y = wrapPos(b.y + b.vy * dt);
+        /* Slash da ultimate da Mabelly apaga os tiros inimigos
+           que encontra no voo. */
+        if (b.kind === 'kickwave' && b.ult) {
+          for (var keb = G.ebullets.length - 1; keb >= 0; keb--) {
+            if (dist2(b.x, b.y, G.ebullets[keb].x, G.ebullets[keb].y) <
+                (b.r + 18) * (b.r + 18)) {
+              burst(G.ebullets[keb].x, G.ebullets[keb].y, '#ff8fa0', 3, 120);
+              G.ebullets.splice(keb, 1);
+            }
+          }
+        }
         G._ultDamage = !!b.ult;
         G._basicDamage = !!b.basic && !b.ult;
         var remove = b.life <= 0; /* sem parede: o tiro atravessa a emenda do loop */
@@ -10117,12 +10017,16 @@
                   if (e.markT > 0) {
                     hitDmg *= 1.35;
                     e.markT = 0;
-                    floatText(e.x, e.y - e.r - 22, 'MARCA!', '#ffd166', true);
+                    floatText(e.x, e.y - e.r - 22, '◎', '#ffd166', true);
                     burst(e.x, e.y, '#ffd166', 12, 220);
                   } else {
                     e.markT = 3;
                     burst(e.x, e.y, '#4fb3ad', 6, 150);
                   }
+                }
+                if (b.slowOnHit && e.hp > 0 && !e.boss) {
+                  e.slowT = Math.max(e.slowT, 0.5);
+                  e.slowFactor = Math.min(e.slowFactor || 1, 0.55);
                 }
                 damageEnemy(e, hitDmg,
                   (b.vx / bl) * 150 * (b.knockMul || 1),
@@ -10362,7 +10266,7 @@
              vaga ou o parceiro — nunca some nem entra além de 3. */
           if (d < 76 && (!g.fullT || G.time - g.fullT > 2.5)) {
             g.fullT = G.time;
-            floatText(p.x, p.y - 40, 'BOLSA CHEIA! ROLETA 3/3',
+            floatText(p.x, p.y - 40, '🎡 3/3',
               '#ffd166', true);
           }
           continue;
@@ -10392,7 +10296,7 @@
           withHero(hero, function () {
             if (g.kind === 'heart') {
               p.hp = Math.min(p.maxHp, p.hp + g.value);
-              floatText(p.x, p.y - 30, '+' + g.value + ' VIDA', '#57c46a', true);
+              floatText(p.x, p.y - 30, '❤️ +' + g.value, '#57c46a', true);
               burst(p.x, p.y, '#57c46a', 16, 190);
               AudioSys.heal();
             } else if (g.kind === 'shield') {
@@ -10400,14 +10304,14 @@
               G.shieldMaxHp = Math.min(110 + G.stats.shieldBonus,
                 Math.max(G.shieldMaxHp, shieldGain));
               G.shieldHp = Math.min(G.shieldMaxHp, G.shieldHp + shieldGain);
-              floatText(p.x, p.y - 34, 'ESCUDO +' + Math.ceil(G.shieldHp), '#8fc3d8', true);
+              floatText(p.x, p.y - 34, '🛡️ +' + Math.ceil(G.shieldHp), '#8fc3d8', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 84, life: 0.4, color: '#8fc3d8' });
               AudioSys.heal();
             } else if (g.kind === 'invinc') {
               /* Invencibilidade do caixote: 10 segundos sem sofrer
                  dano nenhum (o escudo fica guardado para depois). */
               G.invincT = Math.max(G.invincT, g.value || 10);
-              floatText(p.x, p.y - 38, '★ INVENCÍVEL 10s!', '#fff3b0', true);
+              floatText(p.x, p.y - 38, '★ 10s', '#fff3b0', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 120, life: 0.55, color: '#fff3b0' });
               burst(p.x, p.y, '#fff3b0', 26, 280);
               AudioSys.phaseUp();
@@ -10416,7 +10320,7 @@
                  os 4 cards na tela de evoluir de nível. */
               hero.roletas = Math.min(3, (hero.roletas || 0) + 1);
               floatText(p.x, p.y - 38,
-                'ROLETA NA BOLSA! ' + hero.roletas + '/3',
+                '🎡 ' + hero.roletas + '/3',
                 '#ffd166', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 120,
                 life: 0.5, color: '#ffd166' });
@@ -10441,7 +10345,7 @@
                   : (livingHeroes[0] || hero);
                 pulled++;
               });
-              floatText(p.x, p.y - 34, 'ATRAÇÃO! ' + pulled + ' CRISTAIS', '#d9a441', true);
+              floatText(p.x, p.y - 34, '🧲 ◆ ' + pulled, '#d9a441', true);
               G.rings.push({ x: p.x, y: p.y, r: 24, maxR: 150, life: 0.5, color: '#d9a441' });
               AudioSys.phaseUp();
             } else {
@@ -10980,43 +10884,9 @@
         });
       }
       if (c.weaponType === 'katana') {
-        /* MABELLY: nada na mão — o golpe é a perna. Quando um
-           slash dela está no ar, a perna de dobok aparece
-           estendida na direção do chute, com o pé já fora do
-           corpo (o slash nasce depois do boneco). */
-        var kickSl = null;
-        for (var ksi = G.slashes.length - 1; ksi >= 0; ksi--) {
-          var ksl = G.slashes[ksi];
-          if (ksl.life > 0.06 &&
-              dist2(ksl.x, ksl.y, p.x, p.y) < 90 * 90) {
-            kickSl = ksl; break;
-          }
-        }
-        if (kickSl) {
-          var kAng = kickSl.a;
-          var hipX = p.x + Math.cos(kAng) * 16;
-          var hipY = p.y + 26 + walkBob + Math.sin(kAng) * 10;
-          var footX = p.x + Math.cos(kAng) * 98;
-          var footY = p.y + 14 + walkBob + Math.sin(kAng) * 78;
-          ctx.lineCap = 'round';
-          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 21;
-          ctx.beginPath(); ctx.moveTo(hipX, hipY);
-          ctx.lineTo(footX, footY); ctx.stroke();
-          ctx.strokeStyle = '#f0ead8'; ctx.lineWidth = 14;
-          ctx.beginPath(); ctx.moveTo(hipX, hipY);
-          ctx.lineTo(footX, footY); ctx.stroke();
-          ctx.strokeStyle = c.accent; ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(p.x + Math.cos(kAng) * 76,
-            p.y + 17 + walkBob + Math.sin(kAng) * 60);
-          ctx.lineTo(footX, footY); ctx.stroke();
-          ctx.fillStyle = c.skin;
-          ctx.beginPath();
-          ctx.ellipse(footX + Math.cos(kAng) * 8, footY, 13, 8,
-            kAng, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5; ctx.stroke();
-        }
+        /* MABELLY: nada na mão e NENHUMA perna/pé desenhado
+           (27/12/2026, pedido do Joey) — o ataque dela é só o
+           slash cortante à distância, nascendo depois do boneco. */
       } else {
         /* Arma na mão direita, apontada na mira */
         var handX = p.x + p.face * 23, handY = p.y + 10 + walkBob + levY;
@@ -11139,12 +11009,12 @@
         ctx.strokeStyle = 'rgba(183,154,224,.85)';
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(cl.x, cl.y - 4, 52, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = '800 13px "Cinzel", serif';
+        ctx.font = '800 22px "Cinzel", serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-        ctx.strokeText('CLONE', cl.x, cl.y - 72);
+        ctx.strokeText('👥', cl.x, cl.y - 72);
         ctx.fillStyle = '#d8c8ff';
-        ctx.fillText('CLONE', cl.x, cl.y - 72);
+        ctx.fillText('👥', cl.x, cl.y - 72);
       });
     }
     /* Barras de vida/escudo + nome acima da cabeça de um herói */
@@ -11188,11 +11058,11 @@
         ctx.font = '800 21px "Cinzel", serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-        var reviveTxt = h.permaDead ? 'FORA DA PARTIDA'
+        var reviveTxt = h.permaDead ? '✖'
           : (h.reviveProg > 0
-            ? 'RESSUSCITANDO ' +
+            ? '✚ ' +
               Math.max(0, Math.ceil(REVIVE_CHANNEL - h.reviveProg)) + 's'
-            : 'CAIU! ' + Math.max(0, Math.ceil(h.downT)) + 's');
+            : '💀 ' + Math.max(0, Math.ceil(h.downT)) + 's');
         ctx.strokeText(reviveTxt, p.x, p.y - 128);
         ctx.fillStyle = h.reviveProg > 0 ? '#9fe8b0' : '#f2a7b3';
         ctx.fillText(reviveTxt, p.x, p.y - 128);
@@ -11244,9 +11114,9 @@
       ctx.setLineDash([]);
       ctx.font = '800 16px "Cinzel", serif'; ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-      ctx.strokeText('★ ESCOLHENDO…', p.x, p.y - 92);
+      ctx.strokeText('🃏', p.x, p.y - 92);
       ctx.fillStyle = '#ffe98a';
-      ctx.fillText('★ ESCOLHENDO…', p.x, p.y - 92);
+      ctx.fillText('🃏', p.x, p.y - 92);
       ctx.restore();
     }
     /* Seta na borda da tela apontando para o parceiro fora da
@@ -11258,7 +11128,7 @@
       if (G.remoteHero.dead && !G.remoteHero.permaDead &&
           !G.localHero.dead) {
         target = G.remoteHero.player;
-        label = 'RESSUSCITE! ' +
+        label = '✚ ' +
           Math.max(0, Math.ceil(G.remoteHero.downT)) + 's';
         color = '#ff5c7a';
       } else if (G.localHero.dead && !G.localHero.permaDead &&
@@ -11340,7 +11210,7 @@
       ctx.font = '800 14px "Cinzel", serif';
       ctx.textAlign = 'center';
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,15,.92)';
-      var invTxt = '★ INVENCÍVEL ' + Math.ceil(h.invincT) + 's';
+      var invTxt = '★ ' + Math.ceil(h.invincT) + 's';
       ctx.strokeText(invTxt, p.x, barY - 5);
       ctx.fillStyle = '#ffe98a';
       ctx.fillText(invTxt, p.x, barY - 5);
@@ -11929,7 +11799,7 @@
          (coração, escudo, estrela, runa) mantêm o desenho cheio. */
       var cheapGems = fxLevel > 0 || G.gems.length > 90;
       if (cheapGems) {
-        ctx.fillStyle = '#2fae5f';
+        ctx.fillStyle = '#075e2b';
         ctx.beginPath();
         G.gems.forEach(function (g) {
           if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
@@ -11944,7 +11814,8 @@
           ctx.closePath();
         });
         ctx.fill();
-        ctx.fillStyle = 'rgba(180,255,200,.55)';
+        ctx.strokeStyle = '#022a14'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(34,139,74,.62)';
         ctx.beginPath();
         G.gems.forEach(function (g) {
           if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
@@ -12068,24 +11939,24 @@
           /* Cristal de energia: fragmento esmeralda facetado */
           var br = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
           var pulse = 1 + Math.sin(g.t * 1.8) * 0.10;
-          ctx.fillStyle = 'rgba(87,196,106,.28)';
+          ctx.fillStyle = 'rgba(4,74,34,.40)';
           ctx.beginPath(); ctx.arc(g.x, gy, br * 1.9 * pulse, 0, Math.PI * 2); ctx.fill();
           ctx.save();
           ctx.translate(g.x, gy); ctx.rotate(Math.sin(g.t * 0.9) * 0.16);
           ctx.scale(pulse, pulse);
-          ctx.fillStyle = '#2fae5f';
+          ctx.fillStyle = '#075e2b';
           ctx.beginPath();
           ctx.moveTo(0, -br * 1.35); ctx.lineTo(br * 0.72, -br * 0.25);
           ctx.lineTo(br * 0.42, br * 1.1); ctx.lineTo(0, br * 1.35);
           ctx.lineTo(-br * 0.42, br * 1.1); ctx.lineTo(-br * 0.72, -br * 0.25);
           ctx.closePath(); ctx.fill();
-          ctx.fillStyle = 'rgba(180,255,200,.55)';
+          ctx.fillStyle = 'rgba(34,139,74,.62)';
           ctx.beginPath();
           ctx.moveTo(0, -br * 1.35); ctx.lineTo(br * 0.72, -br * 0.25);
           ctx.lineTo(0, br * 0.2); ctx.lineTo(-br * 0.72, -br * 0.25);
           ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#0e4020'; ctx.lineWidth = 2; ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#022a14'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.strokeStyle = 'rgba(190,255,210,.55)'; ctx.lineWidth = 1.8;
           ctx.beginPath();
           ctx.moveTo(0, -br * 1.35); ctx.lineTo(0, br * 1.35);
           ctx.moveTo(-br * 0.72, -br * 0.25); ctx.lineTo(br * 0.72, -br * 0.25);
@@ -12454,7 +12325,7 @@
       G.bullets.forEach(function (b) {
         if (!onScreen(b.x, b.y)) return;
         var ang = Math.atan2(b.vy, b.vx);
-        if (fxLevel >= 2 && b.kind !== 'evSlash') {
+        if (fxLevel >= 2 && b.kind !== 'evSlash' && b.kind !== 'kickwave') {
           /* Horda pesada: projétil vira rastro + losango na cor
              da arma + núcleo claro. Direção e cor continuam
              legíveis; some só o desenho detalhado de cada arma. */
@@ -12652,10 +12523,32 @@
           ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * evS;
           ctx.beginPath(); ctx.arc(-14 * evS, 0, 56 * evS, -1.08, 1.08); ctx.stroke();
           ctx.restore();
-        } else if (b.kind === 'crutch' || b.kind === 'energy' || b.kind === 'kickwave') {
+        } else if (b.kind === 'kickwave') {
+          /* MABELLY: crescente cortante à distância — lâmina de
+             vento larga, sem pé, sem garra. */
+          ctx.save();
+          ctx.translate(b.x, b.y); ctx.rotate(ang);
+          var kwS = (b.r || 26) / 26;
+          ctx.strokeStyle = b.color; ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.30;
+          ctx.lineWidth = 30 * kwS;
+          ctx.beginPath();
+          ctx.arc(-34 * kwS, 0, 66 * kwS, -1.02, 1.02); ctx.stroke();
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 9 * kwS;
+          ctx.beginPath();
+          ctx.arc(-56 * kwS, 0, 52 * kwS, -0.92, 0.92); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = 16 * kwS;
+          ctx.beginPath();
+          ctx.arc(-30 * kwS, 0, 62 * kwS, -1.05, 1.05); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5.5 * kwS;
+          ctx.beginPath();
+          ctx.arc(-27 * kwS, 0, 63 * kwS, -1.0, 1.0); ctx.stroke();
+          ctx.restore();
+        } else if (b.kind === 'crutch' || b.kind === 'energy') {
           /* PÂMELLA: arco luminoso; JOEY: garra verde neon */
-          var clen = basicTrailLen(b,
-            b.kind === 'energy' ? 34 : (b.kind === 'kickwave' ? 52 : 40));
+          var clen = basicTrailLen(b, b.kind === 'energy' ? 34 : 40);
           var ctx2x = b.x - Math.cos(ang) * clen, ctx2y = b.y - Math.sin(ang) * clen;
           ctx.globalAlpha = 0.55;
           ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.6; ctx.lineCap = 'round';
@@ -12844,6 +12737,11 @@
           ' "Alegreya Sans", sans-serif';
         G.texts.forEach(function (t) {
           if (!!t.big !== bigPass || !onScreen(t.x, t.y)) return;
+          /* Símbolo de efeito (sem letras) bem maior que número. */
+          if (bigPass) {
+            ctx.font = (/[A-Za-zÀ-ÿ]/.test(t.str)
+              ? '800 25px' : '800 36px') + ' "Alegreya Sans", sans-serif';
+          }
           ctx.globalAlpha = clamp(t.life / 0.85, 0, 1);
           if (bigPass || fxLevel < 2) ctx.strokeText(t.str, t.x, t.y);
           ctx.fillStyle = t.color;
@@ -13045,7 +12943,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1', '', false);
+      showBanner('⚔️ 1', '', false);
       for (var i = 0; i < 7; i++) spawnEnemy(pickEnemyType());
       updateHUD(true);
     }
@@ -13068,7 +12966,7 @@
         var shortWeapon = { kael: 'Arcos Perfurantes', brutus: 'Garra', yuki: 'Slashes',
           vesper: 'Kettlebell', nova9: 'Bolhas', rex: 'Engrenagens' }[c.id] || c.weapon;
         var shortUlt = { kael: 'VÓRTICES ROXOS', brutus: 'SOBRECARGA',
-          yuki: 'CHUTES', vesper: 'KETTLEBELL ROLANTE',
+          yuki: 'SLASHES', vesper: 'KETTLEBELL ROLANTE',
           nova9: 'BRINQUEDOS', rex: 'ROBÔ EVANGELION' }[c.id] || c.ultName;
         try {
           btn.innerHTML = charPortrait(c, i) +
@@ -15039,7 +14937,7 @@
         AudioSys.ensureMusic();
         AudioSys.click();
       } catch (err) { /* som é bem-vindo, mas nunca trava o jogo */ }
-      showBanner('FASE 1', '', false);
+      showBanner('⚔️ 1', '', false);
       if (isHost) {
         for (var i = 0; i < 12; i++) spawnEnemy(pickEnemyType());
         mpSendSnapshot(true);
@@ -15604,7 +15502,7 @@
       }
       (d.texts || []).forEach(function (a) {
         G.texts.push({ x: a[0], y: a[1], str: a[2], color: a[3],
-          life: 0.85, big: !!a[4] });
+          life: a[4] ? 1.05 : 0.85, big: !!a[4] });
       });
       if (G.texts.length > 24) G.texts.splice(0, G.texts.length - 24);
       (d.bursts || []).forEach(function (a) {
