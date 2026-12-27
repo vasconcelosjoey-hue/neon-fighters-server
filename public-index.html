@@ -2890,12 +2890,13 @@
     var IS_COARSE = !!(window.matchMedia &&
       window.matchMedia('(pointer:coarse)').matches);
     /* Nível de efeitos conforme a carga da tela: 0 = completo,
-       1 = ocupado (sem brilhos/gradientes, menos partículas e
-       números), 2 = horda pesada (desenho simples de projéteis,
-       cristais e partículas). Recalculado a cada quadro no
-       render(); os tiros vermelhos inimigos mantêm sempre o
-       núcleo vermelho, o contorno escuro e o rastro, para a
-       leitura do perigo nunca piorar. */
+       1 = ocupado (sem gradientes, menos partículas e números),
+       2 = horda pesada (cristais em lote, menos partículas).
+       Recalculado a cada quadro no render(). O FORMATO do
+       ataque básico de cada personagem nunca muda por causa
+       disso (pedido do Joey, 27/12/2026), e os tiros vermelhos
+       inimigos mantêm sempre o núcleo vermelho, o contorno
+       escuro e o rastro, para a leitura do perigo nunca piorar. */
     var fxLevel = 0;
     var dmgTextN = 0;
     function computeFxLevel() {
@@ -11794,11 +11795,39 @@
       /* Cristais de energia VERDES (pedra azul) + recompensas do baú.
          Os cristais nunca somem com o tempo: só ao serem pegos.
          Com muitos no chão (ou horda pesada), os de experiência
-         viram losangos simples desenhados em lote — sem sombra,
-         brilho nem contorno por cristal; as recompensas do baú
-         (coração, escudo, estrela, runa) mantêm o desenho cheio. */
+         são desenhados em lote (halo de brilho, corpo, faceta e
+         faísca, uma passada cada para todos); as recompensas do
+         baú (coração, escudo, estrela, runa) mantêm o desenho
+         cheio. O brilho fica nos dois desenhos: é ele que faz o
+         cristal se destacar do chão claro. */
       var cheapGems = fxLevel > 0 || G.gems.length > 90;
       if (cheapGems) {
+        /* Brilho dos cristais também no desenho em lote (pedido
+           do Joey, 27/12/2026: destacar do chão claro): halo
+           verde-menta pulsante em UMA passada para todos, sem
+           gradiente nem sombra por cristal. */
+        ctx.fillStyle = 'rgba(64,255,150,.20)';
+        ctx.beginPath();
+        G.gems.forEach(function (g) {
+          if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
+          var hbr = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
+          var hgy = g.y + Math.sin(g.t) * 3;
+          var hrad = hbr * (2.05 + Math.sin(g.t * 1.8) * 0.3);
+          ctx.moveTo(g.x + hrad, hgy);
+          ctx.arc(g.x, hgy, hrad, 0, Math.PI * 2);
+        });
+        ctx.fill();
+        ctx.fillStyle = 'rgba(150,255,195,.30)';
+        ctx.beginPath();
+        G.gems.forEach(function (g) {
+          if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
+          var hbr2 = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
+          var hgy2 = g.y + Math.sin(g.t) * 3;
+          var hrad2 = hbr2 * (1.45 + Math.sin(g.t * 1.8) * 0.18);
+          ctx.moveTo(g.x + hrad2, hgy2);
+          ctx.arc(g.x, hgy2, hrad2, 0, Math.PI * 2);
+        });
+        ctx.fill();
         ctx.fillStyle = '#075e2b';
         ctx.beginPath();
         G.gems.forEach(function (g) {
@@ -11825,6 +11854,28 @@
           ctx.lineTo(g.x + cbr2 * 0.72, cgy2 - cbr2 * 0.25);
           ctx.lineTo(g.x, cgy2 + cbr2 * 0.2);
           ctx.lineTo(g.x - cbr2 * 0.72, cgy2 - cbr2 * 0.25);
+          ctx.closePath();
+        });
+        ctx.fill();
+        /* Faísca de brilho no topo de cada cristal, em lote:
+           estrela de 4 pontas que cresce e encolhe no ritmo
+           do cristal — é o que o olho pega de longe no chão. */
+        ctx.fillStyle = 'rgba(230,255,240,.92)';
+        ctx.beginPath();
+        G.gems.forEach(function (g) {
+          if (g.kind !== 'xp' || !onScreen(g.x, g.y)) return;
+          var sbr = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
+          var sgy = g.y + Math.sin(g.t) * 3 - sbr * 0.62;
+          var ss = sbr * (0.34 + Math.max(0, Math.sin(g.t * 2.2)) * 0.3);
+          var sx = g.x - sbr * 0.28;
+          ctx.moveTo(sx, sgy - ss);
+          ctx.lineTo(sx + ss * 0.22, sgy - ss * 0.22);
+          ctx.lineTo(sx + ss, sgy);
+          ctx.lineTo(sx + ss * 0.22, sgy + ss * 0.22);
+          ctx.lineTo(sx, sgy + ss);
+          ctx.lineTo(sx - ss * 0.22, sgy + ss * 0.22);
+          ctx.lineTo(sx - ss, sgy);
+          ctx.lineTo(sx - ss * 0.22, sgy - ss * 0.22);
           ctx.closePath();
         });
         ctx.fill();
@@ -11936,11 +11987,16 @@
           ctx.stroke();
           ctx.restore();
         } else {
-          /* Cristal de energia: fragmento esmeralda facetado */
+          /* Cristal de energia: fragmento esmeralda facetado,
+             com BRILHO verde-menta pulsante ao redor para se
+             destacar do chão claro (pedido do Joey, 27/12/2026):
+             halo externo, halo interno e faísca no topo. */
           var br = g.value >= 100 ? 24 : (g.value >= 25 ? 19 : (g.value >= 10 ? 15 : (g.value >= 5 ? 12 : 9.5)));
           var pulse = 1 + Math.sin(g.t * 1.8) * 0.10;
-          ctx.fillStyle = 'rgba(4,74,34,.40)';
-          ctx.beginPath(); ctx.arc(g.x, gy, br * 1.9 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(64,255,150,.20)';
+          ctx.beginPath(); ctx.arc(g.x, gy, br * 2.35 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(150,255,195,.32)';
+          ctx.beginPath(); ctx.arc(g.x, gy, br * 1.6 * pulse, 0, Math.PI * 2); ctx.fill();
           ctx.save();
           ctx.translate(g.x, gy); ctx.rotate(Math.sin(g.t * 0.9) * 0.16);
           ctx.scale(pulse, pulse);
@@ -11963,6 +12019,19 @@
           ctx.stroke();
           ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(-br * 0.28, -br * 0.62, br * 0.2, 0, Math.PI * 2); ctx.fill();
+          /* Faísca de 4 pontas no topo, pulsando com o cristal */
+          var sparkS = br * (0.36 + Math.max(0, Math.sin(g.t * 2.2)) * 0.32);
+          ctx.fillStyle = 'rgba(230,255,240,.95)';
+          ctx.beginPath();
+          ctx.moveTo(-br * 0.28, -br * 0.62 - sparkS);
+          ctx.lineTo(-br * 0.28 + sparkS * 0.22, -br * 0.62 - sparkS * 0.22);
+          ctx.lineTo(-br * 0.28 + sparkS, -br * 0.62);
+          ctx.lineTo(-br * 0.28 + sparkS * 0.22, -br * 0.62 + sparkS * 0.22);
+          ctx.lineTo(-br * 0.28, -br * 0.62 + sparkS);
+          ctx.lineTo(-br * 0.28 - sparkS * 0.22, -br * 0.62 + sparkS * 0.22);
+          ctx.lineTo(-br * 0.28 - sparkS, -br * 0.62);
+          ctx.lineTo(-br * 0.28 - sparkS * 0.22, -br * 0.62 - sparkS * 0.22);
+          ctx.closePath(); ctx.fill();
           ctx.restore();
         }
       });
@@ -12325,32 +12394,12 @@
       G.bullets.forEach(function (b) {
         if (!onScreen(b.x, b.y)) return;
         var ang = Math.atan2(b.vy, b.vx);
-        if (fxLevel >= 2 && b.kind !== 'evSlash' && b.kind !== 'kickwave') {
-          /* Horda pesada: projétil vira rastro + losango na cor
-             da arma + núcleo claro. Direção e cor continuam
-             legíveis; some só o desenho detalhado de cada arma. */
-          var ctx3 = Math.cos(ang), sty3 = Math.sin(ang);
-          ctx.strokeStyle = b.color; ctx.lineWidth = Math.max(4, b.r * 0.9);
-          ctx.lineCap = 'round'; ctx.globalAlpha = 0.55;
-          ctx.beginPath();
-          var trail34 = basicTrailLen(b, 34);
-          ctx.moveTo(b.x - ctx3 * trail34, b.y - sty3 * trail34);
-          ctx.lineTo(b.x, b.y); ctx.stroke();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = b.color;
-          ctx.beginPath();
-          ctx.moveTo(b.x + ctx3 * b.r * 1.9, b.y + sty3 * b.r * 1.9);
-          ctx.lineTo(b.x - sty3 * b.r, b.y + ctx3 * b.r);
-          ctx.lineTo(b.x - ctx3 * b.r * 1.3, b.y - sty3 * b.r * 1.3);
-          ctx.lineTo(b.x + sty3 * b.r, b.y - ctx3 * b.r);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(b.x + ctx3 * b.r * 0.3, b.y + sty3 * b.r * 0.3,
-            Math.max(2, b.r * 0.36), 0, Math.PI * 2);
-          ctx.fill();
-          return;
-        }
+        /* ATAQUE BÁSICO SEMPRE NO FORMATO ORIGINAL de cada
+           personagem (pedido do Joey, 27/12/2026): nada de
+           trocar o desenho do projétil por uma forma genérica
+           para aliviar o render na horda pesada. O alívio vem
+           dos tetos de entidades e da qualidade adaptativa,
+           nunca do formato do ataque. */
         if (b.kind === 'missile') {
           /* Lança espectral guiada */
           ctx.save();
@@ -17214,6 +17263,56 @@
       } catch (err) { /* o próximo quadro tenta de novo */ }
     }
     var frameMsAvg = 16, frameQualityT = 0, lastRenderAt = 0;
+    /* ---------- Vigia contra a TELA BRANCA no meio da partida
+       (relato do Joey, 27/12/2026: fase 14, arena toda branca
+       com HUD e controles vivos por cima). O chão é azul e a
+       cena de emergência também, então branco puro nunca vem
+       do desenho: é a superfície do canvas que falhou na GPU
+       do celular em partida longa e pesada. Duas defesas:
+       1) os tetos de entidades do sanitizeState passam a valer
+          DURANTE a partida (antes só rodavam depois de um erro):
+          projéteis, tiros inimigos, anéis, rastros e afins não
+          crescem sem limite até estourar a memória de vídeo;
+       2) a cada ~1,6s o bitmap é amostrado em miniatura: se a
+          média vier branca (ou preta, contexto perdido) duas
+          vezes seguidas, a qualidade cai e a superfície é
+          recriada na hora, sem tocar no progresso. */
+    var sanitizeT = 0, probeLastAt = 0, probeBadN = 0, probeCv = null;
+    function whiteScreenWatchdog(ts) {
+      if (G.mode !== 'playing' && G.mode !== 'paused' &&
+          G.mode !== 'levelup') { probeBadN = 0; return; }
+      if ((G.time || 0) < 3) return;
+      if (ts - probeLastAt < 1600) return;
+      probeLastAt = ts;
+      try {
+        if (!probeCv) {
+          probeCv = document.createElement('canvas');
+          probeCv.width = 12; probeCv.height = 7;
+        }
+        var pg = probeCv.getContext('2d', { willReadFrequently: true });
+        if (!pg || canvas.width < 8 || canvas.height < 8) return;
+        pg.drawImage(canvas, 0, 0, 12, 7);
+        var px = pg.getImageData(0, 0, 12, 7).data;
+        var sum = 0, n = 0;
+        for (var i = 0; i < px.length; i += 4) {
+          sum += (px[i] + px[i + 1] + px[i + 2]) / 3; n++;
+        }
+        var avg = n ? sum / n : 128;
+        if (avg > 240 || avg < 12) {
+          probeBadN++;
+          if (probeBadN >= 2) {
+            probeBadN = 0;
+            probeLastAt = ts + 2600; /* respiro pós-recuperação */
+            view.quality = Math.min(view.quality || 1,
+              IS_COARSE ? 0.6 : 0.7);
+            recoverCanvas('tela-branca');
+            needsRender = true;
+          }
+        } else {
+          probeBadN = 0;
+        }
+      } catch (err) { /* vigia nunca derruba o jogo */ }
+    }
     function frame(ts) {
       /* O proximo quadro e agendado ANTES de qualquer trabalho e o
          passo inteiro roda protegido: um erro isolado nunca congela
@@ -17335,6 +17434,15 @@
           }
         }
       }
+      /* Tetos de entidades valendo durante a partida inteira,
+         não só depois de um erro: em partida longa e pesada é
+         esse crescimento sem limite que pressiona a GPU do
+         celular até a arena virar tela branca. */
+      if (G.mode === 'playing') {
+        sanitizeT += dt;
+        if (sanitizeT >= 2) { sanitizeT = 0; sanitizeState(); }
+      }
+      whiteScreenWatchdog(ts);
       if ((G.mode === 'paused' || G.mode === 'levelup') && !needsRender &&
           ts - lastRenderAt < 450) {
         return; /* cena congelada, mas redesenha de tempos em tempos:
